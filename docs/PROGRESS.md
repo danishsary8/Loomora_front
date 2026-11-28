@@ -1815,3 +1815,8 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
   - Hand check (scripted Playwright click-through of every visible button on Today, Week, Focus, Insights, Notes, Profile, landing, sign-in, sign-up at 375 px and 1440 px with the demo seed): no page errors, no console errors, no target under 44 px. With a reminder due, the banner scrolls away and a to-do further down can be checked off.
   - Full Playwright `phone-375` after the follow-up: 126/128 with the two failures above, both fixed and their specs re-run green (32/32).
   - Portfolio role: owner confirmed "Solo" (27 Nov 2026); the entry and README say so.
+
+### 2026-11-28 UX-032: In-app "Install the app" (Installable PWA)
+
+- **What changed:** `src/features/install/` captures the browser's `beforeinstallprompt` at startup (`main.tsx`) and tracks installed state (`display-mode: standalone`, iOS `navigator.standalone`, `appinstalled`). `InstallApp` shows "Install the app" on the landing page (quiet ghost button under Sign in) and as a Profile settings row: one tap opens the browser's install dialog on Chrome, Edge and Android; on iPhone and iPad it opens a two-step Share → Add to Home Screen sheet. It hides itself once installed or where neither is possible. New `ShareIcon` and `DownloadIcon`; strings in `install.*`. Scope: the existing "Installable PWA, offline-friendly" item in `docs/02-feature-list.md`.
+- **How it was verified:** lint, knip, format:check, typecheck, build: passed. `npm test`: 88 files / 992 tests (7 new in `install.test.tsx`). Playwright `phone-375` for landing, profile, a11y, pwa and page-heading: 31/31 passed. Visual check with an iPhone 13 profile (button and guide sheet).

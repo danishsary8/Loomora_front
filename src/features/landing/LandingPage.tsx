@@ -17,6 +17,7 @@ import {
   TodayIcon,
   WeekIcon,
 } from '@/components/ui/icons'
+import { InstallApp } from '@/features/install/InstallApp'
 import { cn } from '@/lib/cn'
 import { colors, type Category } from '@/styles/tokens'
 
@@ -85,6 +86,7 @@ export function LandingPage() {
               >
                 {t('landing.signIn')}
               </Link>
+              <InstallApp variant="button" />
             </div>
           </div>
           <ProductPreview />

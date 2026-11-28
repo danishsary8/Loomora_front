@@ -3,6 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from '@/app/App'
 import { registerServiceWorker } from '@/app/registerServiceWorker'
+import { listenForInstallPrompt } from '@/features/install/installPrompt'
 import { clearGoogleDeletionChallenge } from '@/features/profile/googleDeletion'
 import '@/i18n'
 import '@/styles/index.css'
@@ -12,6 +13,8 @@ if (!root) throw new Error('Root element #root not found')
 
 const isDeletionCallback = isGoogleDeletionCallbackPath(window.location.pathname)
 if (!isDeletionCallback) clearGoogleDeletionChallenge()
+
+listenForInstallPrompt()
 
 createRoot(root).render(
   <StrictMode>
