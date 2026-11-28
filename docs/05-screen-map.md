@@ -21,6 +21,7 @@ Tablet/desktop: left sidebar with the same items.
 | S11 | Save your plan (prompt sheet) | Ask guests to sign up | After 3 check-offs | Benefits, Save, Not now |
 | S12 | Feedback (sheet) | Report a problem | Profile | Message, Send |
 | S13 | Legal and 404/error | Required pages | Footer | Privacy, Terms, Not found |
+| S14 | Ask Loomora (sheet) | AI help with the plan and with using the app | Today header, Profile → Help | Messages, starter chips, input, Send, suggestion cards (Add, Dismiss), Send feedback hand-off; guest card for guests |
 
 ## Connections
 Landing -> Today (empty) -> Today -> [To-do sheet | Day schedule sheet | Week | Profile]

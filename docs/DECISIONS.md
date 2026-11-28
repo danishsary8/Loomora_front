@@ -65,3 +65,18 @@ Decisions made during development, with the reason. Product and setup decisions 
 - **Clock recovery:** Measure elapsed time with the document's monotonic clock while available and retain a wall-clock checkpoint for reload. If clock readings are contradictory, preserve the last measured time or suspend the timer without deriving additional activity from the contradictory readings.
 - **Ownership:** Suspend an account timer when its auth session ends or changes. Its original owner can recover it after signing in. Keep guest state, account state, and pending payloads in their original scopes. Retry a finished session with its original UUID and payload.
 - **Related task:** F-R3-02B. The planner approved these lifecycle rules in the F-R3-02B session on 2026-11-24.
+
+### DEC-005: Ask Loomora AI chat (2026-11-28)
+
+- **Decision:** Add an AI chat sheet, Ask Loomora, in the current version. It answers questions about the user's own plan, focus and stats, suggests to-dos, subtasks and schedule items, and answers support questions from a written help guide.
+  - **Suggest, never act:** every change is a suggestion card. It is saved only when the user taps Add, through the existing endpoints and their validation.
+  - **Signed-in users only.** Guests see a card that leads to the existing Save your plan flow.
+  - **Server-side only:** the browser calls `POST /api/v1/assistant/messages`; the AI key stays on the backend, so the CSP does not change.
+  - **No stored chat:** the conversation lives in the open sheet and is cleared when it closes. Note text and email are never sent to the provider.
+  - **Support:** answers come only from the help guide (`loomora_back/docs/B-058-assistant-help-guide.md`). When the guide does not cover a question, or it is a bug or account problem, the assistant offers Send feedback.
+  - **Limits:** 30 messages per day and 6 per minute per user.
+  - **Provider:** not chosen yet (Q-AI-1). The backend hides it behind one interface so it can be switched by config.
+- **Reason:** Owner request on 2026-11-28 for an AI chat that helps with the plan and gives clear support. Suggest-and-confirm keeps the user in control and reuses existing validation. Signed-in only keeps cost and abuse in check.
+- **Alternatives considered:** A general chatbot (rejected: off-pillar and harder to keep accurate). Letting the AI change data directly (rejected: one bad answer could edit or delete a plan). Guest access by IP limit (rejected for now: abuse and cost). Fine-tuning a model on Loomora docs (rejected: a help guide in the prompt is cheaper, easier to keep current and works with any provider).
+- **Related task:** B-058 (design), B-059 (backend), UX-034 (chat sheet), UX-035 (privacy page).
+

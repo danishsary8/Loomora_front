@@ -14,6 +14,7 @@ Claude Code appends one entry at the end of every session or task. Newest entry 
 
 ## Open questions
 
+- **Q-AI-1 (2026-11-28, B-058 / DEC-005), open:** Which AI provider and model should Ask Loomora use? Options: Google Gemini Flash (free tier; free-tier prompts may be used by Google to improve its models, which the privacy page must say) or Claude Haiku 5.5 (paid, low cost; prompts not used for training). The owner creates the account, sets a monthly spending cap and adds the key on Render; the key is never committed or pasted in chat. Blocks B-059 and UX-035.
 - ~~**Q1 (stacked branches):**~~ Resolved by practice: the stacked PRs #1 to #14 and #17 to #20 merged in order, and later tasks branch from `origin/v2-rebuild` (see the 2026-11-18 F-020 entry). Original question: F-002 to F-006 all need the F-001 scaffold, but PRs are not merged while a session runs. I branch each task from the previous task's branch and open its PR into `v2-rebuild`, so each PR shows earlier tasks' changes until they merge. Merge PRs in order (#1 first). Is this OK, or should each task wait until the previous PR is merged?
 - **Q3 (undated + done, docs/08 rule 1):** Undated to-dos show only while not done. Taken literally, checking off an undated to-do makes it vanish at once, while a dated one stays checked. Should undated items checked off today stay visible until midnight? Implemented as written for now (F-005).
 - **Q4 (default category):** docs/03 says category is optional; docs/08 has no null category. The guest repository defaults to `other`. OK?
@@ -1829,3 +1830,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
   - **Installed-app polish:** iOS home-screen meta tags (`apple-mobile-web-app-*`, `format-detection`), no overscroll bounce, no long-press callout or text selection on navigation.
   - **Security check:** existing `vercel.json` headers kept (strict CSP without inline scripts, HSTS, `X-Frame-Options: DENY`, Permissions-Policy); no raw HTML sinks; the new query parameter is pattern-validated before use.
 - **How it was verified:** lint, knip, format:check, typecheck, build: passed. `npm test`: 90 files / 996 tests (new: `focusLink.test.ts`, `BackLink.test.tsx`; Profile, sheet and session tests updated). Playwright `phone-375` on profile, auth, a11y, focus-timer, today, week, notes, insights, page-heading, landing and pwa: all passed after making the Insights links wrap at 200% text. Manual run: "Focus on this" opens Focus with "Finish the API review" selected; "See the full week" opens Week.
+
+### 2026-11-28 DEC-005: Ask Loomora AI chat (docs only)
+
+- **What changed:** Feature list section "Added 2026-11-28", screen map S14 (Ask Loomora sheet), DECISIONS DEC-005, `docs/openapi.yaml` synced with the backend's planned `POST /assistant/messages`, tasks UX-034 (todo, chat sheet against a mocked endpoint) and UX-035 (blocked on Q-AI-1). The full design and help guide are in `loomora_back/docs/B-058-ai-assistant-design.md` and `B-058-assistant-help-guide.md`.
+- **How it was verified:** `npx @redocly/cli@1.34.5 lint docs/openapi.yaml`: valid, 4 warnings, all from before this change.
+- **Problems / Questions:** Q-AI-1 (provider) in Open questions.
