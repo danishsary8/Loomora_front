@@ -964,5 +964,14 @@
     },
     "pinned": "Pinned",
     "filterByTag": "Show notes tagged {{tag}}"
+  },
+  "install": {
+    "action": "Install the app",
+    "hint": "Open Loomora from your home screen, even offline.",
+    "iosTitle": "Add Loomora to your Home Screen",
+    "iosLead": "Two taps in Safari, and Loomora opens like an app, even offline.",
+    "iosStepShare": "Tap the Share button in Safari's toolbar.",
+    "iosStepAdd": "Choose “Add to Home Screen”, then Add.",
+    "stepNumber": "Step {{number}}:"
   }
 }

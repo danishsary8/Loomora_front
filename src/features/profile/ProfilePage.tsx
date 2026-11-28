@@ -13,6 +13,7 @@ import { AccountCard } from './AccountCard'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
 import { FeedbackSheet } from './FeedbackSheet'
 import { GuestPreferencesCard } from './GuestPreferencesCard'
+import { InstallApp } from '@/features/install/InstallApp'
 import { ProfileHero } from './ProfileHero'
 import { SettingsGroup, SettingsRow } from './SettingsList'
 import { StreakCard } from './StreakCard'
@@ -99,6 +100,7 @@ export function ProfilePage() {
         {isGuest && <GuestPreferencesCard />}
 
         <SettingsGroup title={t('profile.supportTitle')}>
+          <InstallApp variant="row" />
           <SettingsRow
             Icon={InsightsIcon}
             label={t('profile.myActivity')}
