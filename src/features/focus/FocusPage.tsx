@@ -20,6 +20,7 @@ import { ExpandedFocus } from './ExpandedFocus'
 import { FocusAlarmSettings } from './FocusAlarmSettings'
 import { FocusAttachment } from './FocusAttachment'
 import { FocusHistory } from './FocusHistory'
+import { parseFocusLink } from './focusLink'
 import { FocusReadout, LapList } from './FocusReadout'
 import { MissingScheduleRecovery } from './MissingScheduleRecovery'
 import { FocusRuntimeContext } from './focusRuntimeContext'
@@ -50,6 +51,12 @@ export function FocusPage() {
   const { t } = useTranslation()
   const runtime = useContext(FocusRuntimeContext)
   const generation = useSession((state) => state.generation)
+  // Insights links straight to the history; client-side navigation does not scroll to a hash.
+  useEffect(() => {
+    if (window.location.hash === '#focus-history') {
+      document.getElementById('focus-history')?.scrollIntoView()
+    }
+  }, [])
   return (
     <div className="mx-auto flex w-full max-w-xl min-w-0 flex-col gap-4 [overflow-wrap:anywhere] lg:max-w-none">
       <AppPageHeader
@@ -89,6 +96,9 @@ export function FocusPage() {
 function FocusSession({ runtime }: { runtime: FocusRuntime }) {
   const { t } = useTranslation()
   const { observed, pending, busy, actionError, run, reload } = useFocusSession(runtime)
+  const [initialLink] = useState(() =>
+    parseFocusLink(new URLSearchParams(window.location.search).get('link')),
+  )
   useRefreshFocusHistory(pending)
   const [mode, setMode] = useState<TimerConfig['mode']>('countdown')
   const [preset, setPreset] = useState(presets[0])
@@ -334,7 +344,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
           )}
         </>
       )}
-      {!snapshot && <FocusAttachment />}
+      {!snapshot && <FocusAttachment initial={initialLink} />}
       {snapshot?.config.todo_id || snapshot?.config.schedule_item_id ? (
         <FocusAttachment active={{ ...snapshot.config, startedAt: snapshot.startedAt }} />
       ) : null}

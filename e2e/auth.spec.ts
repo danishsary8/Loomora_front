@@ -134,8 +134,8 @@ test('a guest goes from Save your plan to sign-up and back to the guest plan', a
   const requests = await mockAuthApi(page)
   await page.goto('/profile')
   await page
-    .getByRole('region', { name: 'Your data' })
-    .getByRole('button', { name: 'Save your plan' })
+    .getByRole('region', { name: 'Keep your plan safe' })
+    .getByRole('button', { name: 'Create a free account' })
     .click()
   await page
     .getByRole('dialog', { name: 'Save your plan' })

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppPageHeader } from '@/components/page'
+import { AppPageHeader, BackLink } from '@/components/page'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { ActionToast, Button, Card, iconActionClass, Sheet } from '@/components/ui'
 import { CATEGORY_ICONS } from '@/components/ui/categoryIcons'
@@ -166,6 +166,7 @@ function NotesPageSession() {
 
   return (
     <div className="flex flex-col gap-5 pb-4">
+      <BackLink fallback="/insights" label={t('nav.insights')} />
       <AppPageHeader
         title={t('pages.notes.title')}
         headline={t('pages.notes.headline')}

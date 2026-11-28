@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { AppProviders } from '@/app/AppProviders'
 import { createQueryClient } from '@/app/queryClient'
@@ -24,9 +25,11 @@ afterEach(async () => {
 
 function renderSheet(target: TodoSheetTarget, onClose = vi.fn()) {
   return render(
-    <AppProviders todoRepository={repo} queryClient={createQueryClient()}>
-      <AddTodoSheet open onClose={onClose} today={TODAY} target={target} />
-    </AppProviders>,
+    <MemoryRouter>
+      <AppProviders todoRepository={repo} queryClient={createQueryClient()}>
+        <AddTodoSheet open onClose={onClose} today={TODAY} target={target} />
+      </AppProviders>
+    </MemoryRouter>,
   )
 }
 

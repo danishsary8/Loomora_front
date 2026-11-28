@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn'
 import { pressMd, pressMdAny } from './press'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'danger' | 'ghost'
 export type ButtonSize = 'md' | 'lg'
 
 export interface ButtonStyleOptions {
@@ -12,6 +12,8 @@ export interface ButtonStyleOptions {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: `border-control border-transparent bg-primary text-white enabled:hover:bg-primary-pressed enabled:active:bg-primary-pressed ${pressMd}`,
+  // Peach accent: ink text only (DEC-003). For a call to action on deep-green surfaces.
+  accent: `border-control border-transparent bg-accent text-ink enabled:hover:brightness-95 enabled:active:brightness-90 ${pressMd}`,
   secondary: `border-control border-border-control bg-paper text-ink enabled:hover:bg-subtle enabled:active:bg-subtle ${pressMd}`,
   danger: `border-control border-transparent bg-danger text-white enabled:hover:brightness-95 enabled:active:brightness-90 ${pressMd}`,
   ghost:
@@ -21,6 +23,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 // Links have no :enabled state, so they use plain hover:/active:.
 const linkVariantClasses: Record<ButtonVariant, string> = {
   primary: `border-control border-transparent bg-primary text-white hover:bg-primary-pressed active:bg-primary-pressed ${pressMdAny}`,
+  accent: `border-control border-transparent bg-accent text-ink hover:brightness-95 active:brightness-90 ${pressMdAny}`,
   secondary: `border-control border-border-control bg-paper text-ink hover:bg-subtle active:bg-subtle ${pressMdAny}`,
   danger: `border-control border-transparent bg-danger text-white hover:brightness-95 active:brightness-90 ${pressMdAny}`,
   ghost:
