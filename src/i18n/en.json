@@ -9,7 +9,8 @@
     "clockInputHint": "Enter a time like {{time}}.",
     "comingSoon": "Coming soon",
     "cancel": "Cancel",
-    "backHome": "Back to Loomora"
+    "backHome": "Back to Loomora",
+    "backTo": "Back to {{place}}"
   },
   "categories": {
     "study": "Study",
@@ -89,7 +90,8 @@
     "focus": "Focus",
     "insights": "Insights",
     "notes": "Notes",
-    "profile": "Profile"
+    "profile": "Profile",
+    "profileGuest": "Guest mode: save your plan to an account."
   },
   "landing": {
     "tryItNow": "Try it now",
@@ -267,7 +269,8 @@
     "sessionStartedAt": "Session started {{time}}",
     "rejected": "The session was rejected and is still kept on this device.",
     "retrySave": "Retry save",
-    "actionError": "Couldn’t update your timer. Try again."
+    "actionError": "Couldn’t update your timer. Try again.",
+    "focusOnThis": "Focus on this"
   },
   "pages": {
     "today": {
@@ -509,7 +512,8 @@
     "range": "{{start}} to {{end}}",
     "openDay": "Open today’s schedule",
     "daySheetTitle": "Today’s schedule",
-    "markDone": "Mark “{{title}}” done"
+    "markDone": "Mark “{{title}}” done",
+    "seeWeek": "See the full week"
   },
   "streak": {
     "open_one": "Streak: {{count}} day. Not counted yet today.",
@@ -628,7 +632,6 @@
     "streakTodayCounted": "Today counted.",
     "streakTodayOpen": "Check off one item today to keep it going.",
     "deviceTitle": "Your data",
-    "deviceOnly": "Data lives on this device only.",
     "deviceWarning": "If you clear your browser data or lose this device, your plan is gone.",
     "savePlan": "Save your plan",
     "savePlanLeft": "Your plan is still on this device. Save it to your account so you do not lose it.",
@@ -689,7 +692,18 @@
     "deletePassword": "Your password",
     "deleteConfirm": "Delete everything",
     "deleting": "Deleting…",
-    "emailNotConfirmed": "Your email is not confirmed yet."
+    "emailNotConfirmed": "Your email is not confirmed yet.",
+    "guestCard": {
+      "title": "Keep your plan safe",
+      "body": "You are using Loomora as a guest. Create a free account and this plan comes with you.",
+      "benefits": {
+        "backup": "Your to-dos, week and focus history backed up",
+        "devices": "The same plan on your phone and laptop",
+        "streak": "Your streak and insights never lost"
+      },
+      "create": "Create a free account",
+      "signIn": "Already have an account? Sign in"
+    }
   },
   "savePlan": {
     "title": "Save your plan",
@@ -893,7 +907,12 @@
       "noActiveDays": "No active days in this range.",
       "showingActiveOnly_one": "Showing {{count}} active day out of {{total}}.",
       "showingActiveOnly_other": "Showing {{count}} active days out of {{total}}."
-    }
+    },
+    "exploreLabel": "Keep exploring",
+    "openHistory": "Focus history",
+    "openHistoryHint": "Every session by day",
+    "openNotes": "Notes",
+    "openNotesHint": "Ideas worth keeping"
   },
   "notes": {
     "subtitle": "Capture standalone notes or attach them to a schedule block.",

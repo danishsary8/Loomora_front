@@ -11,10 +11,17 @@ import type { FocusTimerSnapshot, TimerConfig } from './focusTimerState'
 type ActiveLink = Pick<TimerConfig, 'todo_id' | 'schedule_item_id'> &
   Pick<FocusTimerSnapshot, 'startedAt'>
 
-export function FocusAttachment({ active }: { active?: ActiveLink }) {
+export function FocusAttachment({
+  active,
+  initial = '',
+}: {
+  active?: ActiveLink
+  initial?: string
+}) {
   const { t } = useTranslation()
   const id = useId()
   const zone = useSession((state) => state.user?.timezone)
+  const [selected, setSelected] = useState(initial)
   const [date] = useState(() => toLocalDate(new Date(active?.startedAt ?? Date.now()), zone))
   const todos = useTodayTodos(date)
   const schedule = useScheduleItems()
@@ -51,7 +58,13 @@ export function FocusAttachment({ active }: { active?: ActiveLink }) {
       <label htmlFor={id} className="block text-sm font-semibold">
         {t('focus.attachment')}
       </label>
-      <select id={id} className={fieldClasses() + ' min-h-touch'} name="attachment">
+      <select
+        id={id}
+        className={fieldClasses() + ' min-h-touch'}
+        name="attachment"
+        value={selected}
+        onChange={(event) => setSelected(event.target.value)}
+      >
         <option value="">{t('focus.noAttachment')}</option>
         {todayItems.length > 0 && (
           <optgroup label={t('focus.todayTodos')}>

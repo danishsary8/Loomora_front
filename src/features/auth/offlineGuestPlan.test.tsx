@@ -201,7 +201,7 @@ it('shows guest streak offline on Profile and detects a local plan left on devic
     try {
       expect(await screen.findByText('1 day')).toBeInTheDocument()
       expect(screen.getByText('Today counted.')).toBeInTheDocument()
-      expect(screen.getByText('Data lives on this device only.')).toBeInTheDocument()
+      expect(screen.getByText('Keep your plan safe')).toBeInTheDocument()
     } finally {
       guestProfile.unmount()
     }

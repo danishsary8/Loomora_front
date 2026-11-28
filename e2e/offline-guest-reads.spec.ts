@@ -81,7 +81,7 @@ test('guest streak and save-plan summary load offline across cold reloads and re
   await expect(page.getByText(/You are offline/)).toBeVisible()
   await expect(page.getByText('1 day')).toBeVisible()
   await expect(page.getByText('Today counted.')).toBeVisible()
-  await expect(page.getByText('Data lives on this device only.')).toBeVisible()
+  await expect(page.getByText('Keep your plan safe')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= 375)).toBe(true)
 
   const { violations } = await new AxeBuilder({ page })

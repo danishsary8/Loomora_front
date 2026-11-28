@@ -13,6 +13,8 @@ import { AccountCard } from './AccountCard'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
 import { FeedbackSheet } from './FeedbackSheet'
 import { GuestPreferencesCard } from './GuestPreferencesCard'
+import { BackLink } from '@/components/page'
+import { GuestAccountCard } from './GuestAccountCard'
 import { InstallApp } from '@/features/install/InstallApp'
 import { ProfileHero } from './ProfileHero'
 import { SettingsGroup, SettingsRow } from './SettingsList'
@@ -70,6 +72,7 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-5 pb-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
       <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+        <BackLink fallback="/today" label={t('nav.today')} />
         <ProfileHero
           title={t('pages.profile.title')}
           headline={t('pages.profile.headline')}
@@ -77,12 +80,7 @@ export function ProfilePage() {
           initial={initial}
         />
 
-        {isGuest && (
-          <DeviceDataNotice onSave={() => setSaveOpen(true)}>
-            <p className="font-semibold">{t('profile.deviceOnly')}</p>
-            <p className="text-sm">{t('profile.deviceWarning')}</p>
-          </DeviceDataNotice>
-        )}
+        {isGuest && <GuestAccountCard onCreate={() => setSaveOpen(true)} />}
         {leftOnDevice && (
           <DeviceDataNotice onSave={requestSave}>
             <p className="text-sm">{t('profile.savePlanLeft')}</p>

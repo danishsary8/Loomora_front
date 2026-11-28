@@ -103,9 +103,9 @@ test('guest Profile keeps the device notice, settings and feedback across widths
 
   await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
   await expect(page.getByText('You are using Loomora as a guest on this device.')).toBeVisible()
-  const notice = page.getByRole('region', { name: 'Your data' })
-  await expect(notice.getByText('Data lives on this device only.')).toBeVisible()
-  await expect(notice.getByRole('button', { name: 'Save your plan' })).toBeVisible()
+  const notice = page.getByRole('region', { name: 'Keep your plan safe' })
+  await expect(notice.getByRole('button', { name: 'Create a free account' })).toBeVisible()
+  await expect(notice.getByRole('link', { name: 'Already have an account? Sign in' })).toBeVisible()
   await expect(page.getByText('0 days')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save settings' })).toBeDisabled()
   await expect(page.getByRole('region', { name: 'Account actions' })).toHaveCount(0)
@@ -139,6 +139,7 @@ test('account Profile keeps editing and guarded account actions without writing'
   await expect(page.getByText('Your streak, settings and account.')).toBeVisible()
   await expect(page.getByText('4 days')).toBeVisible()
   await expect(page.getByText('Your email is not confirmed yet.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Keep your plan safe' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Your data' })).toHaveCount(0)
 
   const name = page.getByLabel('Name')

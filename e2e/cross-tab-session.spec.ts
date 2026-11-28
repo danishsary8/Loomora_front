@@ -207,7 +207,7 @@ test('cross-tab sign-out clears Tab B UI, ignores pending Account A responses, a
 
   // 4. Account switching between tabs: Tab B opens Profile as guest, Tab A signs in as Account A then switches to Account B.
   await tabB.goto('/profile')
-  await expect(tabB.getByText('Data lives on this device only.')).toBeVisible()
+  await expect(tabB.getByText('Keep your plan safe')).toBeVisible()
 
   await tabA.goto('/sign-in')
   await tabA.getByLabel('Email').fill(ACCOUNT_A.user.email)
@@ -218,7 +218,7 @@ test('cross-tab sign-out clears Tab B UI, ignores pending Account A responses, a
 
   await tabA.goto('/profile')
   await tabA.getByRole('button', { name: 'Sign out' }).click()
-  await expect(tabB.getByText('Data lives on this device only.')).toBeVisible()
+  await expect(tabB.getByText('Keep your plan safe')).toBeVisible()
 
   await tabA.goto('/sign-in')
   await tabA.getByLabel('Email').fill(ACCOUNT_B.user.email)

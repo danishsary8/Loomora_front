@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { pressSmAny } from '@/components/ui'
@@ -10,6 +11,8 @@ import { Wordmark } from './Wordmark'
 export function TopBar() {
   const { t } = useTranslation()
   const initial = useSession((s) => s.user?.name.trim().charAt(0).toLocaleUpperCase() ?? '')
+  const isGuest = useSession((s) => s.token === null)
+  const guestHintId = useId()
   return (
     <header className="flex items-center justify-between gap-3 pb-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] md:px-6 md:pt-5">
       <Wordmark className="min-w-0 text-[min(1.5rem,10vw)] [overflow-wrap:anywhere] md:hidden" />
@@ -32,9 +35,10 @@ export function TopBar() {
         <NavLink
           to="/profile"
           aria-label={t('nav.profile')}
+          aria-describedby={isGuest ? guestHintId : undefined}
           className={({ isActive }) =>
             cn(
-              'grid size-11 shrink-0 place-items-center rounded-full border-control',
+              'relative grid size-11 shrink-0 place-items-center rounded-full border-control',
               isActive
                 ? 'border-primary bg-primary-soft text-primary'
                 : 'border-border-control bg-paper text-ink hover:bg-subtle',
@@ -42,6 +46,17 @@ export function TopBar() {
             )
           }
         >
+          {isGuest && (
+            <>
+              <span
+                aria-hidden="true"
+                className="absolute right-0 top-0 size-3 rounded-full border-2 border-paper bg-accent"
+              />
+              <span id={guestHintId} className="sr-only">
+                {t('nav.profileGuest')}
+              </span>
+            </>
+          )}
           {initial ? (
             <span aria-hidden="true" className="text-base font-bold">
               {initial}

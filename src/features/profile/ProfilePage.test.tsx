@@ -26,9 +26,17 @@ async function openProfile() {
 }
 
 describe('Profile for guests (S9)', () => {
-  it('says the data lives on this device only', async () => {
+  it('invites the guest to create an account or sign in, and says the data is on this device', async () => {
     await openProfile()
-    expect(screen.getByText('Data lives on this device only.')).toBeInTheDocument()
+    const card = screen.getByRole('region', { name: 'Keep your plan safe' })
+    expect(
+      within(card).getByText(
+        'If you clear your browser data or lose this device, your plan is gone.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(card).getByRole('link', { name: 'Already have an account? Sign in' }),
+    ).toHaveAttribute('href', '/sign-in')
   })
 
   it('shows the streak and whether today counted', async () => {
@@ -48,7 +56,7 @@ describe('Profile for guests (S9)', () => {
 
   it('opens the Save your plan sheet and goes on to Sign up', async () => {
     await openProfile()
-    await userEvent.click(screen.getByRole('button', { name: 'Save your plan' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Create a free account' }))
     const sheet = await screen.findByRole('dialog', { name: 'Save your plan' })
     await userEvent.click(within(sheet).getByRole('button', { name: 'Create an account' }))
     expect(
@@ -151,7 +159,7 @@ describe('Profile for accounts (S9)', () => {
     expect(await screen.findByLabelText('Name')).toHaveValue('Sokha')
     expect(screen.getByText('sokha@example.com')).toBeInTheDocument()
     expect(await screen.findByText('5 days')).toBeInTheDocument()
-    expect(screen.queryByText('Data lives on this device only.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Keep your plan safe')).not.toBeInTheDocument()
   })
 
   it('saves a new name and time zone with PATCH /me', async () => {
@@ -533,16 +541,15 @@ describe('Profile resend verification', () => {
 })
 
 describe('Profile Elemental layout (UX-009)', () => {
-  it('shows a guest header and the device notice on the warning surface with one primary action', async () => {
+  it('shows a guest header and the forest account card with one call to action', async () => {
     await openProfile()
     expect(screen.getByText('You are using Loomora as a guest on this device.')).toBeInTheDocument()
-    const notice = screen.getByRole('region', { name: 'Your data' })
-    expect(notice).toHaveClass('bg-warning-surface')
-    expect(notice).not.toHaveClass('bg-category-work')
-    const primary = screen
+    const card = screen.getByRole('region', { name: 'Keep your plan safe' })
+    expect(card).toHaveClass('bg-primary')
+    const calls = within(card)
       .getAllByRole('button')
-      .filter((button) => button.classList.contains('bg-primary'))
-    expect(primary.map((button) => button.textContent)).toEqual(['Save your plan'])
+      .filter((button) => button.classList.contains('bg-accent'))
+    expect(calls.map((button) => button.textContent)).toEqual(['Create a free account'])
   })
 
   it('shows the streak with tabular figures once it loads', async () => {
