@@ -156,7 +156,7 @@ describe('Cross-tab session synchronization', () => {
         dispatchCrossTabStorage(null)
       })
 
-      expect(await screen.findByText('Data lives on this device only.')).toBeInTheDocument()
+      expect(await screen.findByText('Keep your plan safe')).toBeInTheDocument()
       expect(screen.queryByText('b@example.com')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument()
     } finally {
@@ -324,7 +324,7 @@ describe('Cross-tab session synchronization', () => {
       act(() => {
         dispatchCrossTabStorage(null)
       })
-      expect(await screen.findByText('Data lives on this device only.')).toBeInTheDocument()
+      expect(await screen.findByText('Keep your plan safe')).toBeInTheDocument()
       expect(screen.queryByRole('dialog', { name: 'Delete your account' })).not.toBeInTheDocument()
 
       act(() => {

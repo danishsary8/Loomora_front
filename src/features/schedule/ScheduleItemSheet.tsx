@@ -1,6 +1,7 @@
 import { useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Sheet } from '@/components/ui'
+import { FocusOnThisLink } from '@/features/focus/FocusOnThisLink'
 import { ScheduleForm, type ScheduleFormValues } from './ScheduleForm'
 import type { Occurrence, ScheduleItem } from './types'
 import {
@@ -132,21 +133,24 @@ function SheetBody({
   }
 
   return (
-    <ScheduleForm
-      initial={initial}
-      onlyToday={onlyToday}
-      submitLabel={t(target.type === 'create' ? 'scheduleForm.add' : 'scheduleForm.save')}
-      onSubmit={onSubmit}
-      titleRef={titleRef}
-      {...(target.type !== 'create' && onDelete
-        ? {
-            onDelete: () =>
-              target.type === 'occurrence'
-                ? setStep({ name: 'choose', action: 'delete' })
-                : requestDelete('all'),
-          }
-        : {})}
-    />
+    <div className="flex flex-col gap-3">
+      <ScheduleForm
+        initial={initial}
+        onlyToday={onlyToday}
+        submitLabel={t(target.type === 'create' ? 'scheduleForm.add' : 'scheduleForm.save')}
+        onSubmit={onSubmit}
+        titleRef={titleRef}
+        {...(target.type !== 'create' && onDelete
+          ? {
+              onDelete: () =>
+                target.type === 'occurrence'
+                  ? setStep({ name: 'choose', action: 'delete' })
+                  : requestDelete('all'),
+            }
+          : {})}
+      />
+      {target.type !== 'create' && <FocusOnThisLink kind="schedule" id={target.item.id} />}
+    </div>
   )
 }
 

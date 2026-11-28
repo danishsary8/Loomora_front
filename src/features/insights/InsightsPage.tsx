@@ -3,6 +3,7 @@ import type { Category } from '@/styles/tokens'
 import { m, useReducedMotion } from 'framer-motion'
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { AppPageHeader } from '@/components/page'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { Button, Card, SegmentedControl } from '@/components/ui'
@@ -10,6 +11,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   FocusIcon,
+  NotesIcon,
   SparkleIcon,
   StreakIcon,
 } from '@/components/ui/icons'
@@ -209,7 +211,38 @@ export function InsightsPage() {
         </div>
       )}
       {stats.isSuccess && <StreakHistoryCard summary={stats.data} today={today} locale={locale} />}
+      <ExploreLinks />
     </div>
+  )
+}
+
+const EXPLORE = [
+  { to: '/focus#focus-history', label: 'openHistory', hint: 'openHistoryHint', Icon: FocusIcon },
+  { to: '/notes', label: 'openNotes', hint: 'openNotesHint', Icon: NotesIcon },
+] as const
+
+/** Insights hands off to the screens that explain the numbers. */
+function ExploreLinks() {
+  const { t } = useTranslation()
+  return (
+    <nav aria-label={t('insights.exploreLabel')} className="grid gap-3 lg:grid-cols-2">
+      {EXPLORE.map(({ to, label, hint, Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          className="flex min-h-touch min-w-0 items-center gap-3 rounded-lg border-hairline border-border-subtle bg-paper p-4 shadow-soft-sm transition-shadow duration-fast ease-elemental hover:shadow-soft-md"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary">
+            <Icon className="h-icon-md w-icon-md" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col [overflow-wrap:anywhere]">
+            <span className="font-semibold text-ink">{t(`insights.${label}`)}</span>
+            <span className="text-sm text-muted">{t(`insights.${hint}`)}</span>
+          </span>
+          <ChevronRightIcon className="h-icon-sm w-icon-sm shrink-0 text-muted" />
+        </Link>
+      ))}
+    </nav>
   )
 }
 

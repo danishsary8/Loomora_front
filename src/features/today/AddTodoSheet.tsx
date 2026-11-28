@@ -13,6 +13,7 @@ import {
   SparkleIcon,
 } from '@/components/ui/icons'
 import { deviceTimeZone } from '@/features/auth/timezone'
+import { FocusOnThisLink } from '@/features/focus/FocusOnThisLink'
 import { localReminderValue, reminderInstant } from '@/features/reminders/reminderTime'
 import { useSession } from '@/lib/api'
 import { DayToggle } from '@/features/schedule/DayToggle'
@@ -474,6 +475,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
           <span>{submit}</span>
           <ArrowRightIcon className="h-icon-sm w-icon-sm" />
         </Button>
+        {existing && existing.done_at === null && <FocusOnThisLink kind="todo" id={existing.id} />}
       </form>
     </Sheet>
   )

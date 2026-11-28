@@ -14,6 +14,17 @@
 
   body {
     @apply min-h-dvh text-base leading-normal;
+    /* App feel: no rubber-band pull or scroll chaining past the page edges. */
+    overscroll-behavior-y: none;
+  }
+
+  /* Navigation should feel like an app, not a web page: no long-press callout or text selection. */
+  nav a,
+  nav button,
+  [data-testid='bottom-nav'] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   :focus-visible {

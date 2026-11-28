@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -75,9 +76,11 @@ function Host() {
 async function setup(seed: Parameters<GuestScheduleRepository['create']>[0][] = []) {
   for (const input of seed) await repo.create(input)
   render(
-    <AppProviders scheduleRepository={repo} queryClient={createQueryClient()}>
-      <Host />
-    </AppProviders>,
+    <MemoryRouter>
+      <AppProviders scheduleRepository={repo} queryClient={createQueryClient()}>
+        <Host />
+      </AppProviders>
+    </MemoryRouter>,
   )
 }
 

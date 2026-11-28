@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { Button, Card, Checkbox, Sheet } from '@/components/ui'
-import { PencilIcon } from '@/components/ui/icons'
+import { Link } from 'react-router-dom'
+import { Button, buttonClasses, Card, Checkbox, Sheet } from '@/components/ui'
+import { PencilIcon, WeekIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { Occurrence, ScheduleItem } from '@/features/schedule'
 import type { LocalDate } from '@/features/todos/types'
@@ -66,6 +67,13 @@ export function DaySheet({ open, onClose, date, occurrences, onEdit }: DaySheetP
           )
         })}
       </ul>
+      <Link
+        to="/week"
+        className={cn(buttonClasses({ as: 'link', variant: 'secondary', fullWidth: true }), 'mt-4')}
+      >
+        <WeekIcon className="h-icon-md w-icon-md" />
+        {t('nowNext.seeWeek')}
+      </Link>
       {setCheckin.isError && (
         <p role="alert" className="mt-3 font-semibold text-danger">
           {t('today.saveError')}
