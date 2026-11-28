@@ -159,7 +159,7 @@ describe('Profile for accounts (S9)', () => {
     expect(await screen.findByLabelText('Name')).toHaveValue('Sokha')
     expect(screen.getByText('sokha@example.com')).toBeInTheDocument()
     expect(await screen.findByText('5 days')).toBeInTheDocument()
-    expect(screen.queryByText('Data lives on this device only.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Keep your plan safe')).not.toBeInTheDocument()
   })
 
   it('saves a new name and time zone with PATCH /me', async () => {

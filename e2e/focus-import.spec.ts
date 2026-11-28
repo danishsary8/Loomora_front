@@ -145,7 +145,7 @@ test('migrates guest Focus sessions on sign-in with retry after failure', async 
 
   // Save plan from Profile -> Create an account -> Sign in.
   await page.goto('/profile')
-  await page.getByRole('button', { name: 'Save your plan' }).click()
+  await page.getByRole('button', { name: 'Create a free account' }).click()
   const prompt = page.getByRole('dialog', { name: 'Save your plan' })
   await prompt.getByRole('button', { name: 'Create an account' }).click()
   await page.getByRole('link', { name: 'Sign in' }).click()
