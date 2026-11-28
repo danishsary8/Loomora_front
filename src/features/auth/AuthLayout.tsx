@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { PageHeading, StandalonePage } from '@/components/page'
+import { BackLink, PageHeading, StandalonePage } from '@/components/page'
 import { Hills } from '@/components/ui/Hills'
 import { colors } from '@/styles/tokens'
 import { BrandMark } from '@/components/ui/icons'
@@ -19,8 +19,11 @@ export function AuthLayout({
   links?: ReactNode
   children: ReactNode
 }) {
+  const { t } = useTranslation()
   return (
     <StandalonePage width="wide">
+      {/* An installed app has no browser back button; without this the auth screens are a dead end. */}
+      <BackLink fallback="/" label={t('common.appName')} />
       <div className="flex flex-1 flex-col sm:justify-center sm:py-6">
         <div className="overflow-hidden rounded-lg border-hairline border-border-subtle bg-paper shadow-soft-md md:grid md:min-h-[38rem] md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <AuthPanel />

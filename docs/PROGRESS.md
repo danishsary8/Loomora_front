@@ -1829,3 +1829,13 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
   - **Installed-app polish:** iOS home-screen meta tags (`apple-mobile-web-app-*`, `format-detection`), no overscroll bounce, no long-press callout or text selection on navigation.
   - **Security check:** existing `vercel.json` headers kept (strict CSP without inline scripts, HSTS, `X-Frame-Options: DENY`, Permissions-Policy); no raw HTML sinks; the new query parameter is pattern-validated before use.
 - **How it was verified:** lint, knip, format:check, typecheck, build: passed. `npm test`: 90 files / 996 tests (new: `focusLink.test.ts`, `BackLink.test.tsx`; Profile, sheet and session tests updated). Playwright `phone-375` on profile, auth, a11y, focus-timer, today, week, notes, insights, page-heading, landing and pwa: all passed after making the Insights links wrap at 200% text. Manual run: "Focus on this" opens Focus with "Finish the API review" selected; "See the full week" opens Week.
+
+### 2026-11-28 UX-034: iPhone date fields and a way back from the auth screens
+
+- **Why:** The owner, using the installed app on an iPhone, sent a screenshot of the add-to-do sheet: the empty "Reminder date" box was collapsed and overlapped "Reminder time", the due date was centred, and "No due date" was pushed past the card edge. The installed app also has no browser back button, so Sign in, Create an account, Forgot password, Reset password and Verify email were dead ends.
+- **What changed:**
+  - `src/styles/index.css`: date, time and datetime inputs drop Safari's native look (`appearance: none`, `min-width: 0`) and the value is left-aligned with a minimum line height, so an empty field keeps its height and fits its column. Applies to every date/time field in the app.
+  - `AddTodoSheet`: the due-date field keeps at least 11rem, so on narrow phones "No due date" wraps below it instead of squeezing the date.
+  - `AuthLayout`: a phone-only `BackLink` ("Back to Loomora"; history back, or `/` when opened directly) above the card, covering every auth screen.
+- **How it was verified:** lint, knip, format:check, typecheck, build: passed. `npm test`: 90 files / 999 tests (3 new in `authPresentation.test.tsx`: the back button on sign in, sign up and forgot password leads to `/` when opened directly). Chromium screenshots of the add-to-do sheet at 375 and 320 px and sign in at 375 px. The iOS-only date collapse cannot be reproduced in Chromium (no WebKit in the sandbox); the CSS targets the documented WebKit behaviour and needs a check on a real iPhone.
+- **Questions:** None.

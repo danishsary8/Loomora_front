@@ -313,7 +313,8 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                     aria-required={repeatMode !== 'none'}
                     error={dueDateError ? t('todoForm.repeatDueDateRequired') : undefined}
                     onChange={(e) => changeDueDate(e.target.value)}
-                    className="min-w-0 flex-1"
+                    // Wide enough to read the whole date; on narrow phones the clear button wraps below.
+                    className="min-w-[11rem] flex-1"
                   />
                   {dueDate !== '' && (
                     <Button variant="ghost" onClick={() => changeDueDate('')}>

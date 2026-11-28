@@ -34,6 +34,25 @@
   .font-heading {
     letter-spacing: -0.025em;
   }
+
+  /*
+   * iOS Safari draws date and time inputs natively: an empty one collapses to a
+   * thin box, the value is centred, and the box refuses to shrink below its own
+   * minimum width, so it overlaps the field beside it. Drop the native look and
+   * let the input size like every other text field.
+   */
+  input[type='date'],
+  input[type='time'],
+  input[type='datetime-local'] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+  }
+
+  input::-webkit-date-and-time-value {
+    min-height: 1.5em;
+    text-align: left;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

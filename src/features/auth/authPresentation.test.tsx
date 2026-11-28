@@ -212,3 +212,15 @@ describe('Elemental auth pending states (UX-011)', () => {
     held.release()
   })
 })
+
+describe('Auth screens in the installed app (UX-034)', () => {
+  it.each(['/sign-in', '/sign-up', '/forgot-password'])(
+    'gives %s a back button, since the installed app has no browser back button',
+    async (path) => {
+      const { router } = renderRoute(path)
+      await userEvent.click(await screen.findByRole('button', { name: 'Back to Loomora' }))
+      // Opened directly (no history), so it goes to the landing page.
+      expect(router.state.location.pathname).toBe('/')
+    },
+  )
+})
