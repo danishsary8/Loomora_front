@@ -75,7 +75,7 @@ Decisions made during development, with the reason. Product and setup decisions 
   - **No stored chat:** the conversation lives in the open sheet and is cleared when it closes. Note text and email are never sent to the provider.
   - **Support:** answers come only from the help guide (`loomora_back/docs/B-058-assistant-help-guide.md`). When the guide does not cover a question, or it is a bug or account problem, the assistant offers Send feedback.
   - **Limits:** 30 messages per day and 6 per minute per user.
-  - **Provider:** not chosen yet (Q-AI-1). The backend hides it behind one interface so it can be switched by config.
+  - **Provider:** Google Gemini API free tier, model `gemini-3.5-flash-lite` (owner decision 2026-11-28, Q-AI-1). Free-tier prompts may be used by Google to improve its products, so the privacy page says messages go to Google. An app-wide limit of 400 messages per day stays under the free quota. The backend hides the provider behind one interface so it can be switched by config.
 - **Reason:** Owner request on 2026-11-28 for an AI chat that helps with the plan and gives clear support. Suggest-and-confirm keeps the user in control and reuses existing validation. Signed-in only keeps cost and abuse in check.
 - **Alternatives considered:** A general chatbot (rejected: off-pillar and harder to keep accurate). Letting the AI change data directly (rejected: one bad answer could edit or delete a plan). Guest access by IP limit (rejected for now: abuse and cost). Fine-tuning a model on Loomora docs (rejected: a help guide in the prompt is cheaper, easier to keep current and works with any provider).
 - **Related task:** B-058 (design), B-059 (backend), UX-034 (chat sheet), UX-035 (privacy page).

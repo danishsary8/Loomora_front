@@ -1490,10 +1490,10 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-035: Privacy page section for Ask Loomora
 
-- **Status:** blocked
+- **Status:** todo
 - **Owner:** claude
-- **Blocked on:** Q-AI-1 (the provider must be named, with its data retention and training policy).
-- **Plan:** Add a privacy section: what is sent (design section 4), to which provider, that Loomora stores no chat, and the provider's retention. Strings in `legal.privacy.*`.
+- **Provider:** Google Gemini API free tier (Q-AI-1).
+- **Plan:** Add a privacy section: what is sent (design section 4), that it goes to Google's Gemini API, that on the free tier Google may use it to improve its products and people may review it, that Loomora stores no chat, and that note text and email are never sent. Strings in `legal.privacy.*`.
 - **Done when:**
   - [ ] Lint, typecheck, tests and the `legal` Playwright spec pass.
 - **Files:** `src/i18n/en.json`, `src/features/legal/*`, `docs/TASKS.md`, `docs/PROGRESS.md`
