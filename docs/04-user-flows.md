@@ -29,6 +29,7 @@ Trigger: first "Save your plan" prompt appears after 3+ items are checked off or
 Steps: tap Save your plan -> choose Email or Google -> account created -> guest to-dos, schedule items, streak and settings move to the account -> toast "Your plan is saved".
 Failure: if signup or migration fails, guest data stays on the device unchanged and the user can retry.
 Warning shown to guests in Profile: "Data lives on this device only."
+Also shown to guests in the Add a to-do sheet (owner request, 28 Nov 2026): a quiet "Saved on this phone only" note with "Create a free account" (this same save flow, so the plan moves over) and "Sign in". It is passive: it never opens on its own, so the trigger above is unchanged.
 
 ## Flow 4: Schedule setup and Week view (approved scope)
 Week screen shows the fixed schedule only; to-dos stay on Today.

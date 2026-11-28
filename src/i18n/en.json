@@ -992,5 +992,10 @@
     "iosStepShare": "Tap the Share button in Safari's toolbar.",
     "iosStepAdd": "Choose “Add to Home Screen”, then Add.",
     "stepNumber": "Step {{number}}:"
+  },
+  "guestSaveNote": {
+    "text": "Saved on this phone only. An account keeps it safe and on all your devices.",
+    "create": "Create a free account",
+    "signIn": "Sign in"
   }
 }

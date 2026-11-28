@@ -2,6 +2,7 @@ import { onlineManager } from '@tanstack/react-query'
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { AppProviders } from '@/app/AppProviders'
 import { createQueryClient } from '@/app/queryClient'
 import { AddTodoSheet } from '@/features/today/AddTodoSheet'
@@ -22,9 +23,12 @@ function setup() {
   const queryClient = createQueryClient()
   function wrapper({ children }: { children: ReactNode }) {
     return (
-      <AppProviders todoRepository={repo} guestDatabase={db} queryClient={queryClient}>
-        {children}
-      </AppProviders>
+      // The sheet always lives inside the router in the app (its guest note links to sign up).
+      <MemoryRouter>
+        <AppProviders todoRepository={repo} guestDatabase={db} queryClient={queryClient}>
+          {children}
+        </AppProviders>
+      </MemoryRouter>
     )
   }
   return { db, repo, queryClient, wrapper }

@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ComponentType, type FormEvent, type React
 import { useTranslation } from 'react-i18next'
 import { Button, Chip, Input, Sheet, Textarea } from '@/components/ui'
 import { ClockInput } from '@/components/ui/ClockInput'
+import { GuestSaveNote } from '@/features/auth/GuestSaveNote'
 import {
   ArrowRightIcon,
   BellIcon,
@@ -476,6 +477,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
           <ArrowRightIcon className="h-icon-sm w-icon-sm" />
         </Button>
         {existing && existing.done_at === null && <FocusOnThisLink kind="todo" id={existing.id} />}
+        {!existing && <GuestSaveNote />}
       </form>
     </Sheet>
   )
