@@ -4,6 +4,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import { LoadingState } from '@/components/states'
 import { usePwaUpdate } from '@/app/pwaUpdate'
 import { useServiceStatus, useSession } from '@/lib/api'
+import { useWarmUpApi } from '@/lib/api/warmUp'
 import { runWhenIdle } from '@/lib/lazyWithPreload'
 import { OfflineBanner } from './OfflineBanner'
 
@@ -20,6 +21,16 @@ const ReminderWatcher = lazy(() =>
   import('@/features/reminders/ReminderWatcher').then((m) => ({ default: m.ReminderWatcher })),
 )
 
+/** Screens that talk to the API even for visitors without an account. */
+const AUTH_PATHS = new Set([
+  '/sign-in',
+  '/sign-up',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/auth/google/callback',
+])
+
 export function RootLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -27,6 +38,7 @@ export function RootLayout() {
   const signedIn = useSession((s) => s.token !== null)
   const serviceDown = useServiceStatus((s) => s.down)
   const [idleReady, setIdleReady] = useState(false)
+  useWarmUpApi(signedIn || AUTH_PATHS.has(pathname))
   const remindersReady = pathname !== '/' || idleReady
 
   useEffect(() => {
