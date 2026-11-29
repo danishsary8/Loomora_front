@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionToast, Button, Card, Input, Sheet } from '@/components/ui'
-import { CheckIcon, TrashIcon } from '@/components/ui/icons'
+import { CheckIcon, FocusIcon, TrashIcon } from '@/components/ui/icons'
 import { FormError } from '@/features/auth/FormError'
 import { useScheduleItems } from '@/features/schedule/useSchedule'
 import type { LocalDate } from '@/features/todos/types'
@@ -373,6 +373,12 @@ function HistoryRows({
               key={row.id}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3"
             >
+              <span
+                aria-hidden="true"
+                className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary"
+              >
+                <FocusIcon className="h-icon-md w-icon-md" />
+              </span>
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <p className="font-semibold">{row.modeText}</p>
                 <p className="flex flex-wrap gap-x-3 text-sm text-muted">
@@ -388,7 +394,7 @@ function HistoryRows({
                 )}
               </div>
               <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-2">
-                <p className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">
+                <p className="min-w-0 rounded-full bg-primary-soft px-2.5 py-1 text-sm font-semibold tabular-nums text-primary [overflow-wrap:anywhere]">
                   {row.durationText}
                 </p>
                 <button
