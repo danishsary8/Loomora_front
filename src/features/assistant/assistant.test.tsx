@@ -8,7 +8,8 @@ import { createQueryClient } from '@/app/queryClient'
 import { useSession } from '@/lib/api'
 import { API, http, HttpResponse, makeTokenResponse, server } from '@/test/apiMocks'
 import { createTestRepository } from '@/test/renderRoute'
-import { AssistantSheet } from './AssistantSheet'
+import { AskLoomora } from './AskLoomora'
+import { AssistantPanel } from './AssistantPanel'
 import type { AssistantAction, ChatMessage } from './types'
 import { MAX_TURNS, recentTurns } from './useAssistantChat'
 
@@ -43,7 +44,10 @@ function renderSheet(handlers = { onOpenFeedback: vi.fn(), onCreateAccount: vi.f
       </AppProviders>
     )
   }
-  render(<AssistantSheet open onClose={vi.fn()} {...handlers} />, { wrapper: Wrapper })
+  render(
+    <AssistantPanel open mode="planner" onModeChange={vi.fn()} onClose={vi.fn()} {...handlers} />,
+    { wrapper: Wrapper },
+  )
   return { user: userEvent.setup(), ...handlers }
 }
 
@@ -80,7 +84,7 @@ describe('recentTurns', () => {
   })
 })
 
-describe('AssistantSheet', () => {
+describe('AI planner', () => {
   it('asks guests to create a free account', async () => {
     const { user, onCreateAccount } = renderSheet()
 
@@ -217,7 +221,7 @@ describe('AssistantSheet', () => {
 
   it.each([
     [429, "You've reached the message limit. Try again later."],
-    [503, 'Ask Loomora is not available right now. Try again later.'],
+    [503, 'The AI planner is not available right now. Try again later. The app guide still works.'],
   ])('shows a %i and gives the message back', async (status, text) => {
     signIn()
     server.use(
@@ -231,6 +235,62 @@ describe('AssistantSheet', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
     expect(screen.getByLabelText('Message')).toHaveValue('Hello')
-    expect(screen.queryByRole('list', { name: 'Conversation' })).not.toBeInTheDocument()
+    const conversation = screen.getByRole('list', { name: 'Conversation' })
+    expect(within(conversation).queryByText('Hello')).not.toBeInTheDocument()
+  })
+})
+
+describe('Ask Loomora panel', () => {
+  function renderLauncher() {
+    const { db, repo } = createTestRepository()
+    render(
+      <AppProviders todoRepository={repo} guestDatabase={db} queryClient={createQueryClient()}>
+        <MemoryRouter>
+          <AskLoomora variant="button" />
+        </MemoryRouter>
+      </AppProviders>,
+    )
+    return userEvent.setup()
+  }
+
+  it('opens on the offline app guide, answers from the built-in topics, and works for guests', async () => {
+    const user = renderLauncher()
+    await user.click(screen.getByRole('button', { name: /Open Ask Loomora/ }))
+
+    expect(screen.getByRole('tab', { name: /App guide/ })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText(/works offline and without an account/)).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Ask about the app'), 'How do I set a reminder?{Enter}')
+    const conversation = screen.getByRole('list', { name: 'Conversation' })
+    expect(within(conversation).getByText('Reminders and picking a time')).toBeInTheDocument()
+    expect(
+      within(conversation).getByText(/tap the time field to open the clock/),
+    ).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Ask about the app'), 'zzzz{Enter}')
+    expect(within(conversation).getByText(/couldn't find that in the guide/)).toBeInTheDocument()
+  })
+
+  it('opens a popular topic with its screen link', async () => {
+    const user = renderLauncher()
+    await user.click(screen.getByRole('button', { name: /Open Ask Loomora/ }))
+
+    await user.click(screen.getByRole('button', { name: 'Priority and the colored edge' }))
+    const conversation = screen.getByRole('list', { name: 'Conversation' })
+    expect(within(conversation).getByText(/ember orange for High/)).toBeInTheDocument()
+  })
+
+  it('switches to the AI planner with the arrow keys and asks guests for an account', async () => {
+    const user = renderLauncher()
+    await user.click(screen.getByRole('button', { name: /Open Ask Loomora/ }))
+
+    screen.getByRole('tab', { name: /App guide/ }).focus()
+    await user.keyboard('{ArrowRight}')
+
+    const planner = screen.getByRole('tab', { name: /AI planner/ })
+    expect(planner).toHaveAttribute('aria-selected', 'true')
+    expect(planner).toHaveFocus()
+    expect(screen.getByText(/Needs an internet connection and a free account/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create a free account' })).toBeInTheDocument()
   })
 })

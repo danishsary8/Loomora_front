@@ -4,11 +4,18 @@ import { useTranslation } from 'react-i18next'
 import { ClickSpark } from '@/components/reactbits/ClickSpark'
 import { Checkbox, Chip, iconActionClass } from '@/components/ui'
 import { PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/icons'
-import type { TodayTodo } from '@/features/todos/types'
+import type { Priority, TodayTodo } from '@/features/todos/types'
 import { cn } from '@/lib/cn'
 import { listStaggerItem } from '@/styles/motion'
 import { colors } from '@/styles/tokens'
 import { DoneStamp } from './DoneStamp'
+
+// Literal classes so Tailwind keeps them. The rail repeats the priority label, so color is never the only cue.
+const PRIORITY_RAIL: Record<Priority, string> = {
+  high: 'bg-priority-high',
+  normal: 'bg-priority-normal',
+  low: 'bg-priority-low',
+}
 
 interface TodoRowProps {
   todo: TodayTodo
@@ -47,11 +54,25 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
       data-testid={child ? 'subtask-row' : 'todo-row'}
       data-done={done}
       className={cn(
-        'min-w-0 transition-colors duration-fast ease-elemental',
-        child ? 'rounded-md border-hairline border-border-subtle bg-paper px-3 py-2' : 'px-4 py-3',
+        'relative min-w-0 transition-colors duration-fast ease-elemental',
+        child
+          ? 'rounded-md border-hairline border-border-subtle bg-paper px-3 py-2'
+          : 'py-3 pl-5 pr-4',
         done && 'bg-paper/70',
       )}
     >
+      {!child && (
+        <span
+          aria-hidden="true"
+          data-testid="priority-rail"
+          data-priority={todo.priority}
+          className={cn(
+            'absolute inset-y-0 left-0 w-1.5',
+            PRIORITY_RAIL[todo.priority],
+            done && 'opacity-40',
+          )}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <Checkbox
           shape="circle"

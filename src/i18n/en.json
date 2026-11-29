@@ -6,7 +6,7 @@
     "skipToContent": "Skip to content",
     "loading": "Loading…",
     "retry": "Try again",
-    "clockInputHint": "Enter a time like {{time}}.",
+    "clockInputHint": "Tap to choose a time, or type one.",
     "comingSoon": "Coming soon",
     "cancel": "Cancel",
     "backHome": "Back to Loomora",
@@ -333,6 +333,9 @@
   "intention": {
     "label": "Daily intention",
     "placeholder": "What do you want to focus on?",
+    "enterHint": "Press Enter to set it for today.",
+    "edit": "Edit intention",
+    "clear": "Clear intention",
     "dateHint": "Intention for {{date}}",
     "saving": "Saving…",
     "saved": "Saved",
@@ -563,8 +566,8 @@
         }
       },
       "assistant": {
-        "title": "Ask Loomora (AI assistant)",
-        "body": "Ask Loomora is optional and only for signed-in users. When you send a message, the Loomora API forwards it to Google's Gemini API together with a short summary of your own plan, and returns the reply.",
+        "title": "Ask Loomora (App guide and AI planner)",
+        "body": "Ask Loomora has two parts. The App guide runs only on your device and sends nothing anywhere. The AI planner is optional and only for signed-in users. When you send it a message, the Loomora API forwards it to Google's Gemini API together with a short summary of your own plan, and returns the reply.",
         "items": {
           "i1": "Sent with each message: your messages in the open chat, your first name, time zone, local date and time, today's to-dos and subtasks (titles, dates, categories, priorities), the next 7 days of your schedule, today's intention, your streak, and last week's totals.",
           "i2": "Never sent: your email address, password, notes from the Notes screen, to-do notes, feedback messages, or anyone else's data.",
@@ -1006,27 +1009,22 @@
   },
   "assistant": {
     "title": "Ask Loomora",
-    "open": "Ask Loomora, the AI assistant",
-    "rowHint": "Get help with your plan or with using the app.",
-    "intro": "Ask about your plan, get help planning, or ask how something in Loomora works.",
-    "starters": {
-      "leftToday": "What's left today?",
-      "planEvening": "Help me plan my evening",
-      "streaks": "How do streaks work?"
-    },
+    "open": "Open Ask Loomora: app guide and AI planner",
+    "rowHint": "Learn how the app works offline, or plan your day with AI.",
+    "intro": "Tell me what you need. I can see your to-dos, schedule and streak, and I can suggest to-dos or schedule blocks for you to add.",
     "conversation": "Conversation",
     "you": "You",
     "messageLabel": "Message",
-    "placeholder": "Ask something…",
+    "placeholder": "Ask the AI planner…",
     "send": "Send",
     "sending": "Sending…",
-    "thinking": "Ask Loomora is thinking…",
-    "disclaimer": "AI can make mistakes. Your messages and a summary of your plan are sent to Google's Gemini API. The chat is not saved.",
-    "offline": "You are offline. Connect to use Ask Loomora.",
-    "guestBody": "Ask Loomora uses your plan to help you, so it needs a free account. Your guest plan comes with you.",
+    "thinking": "Thinking about your plan…",
+    "disclaimer": "AI can make mistakes. Your messages and a summary of your plan go to Google’s Gemini API. The chat is not saved.",
+    "offline": "The AI planner needs an internet connection. The app guide still works offline.",
+    "guestBody": "The AI planner reads your plan to help you, so it needs a free account. Your guest plan comes with you. The app guide works without an account.",
     "errors": {
       "rateLimited": "You've reached the message limit. Try again later.",
-      "unavailable": "Ask Loomora is not available right now. Try again later.",
+      "unavailable": "The AI planner is not available right now. Try again later. The app guide still works.",
       "offline": "Could not reach Loomora. Check your connection and try again.",
       "failed": "Could not send your message. Please try again."
     },
@@ -1039,6 +1037,240 @@
     "added": "Added",
     "addFailed": "Could not add this. Please try again.",
     "dismiss": "Dismiss",
-    "feedbackHint": "Tell the team about this so they can help."
+    "feedbackHint": "Tell the team about this so they can help.",
+    "launcher": "Ask",
+    "modes": {
+      "label": "Choose a helper",
+      "guide": "App guide",
+      "guideBadge": "Works offline",
+      "planner": "AI planner",
+      "plannerBadge": "Needs internet"
+    },
+    "plannerAbout": "Plans with your to-dos and schedule using Google Gemini. Needs an internet connection and a free account.",
+    "openGuide": "Open the app guide",
+    "starters": {
+      "leftToday": "What's left today?",
+      "planEvening": "Help me plan my evening",
+      "planTomorrow": "Plan tomorrow around my schedule"
+    },
+    "startersLabel": "Try asking"
+  },
+  "timePicker": {
+    "placeholder": "Choose a time",
+    "open": "Choose {{field}}",
+    "hour": "Hour",
+    "minute": "Minute",
+    "period": "AM or PM",
+    "presets": "Quick picks",
+    "done": "Done"
+  },
+  "guide": {
+    "about": "Answers how Loomora works. It's built into the app, so it works offline and without an account.",
+    "intro": "Hi, I'm the Loomora guide. Ask how something in the app works, or pick a topic below.",
+    "inputLabel": "Ask about the app",
+    "placeholder": "How do I set a reminder?",
+    "send": "Ask",
+    "topicsLabel": "Popular topics",
+    "related": "Related",
+    "noMatch": "I couldn't find that in the guide. Try different words or pick a topic below. For a problem or an idea, send feedback from Profile.",
+    "goTo": "Go to {{screen}}",
+    "stopWords": "how do does did i me my mine you your the a an to is are am it its can could what whats where when why which who this that of in on for and or with from be get got want need there here please use using about",
+    "topics": {
+      "about": {
+        "title": "What is Loomora?",
+        "keywords": "about loomora app what overview start begin screens main purpose use",
+        "answer": [
+          "Loomora helps you plan your day, focus on it, and see how it really went.",
+          "There are five main screens: Today, Week, Focus, Insights and Notes. Your profile opens from the round avatar button at the top.",
+          "On a phone the screens are in the bottom bar. On a tablet or computer they are in the side bar."
+        ]
+      },
+      "addTodo": {
+        "title": "Add, edit and delete to-dos",
+        "keywords": "add create new todo todos task tasks edit change rename delete remove undo plus button",
+        "answer": [
+          "Tap the + button (bottom right) and type a title, then tap Add. Due date and category are optional.",
+          "Tap the pencil on a to-do to edit it. Delete it with the bin icon, and tap Undo right away if it was a mistake.",
+          "More options in the same sheet lets you set priority, notes, repeat and a reminder."
+        ]
+      },
+      "checkOff": {
+        "title": "Check off and overdue to-dos",
+        "keywords": "check done finish complete tick mark undo overdue late unfinished old circle",
+        "answer": [
+          "Tap the circle next to a to-do to check it off. Tap it again to undo.",
+          "A to-do you didn't finish stays on Today with an Overdue badge until you finish or delete it.",
+          "Today's progress ring shows how much of today is done."
+        ]
+      },
+      "priority": {
+        "title": "Priority and the colored edge",
+        "keywords": "priority priorities high normal low important urgent color colour edge border stripe rail bar orange green blue slate ember mean meaning",
+        "answer": [
+          "Every to-do has a priority: High, Normal or Low. Set it in More options when you add or edit a to-do.",
+          "The colored strip on the left of each to-do shows its priority: ember orange for High, green for Normal, slate blue for Low.",
+          "High and Low also show a label under the title, so you don't need to rely on color."
+        ]
+      },
+      "subtasks": {
+        "title": "Subtasks",
+        "keywords": "subtask subtasks steps smaller break split checklist child",
+        "answer": [
+          "Tap the + next to a to-do to add a subtask.",
+          "The to-do shows how many subtasks are done, for example 2/4."
+        ]
+      },
+      "repeat": {
+        "title": "Repeating to-dos",
+        "keywords": "repeat repeating recurring daily weekly every routine again",
+        "answer": [
+          "In More options, set Repeat to Daily or Weekly and pick the days. A repeating to-do needs a due date.",
+          "When you check one off, the next one is created for its next date."
+        ]
+      },
+      "reminders": {
+        "title": "Reminders and picking a time",
+        "keywords": "reminder reminders remind alert notify notification time clock am pm alarm picker",
+        "answer": [
+          "Open More options on a to-do and use Remind me: pick a date, then tap the time field to open the clock.",
+          "Scroll the hour, minute and AM/PM wheels, or tap a quick pick like 9 AM, then tap Done. You can still type a time if you prefer.",
+          "Reminders show inside Loomora while it is open, with Done, Snooze and Dismiss. Phone push notifications are not available yet."
+        ]
+      },
+      "intention": {
+        "title": "Daily intention",
+        "keywords": "intention daily focus goal word line today pinned set enter",
+        "answer": [
+          "The Daily intention card is one line about what matters most today.",
+          "Type it and press Enter. It turns into a green pinned card so you see it all day. It saves by itself, even offline.",
+          "Tap the pencil to change it or the cross to clear it. Each day starts with a fresh one."
+        ]
+      },
+      "nowNext": {
+        "title": "Now and Next",
+        "keywords": "now next current schedule block happening today day sheet upcoming",
+        "answer": [
+          "Now and Next shows the schedule block happening right now and the one after it.",
+          "Open today's schedule to see the whole day and tick off blocks. See the full week opens Week."
+        ]
+      },
+      "week": {
+        "title": "Your weekly schedule",
+        "keywords": "week weekly schedule routine class classes block blocks calendar copy day overview",
+        "answer": [
+          "Week is your routine that repeats every week, like classes, work or workouts.",
+          "Tap Add block, then fill in the title, start and end time, the days it repeats and a category.",
+          "Use Copy on a day to copy its blocks to other days. When you edit a repeating block from Today, choose Only today or All repeats."
+        ]
+      },
+      "streak": {
+        "title": "Streaks",
+        "keywords": "streak streaks fire flame days counted row chain longest",
+        "answer": [
+          "A day counts for your streak when you check off at least one thing that day: a to-do, a subtask or a schedule block.",
+          "A day with nothing planned doesn't break your streak. A planned day with nothing checked off does.",
+          "Your profile shows your current and longest streak."
+        ]
+      },
+      "focus": {
+        "title": "Focus timer",
+        "keywords": "focus timer pomodoro countdown stopwatch break session concentrate lap alarm sound",
+        "answer": [
+          "Pick 25, 50 or 90 minutes, or Custom (1 to 240). A countdown runs four focus sessions with short breaks and a long break after the fourth.",
+          "Stopwatch counts up and records laps. End early keeps the time you already focused.",
+          "Link a session to a to-do or schedule block so it counts as planned focus. The timer keeps running if you change screens or reload."
+        ]
+      },
+      "focusHistory": {
+        "title": "Focus history",
+        "keywords": "history past sessions log record search filter time tracked",
+        "answer": [
+          "On Focus, open History to see past sessions by date, search them and filter by timer mode.",
+          "You can delete a session and undo right after. History needs an internet connection for signed-in accounts."
+        ]
+      },
+      "insights": {
+        "title": "Insights",
+        "keywords": "insights stats statistics analytics chart progress report recap rhythm reality",
+        "answer": [
+          "Insights shows one week at a time: your weekly recap, plan versus reality and a chart of what you finished each day.",
+          "If it is empty, check off a to-do, finish a schedule block or complete a focus session first."
+        ]
+      },
+      "notes": {
+        "title": "Notes",
+        "keywords": "note notes write journal pin tag tags color search memo",
+        "answer": [
+          "Open Notes from the notes button at the top. Tap New note to write one on its own or attach it to a schedule block.",
+          "Notes can be pinned, colored, tagged and searched."
+        ]
+      },
+      "settings": {
+        "title": "Time format and week start",
+        "keywords": "settings preferences time format 12 24 hour week start monday sunday display",
+        "answer": [
+          "In Profile, open Display settings to choose 12-hour or 24-hour time and the day your week starts.",
+          "Tap Save settings to keep them."
+        ]
+      },
+      "account": {
+        "title": "Guest mode and accounts",
+        "keywords": "guest account sign signup login password google email save plan register device lost",
+        "answer": [
+          "You can use Loomora as a guest. Your plan is then saved only on this device, so clearing browser data removes it.",
+          "To keep it safe, tap Create a free account in Profile. Your guest plan moves into the new account.",
+          "You can sign in with email and password or with Google. Forgot your password? Use the link on the sign-in page."
+        ]
+      },
+      "offline": {
+        "title": "Using Loomora offline",
+        "keywords": "offline internet connection wifi network airplane works without online",
+        "answer": [
+          "Once Loomora is loaded or installed, you can view and edit your plan offline. Changes sync when you are back online.",
+          "This app guide works offline. The AI planner, focus history and account changes need a connection, and the app tells you when."
+        ]
+      },
+      "install": {
+        "title": "Install the app",
+        "keywords": "install app home screen download desktop phone iphone android pwa shortcut",
+        "answer": [
+          "In Profile, tap Install the app to add Loomora to your home screen or desktop. It then opens like an app, even offline.",
+          "On iPhone or iPad: in Safari tap Share, then Add to Home Screen."
+        ]
+      },
+      "aiPlanner": {
+        "title": "The AI planner",
+        "keywords": "ai assistant gemini chat planner plan smart suggest suggestion bot internet privacy",
+        "answer": [
+          "The AI planner is the second tab here. It reads a short summary of your plan and suggests to-dos or schedule blocks.",
+          "Nothing changes until you tap Add on a suggestion. It needs an internet connection and a free account, and there is a daily message limit.",
+          "Your messages and plan summary go to Google's Gemini API. Your email and notes are never sent, and the chat is not saved."
+        ]
+      },
+      "feedback": {
+        "title": "Report a problem or idea",
+        "keywords": "feedback bug problem issue idea request contact support help team wrong broken",
+        "answer": [
+          "Open Profile, then Help, then Send feedback. Every message is read by the team.",
+          "Use it for bugs, missing data, sign-in trouble or feature ideas."
+        ]
+      },
+      "deleteAccount": {
+        "title": "Delete your account",
+        "keywords": "delete account remove close erase data privacy",
+        "answer": [
+          "In Profile, Delete my account removes your account, to-dos and schedule for good. It cannot be undone.",
+          "Google accounts confirm with Verify with Google first. The Privacy page explains what is stored."
+        ]
+      },
+      "notYet": {
+        "title": "Not available yet",
+        "keywords": "khmer language push export share sharing team teams theme themes dark native widget calendar sync",
+        "answer": [
+          "Not available yet: phone push notifications, Khmer language, data export, sharing or teams, other color themes and native phone apps.",
+          "If you'd like one of these, send feedback so the team hears it."
+        ]
+      }
+    }
   }
 }

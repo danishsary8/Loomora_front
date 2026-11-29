@@ -45,6 +45,12 @@ export const colors = {
     rest: '#6341B8',
     other: '#54685B',
   } satisfies Record<Category, string>,
+  // To-do priority rail colors (>= 3:1 on paper, WCAG SC 1.4.11). The priority label stays the text cue.
+  priority: {
+    high: '#C2410C',
+    normal: '#3F8A63',
+    low: '#6B7FA3',
+  },
 } as const
 
 export const borderWidth = {

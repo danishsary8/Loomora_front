@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUnsavedDraft } from '@/app/pwaUpdate'
 import { Skeleton } from '@/components/states'
 import { Button, Input } from '@/components/ui'
+import { Field } from '@/components/ui/Field'
+import { fieldClasses } from '@/components/ui/fieldClasses'
+import { CheckIcon, CloseIcon, PencilIcon, SproutIcon } from '@/components/ui/icons'
 import { guestPlanKey } from '@/features/auth/useGuestPlan'
 import type { LocalDate } from '@/features/todos/types'
 import { accountDataApi, ApiError, useSession } from '@/lib/api'
+import { cn } from '@/lib/cn'
 import { useGuestStorage } from '@/lib/storage'
 
 const MAX_LENGTH = 200
@@ -218,6 +222,8 @@ function IntentionEditor({
     `intention:${previousDateLabel ?? 'current'}`,
     draft !== null || status === 'saving' || status === 'error',
   )
+  const [focused, setFocused] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const latest = useRef(recoveredDraft)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   const active = useRef(false)
@@ -297,21 +303,101 @@ function IntentionEditor({
 
   if (previousDateLabel && status !== 'error') return null
 
+  const text = draft ?? stored ?? ''
+  // A set intention reads as a pinned statement until the user edits it.
+  const pinned = !focused && normalize(text) !== null && status !== 'error'
+
+  function edit() {
+    inputRef.current?.focus()
+  }
+
+  function clear() {
+    change('')
+    void flush()
+    inputRef.current?.focus()
+  }
+
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border-hairline border-primary/20 bg-category-health/65 px-4 pb-2 pt-3.5 shadow-soft-sm">
+    <div
+      data-pinned={pinned}
+      className={cn(
+        'flex flex-col gap-1.5 rounded-lg border-hairline px-4 pb-2 pt-3.5 shadow-soft-sm transition-colors duration-base ease-elemental motion-reduce:transition-none',
+        pinned
+          ? 'border-primary bg-primary text-white'
+          : 'border-primary/20 bg-category-health/65 text-ink',
+      )}
+    >
       {!previousDateLabel && (
         <>
-          <Input
+          <Field
             label={t('intention.label')}
-            placeholder={t('intention.placeholder')}
             hint={dateHint ? t('intention.dateHint', { date: dateHint }) : undefined}
-            value={draft ?? stored ?? ''}
-            onChange={(event) => change(event.currentTarget.value)}
-            onBlur={() => void flush()}
-          />
-          <p role="status" className="min-h-5 text-sm text-muted">
+            className={cn(pinned && '[&>label]:text-white/85 [&>p]:text-white/75')}
+          >
+            {(field) => (
+              <div className="flex items-start gap-1">
+                {pinned && (
+                  <SproutIcon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-accent" />
+                )}
+                {pinned && (
+                  <p
+                    aria-hidden="true"
+                    onClick={edit}
+                    className="min-h-touch min-w-0 flex-1 cursor-text py-1.5 pl-1 text-lg font-semibold leading-snug text-white [overflow-wrap:anywhere]"
+                  >
+                    {text}
+                  </p>
+                )}
+                <input
+                  ref={inputRef}
+                  {...field}
+                  type="text"
+                  enterKeyHint="done"
+                  placeholder={t('intention.placeholder')}
+                  value={text}
+                  onChange={(event) => change(event.currentTarget.value)}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => {
+                    setFocused(false)
+                    void flush()
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                      event.preventDefault()
+                      event.currentTarget.blur()
+                    }
+                  }}
+                  // While pinned, the statement above shows the text; the field stays for editing.
+                  className={pinned ? 'sr-only' : cn('min-h-touch', fieldClasses())}
+                />
+                {pinned && (
+                  <span className="flex shrink-0 items-center">
+                    <IntentionAction label={t('intention.edit')} onClick={edit}>
+                      <PencilIcon className="size-[18px]" />
+                    </IntentionAction>
+                    <IntentionAction label={t('intention.clear')} onClick={clear}>
+                      <CloseIcon className="size-[18px]" />
+                    </IntentionAction>
+                  </span>
+                )}
+              </div>
+            )}
+          </Field>
+          <p
+            role="status"
+            className={cn(
+              'flex min-h-5 items-center gap-1 text-sm',
+              pinned ? 'text-white/80' : 'text-muted',
+            )}
+          >
             {status === 'saving' && t('intention.saving')}
-            {status === 'saved' && t('intention.saved')}
+            {status === 'saved' && (
+              <>
+                <CheckIcon aria-hidden="true" className="size-4" />
+                {t('intention.saved')}
+              </>
+            )}
+            {status === 'idle' && focused && t('intention.enterHint')}
           </p>
         </>
       )}
@@ -330,5 +416,26 @@ function IntentionEditor({
         </div>
       )}
     </div>
+  )
+}
+
+function IntentionAction({
+  label,
+  onClick,
+  children,
+}: {
+  label: string
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="grid size-11 place-items-center rounded-full text-white/85 transition-colors duration-fast hover:bg-white/10 hover:text-white"
+    >
+      {children}
+    </button>
   )
 }

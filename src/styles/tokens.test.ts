@@ -69,6 +69,11 @@ describe('Elemental Edition design tokens (DEC-003)', () => {
       colors.categoryAccent[c],
       colors.category[c],
     ]),
+    ...(['high', 'normal', 'low'] as const).map((p): [string, string, string] => [
+      `priority.${p} rail on paper`,
+      colors.priority[p],
+      colors.paper,
+    ]),
   ]
 
   it.each(controlBorderPairs)('%s meets WCAG 2.2 SC 1.4.11 non-text contrast (3:1)', (_n, a, b) => {

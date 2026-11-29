@@ -3,20 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { pressSmAny } from '@/components/ui'
 import { NotesIcon, ProfileIcon } from '@/components/ui/icons'
+import { AskLoomora } from '@/features/assistant/AskLoomora'
 import { useSession } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Wordmark } from './Wordmark'
 
-/** App name (phones only; the sidebar shows it on wide screens), notes shortcut, and profile avatar. */
+/** App name (phones only; the sidebar shows it on wide screens), Ask Loomora, notes shortcut, and profile avatar. */
 export function TopBar() {
   const { t } = useTranslation()
   const initial = useSession((s) => s.user?.name.trim().charAt(0).toLocaleUpperCase() ?? '')
   const isGuest = useSession((s) => s.token === null)
   const guestHintId = useId()
   return (
-    <header className="flex items-center justify-between gap-3 pb-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] md:px-6 md:pt-5">
+    <header className="flex flex-wrap items-center justify-between gap-3 pb-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] md:px-6 md:pt-5">
       <Wordmark className="min-w-0 text-[min(1.5rem,10vw)] [overflow-wrap:anywhere] md:hidden" />
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <AskLoomora variant="button" />
         <NavLink
           to="/notes"
           aria-label={t('nav.notes')}

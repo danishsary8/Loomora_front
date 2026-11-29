@@ -143,3 +143,27 @@ export function progressDrawTransition(reduced: boolean): Transition {
   if (reduced) return INSTANT_TRANSITION
   return { duration: MOTION_DURATION.slow, ease: MOTION_EASE }
 }
+
+/** Small popover (time picker): a short lift and fade (fade only under reduced motion). */
+export function popoverMotion(reduced: boolean) {
+  return {
+    initial: { opacity: 0, y: reduced ? 0 : 12 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: reduced ? 0 : 12 },
+    transition: reduced
+      ? INSTANT_TRANSITION
+      : { duration: MOTION_DURATION.fast, ease: MOTION_EASE },
+  }
+}
+
+/** Assistant panel: slides in from the right on wide screens, up from the bottom on phones. */
+export function sidePanelMotion(reduced: boolean, fromSide: boolean) {
+  if (reduced) return sheetPanelMotion(true)
+  const hidden = fromSide ? { x: '100%' } : { y: '100%' }
+  return {
+    initial: hidden,
+    animate: { x: 0, y: 0 },
+    exit: hidden,
+    transition: { type: 'spring' as const, stiffness: 420, damping: 40 },
+  }
+}

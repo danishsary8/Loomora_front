@@ -73,3 +73,11 @@ Multiple themes (one Elemental Edition identity; see `docs/DECISIONS.md` DEC-003
 | Feature | Priority | Release |
 |---|---|---|
 | Ask Loomora: AI chat for signed-in users. Answers questions about the user's own plan, focus and stats, suggests to-dos, subtasks and schedule items that are saved only when the user taps Add, and answers support questions from the help guide with a hand-off to Send feedback. Design: `loomora_back/docs/B-058-ai-assistant-design.md` | Should | Current (v2) |
+
+## Added 2026-11-29 (owner request: usability round)
+| Feature | Priority | Release |
+|---|---|---|
+| Daily intention becomes a pinned statement once set (Enter sets it; Edit and Clear) | Should | Current (v2) |
+| Wheel time picker (hour, minute, AM/PM) with quick picks for every time field; typing still works | Should | Current (v2) |
+| Priority color strip on the left edge of each to-do (High, Normal, Low) | Should | Current (v2) |
+| Ask Loomora split into an offline App guide (built-in help topics, works for guests) and the online AI planner (DEC-006) | Should | Current (v2) |

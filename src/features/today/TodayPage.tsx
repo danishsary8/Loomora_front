@@ -6,7 +6,6 @@ import { AppPageHeader } from '@/components/page'
 import { ErrorState, LoadingState } from '@/components/states'
 import { FloatingAddButton } from '@/components/ui'
 import { ArrowRightIcon } from '@/components/ui/icons'
-import { AskLoomora } from '@/features/assistant/AskLoomora'
 import { SavePlanPrompt } from '@/features/auth/SavePlanPrompt'
 import { StreakBadge, useStreak } from '@/features/streak'
 import { nowAndNext, useScheduleDay } from '@/features/schedule'
@@ -101,12 +100,7 @@ export function TodayPage() {
           </>
         }
         subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
-        aside={
-          <div className="flex flex-wrap items-center gap-2">
-            {streak && <StreakBadge {...streak} />}
-            <AskLoomora variant="icon" />
-          </div>
-        }
+        aside={streak && <StreakBadge {...streak} />}
       />
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-x-8 lg:gap-y-5">
