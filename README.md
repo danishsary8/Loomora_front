@@ -106,7 +106,7 @@ The app as built, at 375 px with sample data (UX-018, UX-019, F-R4-06). More scr
 | | URL |
 |---|---|
 | Frontend (production) | https://loomora-craft.vercel.app |
-| API health check | https://loomora-api.onrender.com/api/v1/health |
+| API health check | https://loomora-api-sg.onrender.com/api/v1/health |
 
 > [!NOTE]
 > Production serves `v2-rebuild`, and every merge into it deploys automatically on Vercel.
@@ -222,7 +222,7 @@ Vite prints the local URL (by default `http://localhost:5173`). Choose **Try it 
 
 Variables prefixed with `VITE_` are built into the client bundle, so never put secrets in them. Do not commit `.env` files.
 
-The production Content Security Policy in [`vercel.json`](vercel.json) allows API connections only to `'self'` and `https://loomora-api.onrender.com`. Pointing a Vercel deployment at another API origin also needs a matching `connect-src` change.
+The production Content Security Policy in [`vercel.json`](vercel.json) allows API connections only to `'self'` and `https://loomora-api-sg.onrender.com`. Pointing a Vercel deployment at another API origin also needs a matching `connect-src` change.
 
 ## Available scripts
 
