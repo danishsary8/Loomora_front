@@ -149,6 +149,8 @@ test('migrates guest Focus sessions on sign-in with retry after failure', async 
   const prompt = page.getByRole('dialog', { name: 'Save your plan' })
   await prompt.getByRole('button', { name: 'Create an account' }).click()
   await page.getByRole('link', { name: 'Sign in' }).click()
+  // The sign-up form is still leaving; typing before the sign-in form is up would be lost.
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible()
 
   await page.getByLabel('Email').fill(USER.email)
   await page.getByLabel('Password').fill('password123')
