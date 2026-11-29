@@ -14,6 +14,7 @@ import { UndoDeleteToast as ScheduleUndoToast } from '@/features/schedule/UndoDe
 import { useUndoableDelete as useScheduleDelete } from '@/features/schedule/useUndoableDelete'
 import { UndoDeleteToast } from '@/features/todos/UndoDeleteToast'
 import { useUndoableDelete } from '@/features/todos/useUndoableDelete'
+import { useTodoSaveError } from '@/features/todos/optimisticTodo'
 import { useSetTodoDone, useTodayTodos } from '@/features/todos/useTodos'
 import { toLocalDate } from '@/lib/date'
 import { lazyWithPreload, runWhenIdle } from '@/lib/lazyWithPreload'
@@ -72,6 +73,7 @@ export function TodayPage() {
   )
   const todos = useTodayTodos(today)
   const setDone = useSetTodoDone(today)
+  const saveFailed = useTodoSaveError((state) => state.failed)
   const del = useUndoableDelete({ date: today })
 
   const formatDate = useCallback(
@@ -172,7 +174,7 @@ export function TodayPage() {
                     />
                   ))}
                 </m.ul>
-                {setDone.isError && (
+                {(setDone.isError || saveFailed) && (
                   <p
                     role="alert"
                     className="rounded-md border-hairline border-danger/30 bg-paper px-3.5 py-2.5 text-sm font-medium text-danger"

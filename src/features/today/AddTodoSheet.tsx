@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
+import { onlineManager } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, Chip, Input, Sheet, Textarea } from '@/components/ui'
 import { ClockInput } from '@/components/ui/ClockInput'
@@ -60,6 +61,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
   const notesRef = useRef<HTMLTextAreaElement>(null)
   const create = useCreateTodo()
   const update = useUpdateTodo()
+  const signedIn = useSession((state) => state.token !== null)
   const existing = target.type === 'edit' ? target.todo : undefined
   const timeZone = useSession((state) => state.user?.timezone) ?? deviceTimeZone()
   const savedReminder = existing?.remind_at ?? null
@@ -176,14 +178,21 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
             ...(remindAt !== savedReminder ? { remind_at: remindAt } : {}),
           }),
     }
+    const input = {
+      ...fields,
+      ...(target.type === 'subtask' ? { parent_id: target.parent.id } : {}),
+    }
+    // Online accounts: the list updates at once and the save finishes in the background.
+    // Offline, the sheet keeps the draft, since nothing reaches the account until reconnect.
+    if (signedIn && onlineManager.isOnline()) {
+      if (existing) update.mutate({ id: existing.id, patch: fields })
+      else create.mutate(input)
+      onClose()
+      return
+    }
     try {
       if (existing) await update.mutateAsync({ id: existing.id, patch: fields })
-      else {
-        await create.mutateAsync({
-          ...fields,
-          ...(target.type === 'subtask' ? { parent_id: target.parent.id } : {}),
-        })
-      }
+      else await create.mutateAsync(input)
       onClose()
     } catch (error) {
       if (error instanceof ValidationError && error.field === 'title') {
