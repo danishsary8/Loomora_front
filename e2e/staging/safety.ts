@@ -9,7 +9,11 @@ interface StagingApproval {
 
 type ApprovalEnv = Record<string, string | undefined>
 
-const productionHosts = new Set(['loomora-api.onrender.com', 'loomora-craft.vercel.app'])
+const productionHosts = new Set([
+  'loomora-api-sg.onrender.com',
+  'loomora-api.onrender.com',
+  'loomora-craft.vercel.app',
+])
 const shaPattern = /^[a-f0-9]{40}$/
 const domainPattern = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/
 
