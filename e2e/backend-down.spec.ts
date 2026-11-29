@@ -40,8 +40,8 @@ function answer(route: Route) {
     : {
         data: route.request().url().includes('/streak')
           ? { current_streak: 0, longest_streak: 0, today_counted: false }
-          : route.request().url().endsWith('/intention')
-            ? { text: null }
+          : route.request().url().endsWith('/intentions')
+            ? { items: [] }
             : [],
       }
   return route.fulfill({ json: body, headers: CORS })

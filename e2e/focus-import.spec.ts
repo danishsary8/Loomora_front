@@ -73,11 +73,11 @@ test('migrates guest Focus sessions on sign-in with retry after failure', async 
       }),
     })
   })
-  await page.route('**/api/v1/days/*/intention', async (route) => {
+  await page.route('**/api/v1/days/*/intentions', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ data: { date: '2026-11-26', text: null } }),
+      body: JSON.stringify({ data: { date: '2026-11-26', items: [] } }),
     })
   })
   await page.route('**/api/v1/reminders/due', async (route) => {

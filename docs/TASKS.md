@@ -1543,3 +1543,13 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] `weekPlan.test.ts`, `WeekPage.test.tsx`, `e2e/week.spec.ts` (rewritten layout check), `a11y.spec.ts` pass on phone-375 and desktop-1280.
 - **Files:** `src/features/schedule/week/*`, `src/features/schedule/DayToggle.tsx`, `src/lib/useNow.ts` (moved from Today), `src/styles/index.css`, `src/components/ui/icons.tsx`, `src/i18n/en.json`, `e2e/week.spec.ts`
 
+### UX-041: Several daily intentions per day
+
+- **Status:** review
+- **Owner:** claude
+- **Source:** owner request 2026-11-29; backend B-060.
+- **Plan:** (1) `GET`/`PUT /days/{date}/intentions` in `accountDataApi`; a day's list travels as one newline-joined text (`src/lib/intentionItems.ts`), so guest Dexie needs no migration and the tested save engine stays; (2) guest import sends one row per intention and never splits a day across calls; (3) forest card: pinned rows with Edit and Remove, an add field that autosaves while typing and pins on Enter, a count, and a 5-item cap; (4) tests ported to the list API.
+- **Done when:**
+  - [x] `DailyIntention.test.tsx` (20 tests), `e2e/daily-intention.spec.ts` and the mocked e2e specs pass.
+- **Files:** `src/features/today/DailyIntention.tsx`, `src/lib/intentionItems.ts`, `src/lib/api/{account,types}.ts`, `src/lib/storage/saveGuestPlan.ts`, `src/i18n/en.json`, tests, `e2e/*`, `docs/openapi.yaml`
+

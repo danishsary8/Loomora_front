@@ -189,8 +189,8 @@ test.describe('PWA', () => {
       const url = route.request().url()
       const json = url.includes('/streak')
         ? { data: { current_streak: 0, longest_streak: 0, today_counted: false } }
-        : url.endsWith('/intention')
-          ? { data: { date: '2026-11-20', text: null } }
+        : url.endsWith('/intentions')
+          ? { data: { date: '2026-11-20', items: [] } }
           : { data: [] }
       return route.fulfill({ status: 200, headers, json })
     })

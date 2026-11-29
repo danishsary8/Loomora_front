@@ -147,7 +147,7 @@ it('refreshes guest plan summary offline via existing invalidations for check-of
         expect(screen.queryByRole('dialog', { name: 'Save your plan' })).not.toBeInTheDocument(),
       )
 
-      const input = screen.getByLabelText('Daily intention')
+      const input = screen.getByLabelText('Add an intention')
       await user.type(input, 'Ship QA-012')
       await user.tab()
       await waitFor(() => {

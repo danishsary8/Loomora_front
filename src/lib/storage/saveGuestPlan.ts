@@ -1,3 +1,4 @@
+import { intentionItems } from '@/lib/intentionItems'
 import type { FocusSession, FocusSessionInput } from '@/features/focus/types'
 import { normalizeTags } from '@/features/notes/tags'
 import type { ScheduleCheckin, ScheduleException, ScheduleItem } from '@/features/schedule/types'
@@ -193,7 +194,10 @@ function toImportBody(plan: GuestPlan): ImportBody {
       }
     }),
     ...(notes.length > 0 ? { notes } : {}),
-    daily_intentions: plan.intentions,
+    // Guest storage keeps a day's intentions as lines of one text; the API takes one row each.
+    daily_intentions: plan.intentions.flatMap(({ date, text }) =>
+      intentionItems(text).map((item) => ({ date, text: item })),
+    ),
   }
 }
 
@@ -224,6 +228,24 @@ function bucketFocusSessions(
   return buckets
 }
 
+/** Splits rows into chunks of at most `size` without splitting one day across two calls. */
+function chunkByDay<T extends { date: string }>(rows: T[], size: number): T[][] {
+  const chunks: T[][] = []
+  let current: T[] = []
+  rows.forEach((row, index) => {
+    const startsDay = index === 0 || rows[index - 1]?.date !== row.date
+    const dayLength = startsDay ? rows.slice(index).findIndex((next) => next.date !== row.date) : 0
+    const rowsInDay = dayLength < 0 ? rows.length - index : dayLength
+    if (startsDay && current.length > 0 && current.length + rowsInDay > size) {
+      chunks.push(current)
+      current = []
+    }
+    current.push(row)
+  })
+  if (current.length > 0) chunks.push(current)
+  return chunks
+}
+
 /**
  * The first call carries schedule items; to-dos keep their import order across calls, Focus
  * sessions follow their linked planner items, notes follow schedule items in 500-note chunks,
@@ -232,6 +254,7 @@ function bucketFocusSessions(
 function chunkImportBody(body: ImportBody): ImportBody[] {
   const focusBuckets = bucketFocusSessions(body.focus_sessions, body.todos)
   const notes = body.notes ?? []
+  const intentionChunks = chunkByDay(body.daily_intentions, MAX_INTENTIONS_PER_CALL)
   const count = Math.max(
     1,
     Math.ceil(body.todos.length / MAX_TODOS_PER_CALL),
@@ -239,7 +262,7 @@ function chunkImportBody(body: ImportBody): ImportBody[] {
     Math.ceil(body.checkins.length / MAX_CHECKINS_PER_CALL),
     focusBuckets.length,
     Math.ceil(notes.length / MAX_NOTES_PER_CALL),
-    Math.ceil(body.daily_intentions.length / MAX_INTENTIONS_PER_CALL),
+    intentionChunks.length,
   )
   const part = <T>(rows: T[], size: number, index: number) =>
     rows.slice(index * size, (index + 1) * size)
@@ -252,7 +275,7 @@ function chunkImportBody(body: ImportBody): ImportBody[] {
       checkins: part(body.checkins, MAX_CHECKINS_PER_CALL, index),
       focus_sessions: focusBuckets[index] ?? [],
       ...(notes.length > 0 ? { notes: noteChunk } : {}),
-      daily_intentions: part(body.daily_intentions, MAX_INTENTIONS_PER_CALL, index),
+      daily_intentions: intentionChunks[index] ?? [],
     }
   })
 }

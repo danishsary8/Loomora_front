@@ -155,9 +155,10 @@ export interface DailyIntentionRecord {
   text: string
 }
 
-export interface ApiDailyIntention {
+export interface ApiDailyIntentions {
   date: string
-  text: string | null
+  /** In display order; at most 5. */
+  items: string[]
 }
 
 export interface StatsMetrics {

@@ -1,21 +1,18 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUnsavedDraft } from '@/app/pwaUpdate'
 import { Skeleton } from '@/components/states'
 import { Button, Input } from '@/components/ui'
-import { Field } from '@/components/ui/Field'
-import { fieldClasses } from '@/components/ui/fieldClasses'
-import { CheckIcon, CloseIcon, PencilIcon, SproutIcon } from '@/components/ui/icons'
+import { CheckIcon, CloseIcon, PencilIcon, PlusIcon, SproutIcon } from '@/components/ui/icons'
 import { guestPlanKey } from '@/features/auth/useGuestPlan'
 import type { LocalDate } from '@/features/todos/types'
 import { accountDataApi, ApiError, useSession } from '@/lib/api'
-import { cn } from '@/lib/cn'
+import { intentionItems, MAX_INTENTIONS_PER_DAY, normalizeIntentions } from '@/lib/intentionItems'
 import { useGuestStorage } from '@/lib/storage'
 
 const MAX_LENGTH = 200
 const SAVE_DELAY = 600
-const normalize = (text: string) => text.trim() || null
 
 // A failed save can outlive its editor. Keep drafts in memory by owner and date.
 const failedDrafts = new WeakMap<
@@ -122,9 +119,7 @@ function ScopedIntention({
     retry: false,
     queryFn: async ({ signal }) => {
       if (!sessionMatches()) throw new Error('Session changed')
-      return guest
-        ? intentions.get(date)
-        : (await accountDataApi.getDailyIntention(date, signal)).text
+      return guest ? intentions.get(date) : await accountDataApi.getDailyIntentions(date, signal)
     },
   })
   const save = useMutation({
@@ -134,7 +129,7 @@ function ScopedIntention({
       if (!sessionMatches()) throw new Error('Session changed')
       const saved = guest
         ? await intentions.save(date, text)
-        : (await accountDataApi.putDailyIntention(date, text)).text
+        : await accountDataApi.putDailyIntentions(date, text)
       // A refresh started before the save can carry the previous value.
       await queryClient.cancelQueries({ queryKey, exact: true })
       if (sessionMatches()) {
@@ -222,8 +217,11 @@ function IntentionEditor({
     `intention:${previousDateLabel ?? 'current'}`,
     draft !== null || status === 'saving' || status === 'error',
   )
-  const [focused, setFocused] = useState(false)
-  const inputRef = useRef<HTMLInputElement>(null)
+  // The line being typed in the add field. It autosaves as the last intention until Enter pins it.
+  const [composing, setComposing] = useState('')
+  const [editing, setEditing] = useState<{ index: number; text: string } | null>(null)
+  const headingId = useId()
+  const addId = useId()
   const latest = useRef(recoveredDraft)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   const active = useRef(false)
@@ -244,7 +242,7 @@ function IntentionEditor({
     if (!active.current || !canSave()) return
     const sentDraft = latest.current
     if (sentDraft === null) return
-    const text = normalize(sentDraft)
+    const text = normalizeIntentions(sentDraft)
     if (inFlight.current !== undefined) {
       queued.current = text !== inFlight.current
       return
@@ -267,11 +265,11 @@ function IntentionEditor({
         latest.current = null
         setDraft(null)
       }
-      const settled = unchanged || normalize(latest.current ?? '') === result
+      const settled = unchanged || normalizeIntentions(latest.current ?? '') === result
       setStatus(settled ? 'saved' : 'idle')
       if (settled) onPendingChange(false)
     } catch (error) {
-      const unsaved = normalize(latest.current ?? '') !== readStored()
+      const unsaved = normalizeIntentions(latest.current ?? '') !== readStored()
       if (error instanceof ApiError && error.status === 401) updateRecovery(latest.current)
       else if (canSave()) updateRecovery(unsaved ? latest.current : null)
       if (active.current && canSave()) {
@@ -290,12 +288,11 @@ function IntentionEditor({
   function change(value: string) {
     clearTimeout(timer.current)
     queued.current = false
-    // OpenAPI counts Unicode code points after trimming.
-    const trimmed = Array.from(value.trim())
-    latest.current = trimmed.length > MAX_LENGTH ? trimmed.slice(0, MAX_LENGTH).join('') : value
+    latest.current = intentionItems(value).map(limitLength).join('\n')
     setDraft(latest.current)
     if (inFlight.current === undefined) setStatus('idle')
-    const pending = inFlight.current !== undefined || normalize(latest.current) !== readStored()
+    const pending =
+      inFlight.current !== undefined || normalizeIntentions(latest.current) !== readStored()
     onPendingChange(pending)
     if (!pending) updateRecovery(null)
     timer.current = setTimeout(() => void flush(), SAVE_DELAY)
@@ -303,93 +300,157 @@ function IntentionEditor({
 
   if (previousDateLabel && status !== 'error') return null
 
-  const text = draft ?? stored ?? ''
-  // A set intention reads as a pinned statement until the user edits it.
-  const pinned = !focused && normalize(text) !== null && status !== 'error'
+  const lines = intentionItems(draft ?? stored)
+  // The last line is the one being typed while it matches the add field.
+  const typingShown = composing.trim() !== '' && lines.at(-1)?.trim() === composing.trim()
+  const pinned = (typingShown ? lines.slice(0, -1) : lines).filter((line) => line.trim() !== '')
+  const canAdd = pinned.length < MAX_INTENTIONS_PER_DAY
 
-  function edit() {
-    inputRef.current?.focus()
+  function saveNow(items: readonly string[], typing = composing) {
+    change([...items, ...(typing === '' ? [] : [typing])].join('\n'))
+    void flush()
   }
 
-  function clear() {
-    change('')
+  function compose(value: string) {
+    const line = limitLength(value)
+    setComposing(line)
+    change([...pinned, ...(line === '' ? [] : [line])].join('\n'))
+  }
+
+  function pinComposing() {
+    if (composing.trim() === '') return
+    setComposing('')
     void flush()
-    inputRef.current?.focus()
+  }
+
+  function commitEdit() {
+    if (!editing) return
+    const text = limitLength(editing.text).trim()
+    const items = pinned.flatMap((item, index) =>
+      index !== editing.index ? [item] : text === '' ? [] : [text],
+    )
+    setEditing(null)
+    saveNow(items)
+  }
+
+  function remove(index: number) {
+    saveNow(pinned.filter((_, position) => position !== index))
   }
 
   return (
-    <div
-      data-pinned={pinned}
-      className={cn(
-        'flex flex-col gap-1.5 rounded-lg border-hairline px-4 pb-2 pt-3.5 shadow-soft-sm transition-colors duration-base ease-elemental motion-reduce:transition-none',
-        pinned
-          ? 'border-primary bg-primary text-white'
-          : 'border-primary/20 bg-category-health/65 text-ink',
-      )}
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-3 rounded-lg bg-primary px-4 pb-3 pt-4 text-white shadow-soft-md"
     >
       {!previousDateLabel && (
         <>
-          <Field
-            label={t('intention.label')}
-            hint={dateHint ? t('intention.dateHint', { date: dateHint }) : undefined}
-            className={cn(pinned && '[&>label]:text-white/85 [&>p]:text-white/75')}
-          >
-            {(field) => (
-              <div className="flex items-start gap-1">
-                {pinned && (
-                  <SproutIcon aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-accent" />
-                )}
-                {pinned && (
-                  <p
-                    aria-hidden="true"
-                    onClick={edit}
-                    className="min-h-touch min-w-0 flex-1 cursor-text py-1.5 pl-1 text-lg font-semibold leading-snug text-white [overflow-wrap:anywhere]"
-                  >
-                    {text}
-                  </p>
-                )}
-                <input
-                  ref={inputRef}
-                  {...field}
-                  type="text"
-                  enterKeyHint="done"
-                  placeholder={t('intention.placeholder')}
-                  value={text}
-                  onChange={(event) => change(event.currentTarget.value)}
-                  onFocus={() => setFocused(true)}
-                  onBlur={() => {
-                    setFocused(false)
-                    void flush()
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                      event.preventDefault()
-                      event.currentTarget.blur()
-                    }
-                  }}
-                  // While pinned, the statement above shows the text; the field stays for editing.
-                  className={pinned ? 'sr-only' : cn('min-h-touch', fieldClasses())}
-                />
-                {pinned && (
-                  <span className="flex shrink-0 items-center">
-                    <IntentionAction label={t('intention.edit')} onClick={edit}>
-                      <PencilIcon className="size-[18px]" />
-                    </IntentionAction>
-                    <IntentionAction label={t('intention.clear')} onClick={clear}>
-                      <CloseIcon className="size-[18px]" />
-                    </IntentionAction>
-                  </span>
-                )}
-              </div>
-            )}
-          </Field>
-          <p
-            role="status"
-            className={cn(
-              'flex min-h-5 items-center gap-1 text-sm',
-              pinned ? 'text-white/80' : 'text-muted',
-            )}
-          >
+          <header className="flex items-baseline justify-between gap-3">
+            <div className="flex min-w-0 flex-col">
+              <h2 id={headingId} className="text-base font-bold leading-tight">
+                {t('intention.title')}
+              </h2>
+              {dateHint && (
+                <p className="text-xs text-white/75">
+                  {t('intention.dateHint', { date: dateHint })}
+                </p>
+              )}
+            </div>
+            <p className="shrink-0 text-xs font-semibold tabular-nums text-white/75">
+              {t('intention.count', { count: pinned.length, max: MAX_INTENTIONS_PER_DAY })}
+            </p>
+          </header>
+
+          {pinned.length > 0 && (
+            <ul aria-label={t('intention.listLabel')} className="flex flex-col">
+              {pinned.map((item, index) => (
+                <li
+                  key={`${index}-${item}`}
+                  className="group flex min-h-touch items-start gap-2.5 border-t-hairline border-white/10 py-1.5 first:border-t-0"
+                >
+                  <SproutIcon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-accent" />
+                  {editing?.index === index ? (
+                    <input
+                      autoFocus
+                      aria-label={t('intention.editLabel', { text: item })}
+                      value={editing.text}
+                      enterKeyHint="done"
+                      onChange={(event) =>
+                        setEditing({ index, text: limitLength(event.currentTarget.value) })
+                      }
+                      onBlur={commitEdit}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape') setEditing(null)
+                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                          event.preventDefault()
+                          commitEdit()
+                        }
+                      }}
+                      className={darkFieldClass}
+                    />
+                  ) : (
+                    <p className="min-w-0 flex-1 py-2 text-[17px] font-semibold leading-snug [overflow-wrap:anywhere]">
+                      {item}
+                    </p>
+                  )}
+                  {editing?.index !== index && (
+                    <span className="-mr-2 flex shrink-0 items-center">
+                      <IntentionAction
+                        label={t('intention.edit', { text: item })}
+                        onClick={() => setEditing({ index, text: item })}
+                      >
+                        <PencilIcon className="size-[18px]" />
+                      </IntentionAction>
+                      <IntentionAction
+                        label={t('intention.remove', { text: item })}
+                        onClick={() => remove(index)}
+                      >
+                        <CloseIcon className="size-[18px]" />
+                      </IntentionAction>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {canAdd ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault()
+                pinComposing()
+              }}
+              className="flex items-center gap-2"
+            >
+              <label htmlFor={addId} className="sr-only">
+                {t('intention.label')}
+              </label>
+              <input
+                id={addId}
+                type="text"
+                enterKeyHint="done"
+                autoComplete="off"
+                placeholder={t(pinned.length === 0 ? 'intention.placeholder' : 'intention.addMore')}
+                value={composing}
+                onChange={(event) => compose(event.currentTarget.value)}
+                onBlur={() => void flush()}
+                className={darkFieldClass}
+              />
+              <button
+                type="submit"
+                aria-label={t('intention.add')}
+                disabled={composing.trim() === ''}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-ink transition-[filter,transform] duration-fast ease-elemental enabled:hover:brightness-95 enabled:active:scale-95 disabled:bg-white/15 disabled:text-white/60 motion-reduce:enabled:active:scale-100"
+              >
+                <PlusIcon className="size-5" />
+              </button>
+            </form>
+          ) : (
+            <p className="text-sm text-white/75">
+              {t('intention.full', { max: MAX_INTENTIONS_PER_DAY })}
+            </p>
+          )}
+
+          <p role="status" className="flex min-h-5 items-center gap-1 text-sm text-white/75">
             {status === 'saving' && t('intention.saving')}
             {status === 'saved' && (
               <>
@@ -397,12 +458,12 @@ function IntentionEditor({
                 {t('intention.saved')}
               </>
             )}
-            {status === 'idle' && focused && t('intention.enterHint')}
+            {status === 'idle' && composing.trim() !== '' && t('intention.enterHint')}
           </p>
         </>
       )}
       {status === 'error' && (
-        <div className="flex flex-wrap items-center gap-x-2">
+        <div className="flex flex-wrap items-center gap-x-2 rounded-md bg-paper px-3 py-1">
           <p role="alert" className="text-sm font-semibold text-danger">
             {previousDateLabel
               ? t('intention.saveErrorForDate', { date: previousDateLabel })
@@ -415,9 +476,18 @@ function IntentionEditor({
           </Button>
         </div>
       )}
-    </div>
+    </section>
   )
 }
+
+/** Each intention is one line of up to 200 characters after trimming (OpenAPI counts code points). */
+function limitLength(line: string): string {
+  const characters = Array.from(line.trim())
+  return characters.length > MAX_LENGTH ? characters.slice(0, MAX_LENGTH).join('') : line
+}
+
+const darkFieldClass =
+  'min-h-touch w-full min-w-0 flex-1 rounded-md border-control border-white/25 bg-white/10 px-3 text-base text-white placeholder:text-white/70 transition-colors duration-fast ease-elemental focus-visible:border-white focus-visible:bg-white/15 focus-visible:outline-white'
 
 function IntentionAction({
   label,
@@ -433,7 +503,7 @@ function IntentionAction({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-11 place-items-center rounded-full text-white/85 transition-colors duration-fast hover:bg-white/10 hover:text-white"
+      className="grid size-11 place-items-center rounded-full text-white/80 transition-colors duration-fast hover:bg-white/10 hover:text-white focus-visible:outline-white"
     >
       {children}
     </button>
