@@ -1474,7 +1474,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-034: Ask Loomora chat sheet
 
-- **Status:** todo
+- **Status:** review
 - **Owner:** claude
 - **Source:** DEC-005; design in `loomora_back/docs/B-058-ai-assistant-design.md` section 8; contract `POST /assistant/messages` in `docs/openapi.yaml` (planned, built against a mocked endpoint until B-059 ships).
 - **Plan:**
@@ -1484,17 +1484,17 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   4. States: loading, error with retry, offline, 429 daily limit, 503 unavailable. All strings under `assistant.*`. Elemental Edition, 375 px first, 44 px targets, `inert` background, reduced motion.
   5. Vitest (MSW) and Playwright `phone-375` specs with the endpoint mocked; axe check.
 - **Done when:**
-  - [ ] `npm run lint`, `npm run knip`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` pass.
-  - [ ] `npx playwright test --project=phone-375 --trace off` passes for the new and touched specs.
+  - [x] `npm run lint`, `npm run knip`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` pass.
+  - [x] `npx playwright test --project=phone-375 --trace off` passes for the new and touched specs.
 - **Files:** `src/features/assistant/*`, `src/features/today/*` (header button), `src/features/profile/*` (Help row), `src/i18n/en.json`, `e2e/assistant.spec.ts`, `docs/TASKS.md`, `docs/PROGRESS.md`
 
 ### UX-035: Privacy page section for Ask Loomora
 
-- **Status:** todo
+- **Status:** review
 - **Owner:** claude
 - **Provider:** Google Gemini API free tier (Q-AI-1).
 - **Plan:** Add a privacy section: what is sent (design section 4), that it goes to Google's Gemini API, that on the free tier Google may use it to improve its products and people may review it, that Loomora stores no chat, and that note text and email are never sent. Strings in `legal.privacy.*`.
 - **Done when:**
-  - [ ] Lint, typecheck, tests and the `legal` Playwright spec pass.
+  - [x] Lint, typecheck, tests and the `legal` Playwright spec pass.
 - **Files:** `src/i18n/en.json`, `src/features/legal/*`, `docs/TASKS.md`, `docs/PROGRESS.md`
 

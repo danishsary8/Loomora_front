@@ -1,3 +1,4 @@
+import { createAssistantApi } from './assistant'
 import { createAuthApi } from './auth'
 import { createAccountDataApi } from './account'
 import { createApiClient } from './client'
@@ -36,4 +37,5 @@ export const scheduleApi = createScheduleApi(client)
 export const accountDataApi = createAccountDataApi(client)
 export const focusSessionsApi = createFocusSessionsApi(client)
 export const notesApi = createNotesApi(client)
+export const assistantApi = createAssistantApi(client)
 export const healthApi = createHealthApi(client)

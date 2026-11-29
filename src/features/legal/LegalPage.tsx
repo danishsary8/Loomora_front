@@ -52,6 +52,18 @@ function useLegalSections(page: 'privacy' | 'terms'): LegalSectionView[] {
         ],
       },
       {
+        id: 'assistant',
+        title: t('legal.privacy.assistant.title'),
+        body: t('legal.privacy.assistant.body'),
+        items: [
+          t('legal.privacy.assistant.items.i1'),
+          t('legal.privacy.assistant.items.i2'),
+          t('legal.privacy.assistant.items.i3'),
+          t('legal.privacy.assistant.items.i4'),
+          t('legal.privacy.assistant.items.i5'),
+        ],
+      },
+      {
         id: 's5',
         title: t('legal.privacy.s5.title'),
         body: t('legal.privacy.s5.body'),
