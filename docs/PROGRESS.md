@@ -1874,3 +1874,8 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** lint, typecheck, format; `npm test` 93 files / 1042 tests; Playwright `phone-375` for daily-intention, cross-tab-session, focus-import, r2-account, security-headers, spa-routing, backend-down, pwa, today, page-heading, a11y: 42/42. Screenshots at 375 and 1440 px.
 - **Problems / Questions:** none.
 
+### 2026-11-29 PERF-002: Instant to-do adds and edits for accounts
+
+- **Why:** With an account, adding or editing a to-do waited for the API (seconds on the free host) before the list changed.
+- **What changed:** `useCreateTodo` / `useUpdateTodo` update the Today cache at once (a new row shows as "Saving…" with its controls disabled until the server confirms it) and roll back on failure, which shows the existing "Could not save" alert on Today. Online account sheets close right after local validation. Offline account writes keep the old behaviour (sheet keeps the draft, nothing looks saved) and guests keep waiting in the sheet, since their saves are local and instant.
+- **How it was verified:** lint, knip, format:check, typecheck, build: passed. `npm test`: 94 files / 1044 tests (new `optimisticTodos.test.tsx`). Full Playwright `phone-375`: 129/129 passed.
