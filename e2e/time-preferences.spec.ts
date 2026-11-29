@@ -58,7 +58,9 @@ test('guest clock format and first weekday apply across pages and reload', async
   await weekday('Sunday').press('Enter')
   await expect(page.getByText('2:30 PM to 3:30 PM')).toBeVisible()
   expect(await width()).toBe(375)
-  await page.getByRole('button', { name: 'Edit Afternoon study, 2:30 PM to 3:30 PM' }).click()
+  await page
+    .getByRole('button', { name: /^Edit Afternoon study, (?:now, )?2:30 PM to 3:30 PM, Other$/ })
+    .click()
   await expect(sheet.getByLabel('Starts', { exact: true })).toHaveValue('2:30 PM')
   await expect(sheet.getByLabel('Ends', { exact: true })).toHaveValue('3:30 PM')
   await sheet.getByLabel('Starts', { exact: true }).fill('2:45 pm')

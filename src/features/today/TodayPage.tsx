@@ -7,6 +7,7 @@ import { ErrorState, LoadingState } from '@/components/states'
 import { FloatingAddButton } from '@/components/ui'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { SavePlanPrompt } from '@/features/auth/SavePlanPrompt'
+import { PushReminderAction } from '@/features/reminders/PushReminderAction'
 import { StreakBadge, useStreak } from '@/features/streak'
 import { nowAndNext, useScheduleDay } from '@/features/schedule'
 import type { ScheduleTarget } from '@/features/schedule/ScheduleItemSheet'
@@ -93,6 +94,7 @@ export function TodayPage() {
 
   return (
     <div className="flex flex-col gap-5">
+      <PushReminderAction key={generation} today={today} />
       <AppPageHeader
         title={t('pages.today.title')}
         headline={

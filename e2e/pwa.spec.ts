@@ -18,6 +18,12 @@ const MIME_TYPES: Record<string, string> = {
 
 async function startSwUpdateServer(repoRoot: string) {
   const distDir = path.join(repoRoot, 'dist')
+  const workerV1 = fs.readFileSync(path.join(distDir, 'sw.js'), 'utf8')
+  const workerV2 = workerV1.replace(
+    /"revision":"[0-9a-f]+","url":"index\.html"/,
+    '"revision":"22222222222222222222222222222222","url":"index.html"',
+  )
+  if (workerV2 === workerV1) throw new Error('The service worker did not precache index.html')
   let version = 1
   const server = http.createServer((req, res) => {
     const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname
@@ -34,11 +40,7 @@ async function startSwUpdateServer(repoRoot: string) {
     res.setHeader('Content-Type', MIME_TYPES[ext] ?? 'application/octet-stream')
     if (pathname === '/sw.js') {
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate')
-      let sw = fs.readFileSync(filePath, 'utf8')
-      if (version === 2) {
-        sw = sw.replace(/revision:"([0-9a-f]+)"/, 'revision:"22222222222222222222222222222222"')
-      }
-      const body = Buffer.from(sw, 'utf8')
+      const body = Buffer.from(version === 2 ? workerV2 : workerV1, 'utf8')
       res.setHeader('Content-Length', body.byteLength)
       res.end(body)
       return

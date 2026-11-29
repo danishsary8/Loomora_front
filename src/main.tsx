@@ -5,6 +5,7 @@ import { App } from '@/app/App'
 import { registerServiceWorker } from '@/app/registerServiceWorker'
 import { listenForInstallPrompt } from '@/features/install/installPrompt'
 import { clearGoogleDeletionChallenge } from '@/features/profile/googleDeletion'
+import { listenForPushSignOut } from '@/features/reminders/pushBrowser'
 import '@/i18n'
 import '@/styles/index.css'
 
@@ -15,6 +16,7 @@ const isDeletionCallback = isGoogleDeletionCallbackPath(window.location.pathname
 if (!isDeletionCallback) clearGoogleDeletionChallenge()
 
 listenForInstallPrompt()
+listenForPushSignOut()
 
 createRoot(root).render(
   <StrictMode>

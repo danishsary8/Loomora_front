@@ -16,6 +16,7 @@ import { GuestPreferencesCard } from './GuestPreferencesCard'
 import { BackLink } from '@/components/page'
 import { GuestAccountCard } from './GuestAccountCard'
 import { InstallApp } from '@/features/install/InstallApp'
+import { PushSettings } from '@/features/reminders/PushSettings'
 import { AskLoomora } from '@/features/assistant/AskLoomora'
 import { ProfileHero } from './ProfileHero'
 import { SettingsGroup, SettingsRow } from './SettingsList'
@@ -32,6 +33,7 @@ export function ProfilePage() {
   const navigate = useNavigate()
   const user = useSession((s) => s.user)
   const generation = useSession((s) => s.generation)
+  const expiresAt = useSession((s) => s.expiresAt)
   const signOut = useSession((s) => s.signOut)
   const isGuest = useSession((s) => s.token === null)
   const requestSave = useSavePlanIntent((s) => s.request)
@@ -97,6 +99,14 @@ export function ProfilePage() {
       <div className="flex min-w-0 flex-col gap-5">
         {user && <AccountCard key={generation} user={user} />}
         {isGuest && <GuestPreferencesCard />}
+
+        <SettingsGroup title={t('pushNotifications.group')}>
+          <PushSettings
+            key={generation}
+            account={user && expiresAt ? { accountId: user.id, expiresAt } : null}
+            onCreateAccount={() => setSaveOpen(true)}
+          />
+        </SettingsGroup>
 
         <SettingsGroup title={t('profile.supportTitle')}>
           <InstallApp variant="row" />
