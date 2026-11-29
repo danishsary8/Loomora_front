@@ -8,8 +8,10 @@ export interface DayToggleProps {
   /** Optional calendar date number shown below the weekday in the Week strip (e.g. "23"). */
   dayNumber?: string
   selected: boolean
-  /** Marks today's weekday with a dot and `aria-current="date"`. */
+  /** Marks today's weekday with a ring on its date and `aria-current="date"`. */
   current?: boolean
+  /** Shows a dot under the date: this day has something planned. */
+  marked?: boolean
   /** `strip` softens borders inside a framed day-rail container. */
   variant?: 'picker' | 'strip'
   onClick: () => void
@@ -22,6 +24,7 @@ export function DayToggle({
   dayNumber,
   selected,
   current = false,
+  marked = false,
   variant = 'picker',
   onClick,
 }: DayToggleProps) {
@@ -42,9 +45,12 @@ export function DayToggle({
           : variant === 'strip'
             ? 'border-transparent bg-transparent text-ink hover:bg-subtle'
             : 'border-border-control bg-paper text-ink hover:bg-subtle',
-        current &&
-          'pb-2.5 after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full',
-        current && (selected ? 'after:bg-white' : 'after:bg-primary'),
+        dayNumber &&
+          'pb-3 after:absolute after:bottom-1.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full',
+        dayNumber && !marked && 'after:hidden',
+        marked && (selected ? 'after:bg-white' : 'after:bg-accent'),
+        !dayNumber && current && 'underline decoration-2 underline-offset-4',
+        dayNumber && current && !selected && 'text-primary ring-1 ring-inset ring-primary/40',
         pressSm,
       )}
     >

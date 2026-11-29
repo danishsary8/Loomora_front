@@ -13,7 +13,7 @@ Tablet/desktop: left sidebar with the same items.
 | S3 | Today | Daily home | Nav, app open | Header (date, streak, avatar), Now/Next strip, progress ring, to-do list (Overdue first), floating + |
 | S4 | Add/Edit to-do (bottom sheet) | Create or change a to-do | + on Today, tap a to-do | Title, due date, category color, Save, Delete |
 | S5 | Full day schedule (sheet) | See the whole day | Tap the strip | Day's items in time order, edit |
-| S6 | Week | Build the fixed routine | Nav | Day strip + one-day list, week overview toggle, + button, Copy day to... |
+| S6 | Week | Build the fixed routine | Nav | Week range with block and hour totals. Below 1280 px: day strip (dot = has blocks), one-day timeline or week overview (two columns from 768 px). From 1280 px: time grid with hour gutter, blocks sized by duration, today's current-time line. + button, Copy day to... |
 | S7 | Add/Edit schedule item (sheet) | Create or change a schedule item | + on Week, tap an item | Title, start, end, repeat days, category color; "Only today / All repeats" choice when from Today |
 | S8 | Copy day (sheet) | Duplicate a day | Week menu | Pick target days |
 | S9 | Profile | Account and data | Header avatar | Name, streak, Save your plan (guests), Sign out, Delete account, Feedback |

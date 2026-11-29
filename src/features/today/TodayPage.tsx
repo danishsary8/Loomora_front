@@ -26,7 +26,7 @@ import { NowNextStrip } from './NowNextStrip'
 import { TodayEmpty } from './TodayEmpty'
 import { TodayProgressCard } from './TodayProgressCard'
 import { TodoRow } from './TodoRow'
-import { useNow } from './useNow'
+import { useNow } from '@/lib/useNow'
 
 const AddTodoSheet = lazyWithPreload(() =>
   import('./AddTodoSheet').then((m) => ({ default: m.AddTodoSheet })),

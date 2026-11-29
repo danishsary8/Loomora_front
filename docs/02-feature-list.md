@@ -81,3 +81,4 @@ Multiple themes (one Elemental Edition identity; see `docs/DECISIONS.md` DEC-003
 | Wheel time picker (hour, minute, AM/PM) with quick picks for every time field; typing still works | Should | Current (v2) |
 | Priority color strip on the left edge of each to-do (High, Normal, Low) | Should | Current (v2) |
 | Ask Loomora split into an offline App guide (built-in help topics, works for guests) and the online AI planner (DEC-006) | Should | Current (v2) |
+| Week redesign: desktop time grid (blocks placed by time, overlap lanes, current-time line, week totals); phone timeline agenda and a day strip that marks days with blocks | Should | Current (v2) |

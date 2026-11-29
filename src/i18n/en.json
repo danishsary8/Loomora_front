@@ -495,7 +495,15 @@
     "emptyMessage": "Add what repeats: classes, work, workouts.",
     "timeRange": "{{start}} to {{end}}",
     "editItem": "Edit {{title}}, {{start}} to {{end}}",
-    "editItemWithCategory": "Edit {{title}}, {{start}} to {{end}}, {{category}}"
+    "editItemWithCategory": "Edit {{title}}, {{start}} to {{end}}, {{category}}",
+    "now": "Now",
+    "nowLine": "Current time",
+    "blockCount_one": "{{count}} block",
+    "blockCount_other": "{{count}} blocks",
+    "planned": "{{hours}} planned",
+    "emptyDayHint": "A free day. Add a block if something repeats here.",
+    "itemCategory": ", {{category}}",
+    "editItemNow": "Edit {{title}}, now, {{start}} to {{end}}, {{category}}"
   },
   "copyDay": {
     "button": "Copy",

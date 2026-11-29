@@ -46,3 +46,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+@layer components {
+  /* Week time grid: one hairline per hour, spaced by --week-row (set on the grid). */
+  .week-hour-lines {
+    background-image: linear-gradient(
+      to bottom,
+      theme('colors.border-subtle') 1px,
+      transparent 1px
+    );
+    background-size: 100% var(--week-row);
+  }
+}

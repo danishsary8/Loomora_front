@@ -1534,3 +1534,12 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] `guideSearch.test.ts`, `assistant.test.tsx`, `e2e/assistant.spec.ts` pass; axe clean.
 - **Files:** `src/features/assistant/*`, `src/components/ui/Sheet.tsx`, `src/components/ui/icons.tsx`, `src/app/layout/TopBar.tsx`, `src/lib/useMediaQuery.ts`, `docs/*`
 
+### UX-040: Week screen redesign (time grid and timeline)
+
+- **Status:** review
+- **Owner:** claude
+- **Plan:** (1) pure layout helpers in `weekPlan.ts` (grid hours, overlap lanes, week totals); (2) from 1280 px a time grid: hour gutter, blocks sized by duration, short blocks on one line, today tinted with a current-time line and a "Now" ring; (3) below 1280 px a timeline agenda (start time and length beside a category dot), a day strip that marks days with blocks, and a two-column overview from 768 px; (4) week range with block and hour totals. Guidance from the `ui-ux-pro-max` skill (calendar product profile, active state, empty states, no horizontal scroll, label in name).
+- **Done when:**
+  - [x] `weekPlan.test.ts`, `WeekPage.test.tsx`, `e2e/week.spec.ts` (rewritten layout check), `a11y.spec.ts` pass on phone-375 and desktop-1280.
+- **Files:** `src/features/schedule/week/*`, `src/features/schedule/DayToggle.tsx`, `src/lib/useNow.ts` (moved from Today), `src/styles/index.css`, `src/components/ui/icons.tsx`, `src/i18n/en.json`, `e2e/week.spec.ts`
+

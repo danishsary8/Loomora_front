@@ -69,3 +69,81 @@ export function copyDayChanges(
     return days.length === item.days.length ? [] : [{ id: item.id, days }]
   })
 }
+
+const DAY_MINUTES = 24 * 60
+const DEFAULT_FIRST_HOUR = 8
+const DEFAULT_LAST_HOUR = 18
+
+/** Minutes since midnight for an "HH:MM" wall time. */
+export function minutesOf(time: string): number {
+  return Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+}
+
+/** Start and end in minutes; an end at or before the start runs to midnight. */
+export function spanOf(item: Pick<ScheduleItem, 'start_time' | 'end_time'>) {
+  const start = minutesOf(item.start_time)
+  const end = minutesOf(item.end_time)
+  return { start, end: end > start ? end : DAY_MINUTES }
+}
+
+/** Whole hours the week grid shows: 08:00 to 18:00, widened to fit every item. */
+export function gridHours(items: readonly ScheduleItem[]): { first: number; last: number } {
+  let first = DEFAULT_FIRST_HOUR
+  let last = DEFAULT_LAST_HOUR
+  for (const item of items) {
+    const { start, end } = spanOf(item)
+    first = Math.min(first, Math.floor(start / 60))
+    last = Math.max(last, Math.ceil(end / 60))
+  }
+  return { first, last }
+}
+
+export interface PlacedItem {
+  item: ScheduleItem
+  /** Zero-based column inside its group of overlapping items. */
+  lane: number
+  /** How many columns that group needs. */
+  lanes: number
+}
+
+/** Puts overlapping items of one day side by side. Expects them earliest first. */
+export function placeInLanes(items: readonly ScheduleItem[]): PlacedItem[] {
+  const placed: PlacedItem[] = []
+  let group: PlacedItem[] = []
+  let laneEnds: number[] = []
+  let groupEnd = -1
+
+  const closeGroup = () => {
+    for (const entry of group) entry.lanes = laneEnds.length
+    group = []
+    laneEnds = []
+  }
+
+  for (const item of items) {
+    const { start, end } = spanOf(item)
+    if (group.length > 0 && start >= groupEnd) closeGroup()
+    let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start)
+    if (lane < 0) lane = laneEnds.push(end) - 1
+    else laneEnds[lane] = end
+    const entry = { item, lane, lanes: 1 }
+    group.push(entry)
+    placed.push(entry)
+    groupEnd = group.length === 1 ? end : Math.max(groupEnd, end)
+  }
+  closeGroup()
+  return placed
+}
+
+/** Blocks and minutes planned across the week, counting each repeat day. */
+export function weekTotals(items: readonly ScheduleItem[]): { blocks: number; minutes: number } {
+  return items.reduce(
+    (total, item) => {
+      const { start, end } = spanOf(item)
+      return {
+        blocks: total.blocks + item.days.length,
+        minutes: total.minutes + (end - start) * item.days.length,
+      }
+    },
+    { blocks: 0, minutes: 0 },
+  )
+}

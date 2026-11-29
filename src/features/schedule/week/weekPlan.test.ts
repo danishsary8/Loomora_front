@@ -1,5 +1,14 @@
 import type { ScheduleItem, Weekday } from '../types'
-import { copyDayChanges, itemsOnWeekday, todayWeekday, weekDatesFor } from './weekPlan'
+import {
+  copyDayChanges,
+  gridHours,
+  itemsOnWeekday,
+  placeInLanes,
+  spanOf,
+  todayWeekday,
+  weekDatesFor,
+  weekTotals,
+} from './weekPlan'
 
 function item(id: string, start: string, days: Weekday[], end = '23:00'): ScheduleItem {
   return {
@@ -95,5 +104,39 @@ describe('weekDatesFor', () => {
     expect(dates[4].toISOString().slice(0, 10)).toBe('2027-01-01')
     expect(dates[6].toISOString().slice(0, 10)).toBe('2027-01-03')
     expect(weekDatesFor([], newYearsEve, 'UTC')).toEqual({})
+  })
+})
+
+describe('week grid layout', () => {
+  it('runs an end at or before the start to midnight', () => {
+    expect(spanOf({ start_time: '22:00', end_time: '00:00' })).toEqual({ start: 1320, end: 1440 })
+  })
+
+  it('shows 08:00 to 18:00 by default and widens to fit every item', () => {
+    expect(gridHours([])).toEqual({ first: 8, last: 18 })
+    expect(gridHours([item('a', '06:30', [0], '07:00'), item('b', '19:00', [1], '20:15')])).toEqual(
+      { first: 6, last: 21 },
+    )
+  })
+
+  it('puts overlapping items side by side and keeps separate ones full width', () => {
+    const placed = placeInLanes([
+      item('a', '09:00', [0], '11:00'),
+      item('b', '10:00', [0], '12:00'),
+      item('c', '11:00', [0], '12:00'),
+      item('d', '13:00', [0], '14:00'),
+    ])
+    expect(placed.map(({ item: { id }, lane, lanes }) => [id, lane, lanes])).toEqual([
+      ['a', 0, 2],
+      ['b', 1, 2],
+      ['c', 0, 2],
+      ['d', 0, 1],
+    ])
+  })
+
+  it('totals blocks and minutes for every repeat day', () => {
+    expect(
+      weekTotals([item('a', '09:00', [0, 2], '10:30'), item('b', '18:00', [4], '19:00')]),
+    ).toEqual({ blocks: 3, minutes: 240 })
   })
 })
