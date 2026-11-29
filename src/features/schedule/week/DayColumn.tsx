@@ -1,11 +1,14 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card } from '@/components/ui'
 import { CATEGORY_ICONS } from '@/components/ui/categoryIcons'
+import { CopyIcon, PlusIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { Category } from '@/styles/tokens'
 import type { ScheduleItem, Weekday } from '../types'
+import { placeInLanes, spanOf } from './weekPlan'
 
-const blockIconAccent: Record<Category, string> = {
+// Literal classes so Tailwind keeps them.
+const ACCENT_TEXT: Record<Category, string> = {
   study: 'text-category-accent-study',
   work: 'text-category-accent-work',
   health: 'text-category-accent-health',
@@ -13,26 +16,70 @@ const blockIconAccent: Record<Category, string> = {
   rest: 'text-category-accent-rest',
   other: 'text-category-accent-other',
 }
+const ACCENT_BG: Record<Category, string> = {
+  study: 'bg-category-accent-study',
+  work: 'bg-category-accent-work',
+  health: 'bg-category-accent-health',
+  life: 'bg-category-accent-life',
+  rest: 'bg-category-accent-rest',
+  other: 'bg-category-accent-other',
+}
+const ACCENT_BORDER: Record<Category, string> = {
+  study: 'xl:border-l-category-accent-study',
+  work: 'xl:border-l-category-accent-work',
+  health: 'xl:border-l-category-accent-health',
+  life: 'xl:border-l-category-accent-life',
+  rest: 'xl:border-l-category-accent-rest',
+  other: 'xl:border-l-category-accent-other',
+}
+const TONE_BG: Record<Category, string> = {
+  study: 'bg-category-study',
+  work: 'bg-category-work',
+  health: 'bg-category-health',
+  life: 'bg-category-life',
+  rest: 'bg-category-rest',
+  other: 'bg-category-other',
+}
+
+/** Height of one hour in the desktop grid, in rem. Shared with the hour gutter. */
+export const HOUR_ROW_REM = 3.5
+/** Shorter blocks get a one-line layout in the desktop grid. */
+const SHORT_BLOCK_MINUTES = 50
 
 export interface DayColumnProps {
   day: Weekday
   items: readonly ScheduleItem[]
   formatTime: (time: string) => string
-  /** Today's weekday gets a soft tint and a "Today" pill. */
+  formatDuration: (minutes: number) => string
+  /** Short weekday and date for the desktop grid header, e.g. "Mon" and "23". */
+  shortName: string
+  dateNumber: string
+  /** First hour the desktop grid shows. */
+  firstHour: number
+  /** Minutes since midnight now, on today's column only. */
+  nowMinutes?: number
   isToday?: boolean
-  /** Phone single-day mode renders a left time gutter + "+ Add block" header pill. */
+  /** Phone single-day mode: a bigger heading with Add block. */
   singleDay?: boolean
   className?: string
   onOpenItem: (item: ScheduleItem) => void
   onCopy: (day: Weekday) => void
-  onAddItem?: () => void
+  onAddItem: () => void
 }
 
-/** One weekday of the fixed schedule: its items and the Copy day action. */
+/**
+ * One weekday of the fixed schedule. Below 1024 px: a timeline of its blocks.
+ * From 1024 px: a column of the week grid, each block placed by its time.
+ */
 export function DayColumn({
   day,
   items,
   formatTime,
+  formatDuration,
+  shortName,
+  dateNumber,
+  firstHour,
+  nowMinutes,
   isToday = false,
   singleDay = false,
   className,
@@ -42,110 +89,177 @@ export function DayColumn({
 }: DayColumnProps) {
   const { t } = useTranslation()
   const name = t(`weekdays.long.${day}`)
+  const toRem = (minutes: number) => `${((minutes - firstHour * 60) / 60) * HOUR_ROW_REM}rem`
+
   return (
     <section
       aria-label={name}
       aria-current={isToday ? 'date' : undefined}
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-lg border-hairline p-3 md:p-2.5',
-        isToday ? 'border-primary/25 bg-primary-soft/60' : 'border-border-subtle bg-paper/60',
-        singleDay && 'border-0 bg-transparent p-0 md:border-hairline md:p-2.5',
-        singleDay &&
-          (isToday
-            ? 'md:border-primary/25 md:bg-primary-soft/60'
-            : 'md:border-border-subtle md:bg-paper/60'),
+        'flex min-w-0 flex-col gap-3 xl:gap-0 xl:border-l-hairline xl:border-border-subtle',
+        'xl:relative',
+        !singleDay &&
+          'rounded-lg border-hairline border-border-subtle bg-paper p-3.5 shadow-soft-sm xl:rounded-none xl:border-y-0 xl:border-r-0 xl:p-0 xl:shadow-none',
+        isToday && 'xl:bg-primary-soft/45',
+        !isToday && 'xl:bg-transparent',
         className,
       )}
     >
-      <DayHeader
-        name={name}
-        count={items.length}
-        isToday={isToday}
-        singleDay={singleDay}
-        onAddItem={onAddItem}
-      />
-      {items.length === 0 ? (
-        <p className="rounded-md border-hairline border-dashed border-border-control/40 px-3 py-4 text-center text-sm text-muted md:px-2">
-          {t('week.nothingPlanned')}
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-2.5">
-          {items.map((item) => (
-            <li key={item.id} className={cn(singleDay && 'flex items-start gap-2.5 md:block')}>
-              {singleDay && (
-                <span
-                  aria-hidden="true"
-                  className="w-12 shrink-0 pt-2.5 text-xs font-medium tabular-nums text-muted md:hidden"
-                >
-                  {formatTime(item.start_time)}
-                </span>
+      <header className="flex flex-wrap items-center justify-between gap-2 xl:h-[4.75rem] xl:flex-col xl:flex-nowrap xl:items-stretch xl:justify-center xl:gap-1 xl:border-b-hairline xl:border-border-subtle xl:px-2">
+        <div className="flex min-w-0 flex-col gap-1 xl:gap-0.5">
+          <h2 className="min-w-0 text-xl font-semibold tracking-tight text-ink xl:flex xl:items-center xl:gap-1.5 xl:text-sm">
+            <span className="xl:sr-only">
+              {singleDay ? t('week.dayRhythm', { day: name }) : name}
+            </span>
+            <span aria-hidden="true" className="hidden font-semibold text-muted xl:inline">
+              {shortName}
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'hidden size-8 place-items-center rounded-full text-base font-bold tabular-nums xl:grid',
+                isToday ? 'bg-primary text-white' : 'text-ink',
               )}
-              <div className="min-w-0 flex-1">
-                <ItemCard item={item} formatTime={formatTime} onOpen={onOpenItem} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {items.length > 0 && (
-        <Button
-          variant="ghost"
-          fullWidth
-          className="border-hairline border-transparent text-xs font-medium text-muted hover:border-border-subtle hover:text-ink md:px-3"
-          aria-label={t('copyDay.open', { day: name })}
-          onClick={() => onCopy(day)}
-        >
-          {t('copyDay.button')}
-        </Button>
-      )}
+            >
+              {dateNumber}
+            </span>
+          </h2>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-xs font-medium tabular-nums text-muted">
+              {t('week.itemCount', { count: items.length })}
+            </p>
+            {isToday && (
+              <span className="rounded-full bg-primary px-2 text-xs font-semibold leading-5 text-white xl:sr-only">
+                {t('week.today')}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-1 xl:absolute xl:right-1 xl:top-1">
+          {items.length > 0 && (
+            <button
+              type="button"
+              aria-label={t('copyDay.open', { day: name })}
+              onClick={() => onCopy(day)}
+              className="inline-flex min-h-touch items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted transition-colors duration-fast ease-elemental hover:bg-subtle hover:text-ink xl:size-9 xl:min-h-0 xl:justify-center xl:px-0"
+            >
+              <CopyIcon className="size-4" />
+              <span className="xl:sr-only">{t('copyDay.button')}</span>
+            </button>
+          )}
+          {singleDay && (
+            <button
+              type="button"
+              onClick={onAddItem}
+              className="inline-flex min-h-touch items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-white shadow-soft-sm transition-colors duration-fast ease-elemental hover:bg-primary-pressed xl:hidden"
+            >
+              <PlusIcon className="size-4" />
+              {t('week.addBlock')}
+            </button>
+          )}
+        </div>
+      </header>
+
+      <div
+        className={cn(
+          'relative xl:week-hour-lines xl:h-[var(--week-height)]',
+          singleDay && items.length > 0 && 'pl-0.5',
+        )}
+      >
+        {items.length === 0 ? (
+          <EmptyDay singleDay={singleDay} onAddItem={onAddItem} />
+        ) : (
+          <ol className="flex flex-col xl:absolute xl:inset-0">
+            {placeInLanes(items).map(({ item, lane, lanes }) => {
+              const { start, end } = spanOf(item)
+              const position = {
+                '--top': toRem(start),
+                '--height': `calc(${toRem(end)} - ${toRem(start)})`,
+                '--left': `${(lane / lanes) * 100}%`,
+                '--width': `${100 / lanes}%`,
+              } as CSSProperties
+              return (
+                <li
+                  key={item.id}
+                  style={position}
+                  className="group/item relative flex gap-3 pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px]"
+                >
+                  <TimelineMarker
+                    item={item}
+                    duration={formatDuration(end - start)}
+                    formatTime={formatTime}
+                  />
+                  <ItemCard
+                    item={item}
+                    formatTime={formatTime}
+                    isNow={nowMinutes !== undefined && start <= nowMinutes && nowMinutes < end}
+                    short={end - start < SHORT_BLOCK_MINUTES}
+                    onOpen={onOpenItem}
+                  />
+                </li>
+              )
+            })}
+          </ol>
+        )}
+        {nowMinutes !== undefined && (
+          <NowLine top={toRem(nowMinutes)} label={formatTime(minutesToTime(nowMinutes))} />
+        )}
+      </div>
     </section>
   )
 }
 
-interface DayHeaderProps {
-  name: string
-  count: number
-  isToday: boolean
-  singleDay: boolean
-  onAddItem?: () => void
+function minutesToTime(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  return `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-function DayHeader({ name, count, isToday, singleDay, onAddItem }: DayHeaderProps) {
+function EmptyDay({ singleDay, onAddItem }: { singleDay: boolean; onAddItem: () => void }) {
   const { t } = useTranslation()
+  if (!singleDay) {
+    return <p className="text-sm text-muted xl:sr-only">{t('week.nothingPlanned')}</p>
+  }
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="min-w-0 truncate text-xl font-semibold tracking-tight text-ink md:text-lg">
-          {singleDay ? (
-            <>
-              <span className="md:hidden">{t('week.dayRhythm', { day: name })}</span>
-              <span className="hidden md:inline">{name}</span>
-            </>
-          ) : (
-            name
-          )}
-        </h2>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <p className="text-xs font-medium leading-4 tabular-nums text-muted">
-            {t('week.itemCount', { count })}
-          </p>
-          {isToday && (
-            <span className="rounded-full bg-primary px-2 text-xs font-semibold leading-4 text-white">
-              {t('week.today')}
-            </span>
-          )}
-        </div>
+    <div className="flex flex-col items-center gap-3 rounded-lg border-hairline border-dashed border-border-control/50 px-4 py-8 text-center xl:sr-only">
+      <p className="text-base font-semibold text-ink">{t('week.nothingPlanned')}</p>
+      <p className="max-w-xs text-sm text-muted">{t('week.emptyDayHint')}</p>
+      <button
+        type="button"
+        onClick={onAddItem}
+        className="inline-flex min-h-touch items-center gap-1.5 rounded-full border-control border-border-control bg-paper px-4 text-sm font-semibold text-ink hover:bg-subtle"
+      >
+        <PlusIcon className="size-4" />
+        {t('week.addBlock')}
+      </button>
+    </div>
+  )
+}
+
+/** Phone timeline: start time and length beside a colored dot on a vertical line. */
+function TimelineMarker({
+  item,
+  duration,
+  formatTime,
+}: {
+  item: ScheduleItem
+  duration: string
+  formatTime: (time: string) => string
+}) {
+  return (
+    <div aria-hidden="true" className="flex shrink-0 gap-3 xl:hidden">
+      <div className="flex w-[4.25rem] flex-col items-end pt-3 tabular-nums">
+        <span className="text-sm font-semibold text-ink">{formatTime(item.start_time)}</span>
+        <span className="text-xs text-muted">{duration}</span>
       </div>
-      {singleDay && onAddItem && (
-        <button
-          type="button"
-          onClick={onAddItem}
-          className="inline-flex min-h-touch items-center gap-1 rounded-full border-hairline border-primary/20 bg-primary-soft px-3.5 text-xs font-semibold text-primary shadow-soft-sm transition-colors duration-fast ease-elemental hover:bg-primary/15 md:hidden"
-        >
-          <span aria-hidden="true">+</span>
-          <span>{t('week.addBlock')}</span>
-        </button>
-      )}
+      <div className="relative flex w-3 justify-center">
+        <span className="absolute -bottom-3 top-0 w-px bg-border-subtle group-last/item:bottom-0" />
+        <span
+          className={cn(
+            'relative mt-[1.05rem] size-3 rounded-full ring-4 ring-canvas',
+            ACCENT_BG[item.category],
+          )}
+        />
+      </div>
     </div>
   )
 }
@@ -153,10 +267,12 @@ function DayHeader({ name, count, isToday, singleDay, onAddItem }: DayHeaderProp
 interface ItemCardProps {
   item: ScheduleItem
   formatTime: (time: string) => string
+  isNow: boolean
+  short: boolean
   onOpen: (item: ScheduleItem) => void
 }
 
-function ItemCard({ item, formatTime, onOpen }: ItemCardProps) {
+function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
   const { t } = useTranslation()
   const times = { start: formatTime(item.start_time), end: formatTime(item.end_time) }
   const category = t(`categories.${item.category}`)
@@ -165,33 +281,86 @@ function ItemCard({ item, formatTime, onOpen }: ItemCardProps) {
     <button
       type="button"
       onClick={() => onOpen(item)}
-      aria-label={t('week.editItemWithCategory', { title: item.title, ...times, category })}
-      className="group block w-full min-w-0 rounded-md text-left transition-transform duration-fast ease-elemental active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
+      aria-label={t(isNow ? 'week.editItemNow' : 'week.editItemWithCategory', {
+        title: item.title,
+        ...times,
+        category,
+      })}
+      className={cn(
+        'flex min-h-touch min-w-0 flex-1 items-center gap-3 rounded-[16px] border-hairline border-ink/10 p-3 text-left text-ink shadow-soft-sm',
+        'transition-[box-shadow,transform] duration-fast ease-elemental hover:shadow-soft-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100',
+        'xl:h-full xl:min-h-0 xl:items-start xl:gap-0 xl:overflow-hidden xl:rounded-[10px] xl:border-l-[3px] xl:px-2 xl:py-1.5',
+        short && 'xl:items-center xl:py-0',
+        TONE_BG[item.category],
+        ACCENT_BORDER[item.category],
+        isNow && 'ring-2 ring-primary ring-offset-1 ring-offset-canvas',
+      )}
     >
-      <Card
-        tone={item.category}
-        compact
-        className="flex min-h-touch items-start gap-3 transition-shadow duration-fast ease-elemental group-hover:shadow-soft-md md:flex-col md:gap-1.5 md:p-2.5"
+      <span
+        aria-hidden="true"
+        className={cn(
+          'grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden',
+          ACCENT_TEXT[item.category],
+        )}
       >
+        <Icon className="size-5" />
+      </span>
+      <span
+        className={cn(
+          'flex min-w-0 flex-1 flex-col gap-0.5',
+          short && 'xl:flex-row-reverse xl:items-baseline xl:justify-end xl:gap-1.5',
+        )}
+      >
+        <span className="flex min-w-0 items-start justify-between gap-2">
+          <span
+            className={cn(
+              'min-w-0 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] xl:hyphens-auto xl:text-[13px] xl:leading-tight xl:[overflow-wrap:break-word]',
+              short && 'xl:truncate',
+            )}
+          >
+            {item.title}
+          </span>
+          {isNow && (
+            <span className="shrink-0 rounded-full bg-primary px-2 text-[11px] font-bold leading-5 text-white">
+              {t('week.now')}
+            </span>
+          )}
+        </span>
+        {/* A space keeps the title and time apart in the visible text the name is checked against. */}{' '}
         <span
+          aria-hidden="true"
           className={cn(
-            'grid size-9 shrink-0 place-items-center rounded-md bg-paper/85 shadow-soft-sm md:size-7 md:rounded-sm',
-            blockIconAccent[item.category],
+            'text-xs font-medium tabular-nums text-ink/75 xl:shrink-0 xl:text-[11px]',
+            short && 'xl:hidden',
           )}
         >
-          <Icon className="h-icon-md w-icon-md md:h-icon-sm md:w-icon-sm" />
+          {t('week.timeRange', times)}
+          <span className="xl:hidden">{t('week.itemCategory', { category })}</span>
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="block hyphens-auto break-words text-sm font-semibold leading-snug">
-            {item.title}
-          </span>{' '}
-          <span className="flex flex-wrap items-center gap-x-1.5 text-xs font-medium text-ink/80">
-            <span className="tabular-nums">{t('week.timeRange', times)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{category}</span>
+        {short && (
+          <span
+            aria-hidden="true"
+            className="hidden shrink-0 text-[11px] font-medium tabular-nums text-ink/75 xl:inline"
+          >
+            {times.start}
           </span>
-        </span>
-      </Card>
+        )}
+      </span>
     </button>
+  )
+}
+
+function NowLine({ top, label }: { top: string; label: string }) {
+  const { t } = useTranslation()
+  return (
+    <div
+      role="img"
+      aria-label={`${t('week.nowLine')}: ${label}`}
+      style={{ '--now': top } as CSSProperties}
+      className="pointer-events-none absolute inset-x-0 top-[var(--now)] z-10 hidden xl:block"
+    >
+      <span className="absolute -left-1 -top-[5px] size-2.5 rounded-full bg-danger" />
+      <span className="block h-0.5 bg-danger" />
+    </div>
   )
 }

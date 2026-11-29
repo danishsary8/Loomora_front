@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import { useStreak } from '@/features/streak/useStreak'
-import { useNow } from '@/features/today/useNow'
+import { useNow } from '@/lib/useNow'
 import type { LocalDate } from '@/features/todos/types'
 import { errorMessageKey, useSession, type StatsDayRow, type StatsSummary } from '@/lib/api'
 import { addDaysLocalDate, daysBetweenLocalDates, toLocalDate } from '@/lib/date'

@@ -2,7 +2,9 @@ import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { sheetBackdropMotion, sheetPanelMotion } from '@/styles/motion'
+import { cn } from '@/lib/cn'
+import { useMediaQuery } from '@/lib/useMediaQuery'
+import { sheetBackdropMotion, sheetPanelMotion, sidePanelMotion } from '@/styles/motion'
 import { CloseIcon } from './icons'
 import { pressSm } from './press'
 
@@ -13,6 +15,13 @@ export interface SheetProps {
   children: ReactNode
   /** Element to focus on open (e.g. a title field). Defaults to the first focusable element. */
   initialFocusRef?: RefObject<HTMLElement | null>
+  /**
+   * `sheet` (default) scrolls as one bottom sheet. `panel` is a tall sheet on phones and a
+   * full-height panel docked right from `md`; its children fill it and manage their own scroll.
+   */
+  variant?: 'sheet' | 'panel'
+  /** Shown before the title. */
+  icon?: ReactNode
 }
 
 const FOCUSABLE =
@@ -54,7 +63,15 @@ function lockBackground(): () => void {
 }
 
 /** Bottom sheet dialog: Escape and backdrop close it, background is inert, focus stays inside. */
-export function Sheet({ open, onClose, title, children, initialFocusRef }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  initialFocusRef,
+  variant = 'sheet',
+  icon,
+}: SheetProps) {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
   const titleId = useId()
@@ -110,13 +127,21 @@ export function Sheet({ open, onClose, title, children, initialFocusRef }: Sheet
   }, [open, initialFocusRef])
 
   const reduced = Boolean(reduceMotion)
+  const docked = useMediaQuery('(min-width: 768px)')
+  const isPanel = variant === 'panel'
   const backdropMotion = sheetBackdropMotion(reduced)
-  const panelMotion = sheetPanelMotion(reduced)
+  const panelMotion = isPanel ? sidePanelMotion(reduced, docked) : sheetPanelMotion(reduced)
 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div data-sheet-portal="true" className="fixed inset-0 z-50 flex items-end justify-center">
+        <div
+          data-sheet-portal="true"
+          className={cn(
+            'fixed inset-0 z-50 flex items-end justify-center',
+            isPanel && 'md:items-stretch md:justify-end',
+          )}
+        >
           <m.div
             data-testid="sheet-backdrop"
             className="absolute inset-0 bg-ink/40"
@@ -129,15 +154,29 @@ export function Sheet({ open, onClose, title, children, initialFocusRef }: Sheet
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-lg border-t border-border-subtle bg-paper pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-3 shadow-soft-sheet focus-visible:outline-none"
+            className={cn(
+              'relative w-full rounded-t-lg border-t border-border-subtle bg-paper pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-3 shadow-soft-sheet focus-visible:outline-none',
+              isPanel
+                ? 'flex h-[92dvh] max-w-xl flex-col overflow-hidden pb-[max(0.75rem,env(safe-area-inset-bottom))] md:h-dvh md:max-w-[28rem] md:rounded-none md:border-l md:border-t-0 md:pt-5'
+                : 'max-h-[90dvh] max-w-lg overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+            )}
             {...panelMotion}
           >
             <div
               aria-hidden="true"
-              className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border-control/50"
+              className={cn(
+                'mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-full bg-border-control/50',
+                isPanel && 'md:hidden',
+              )}
             />
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 id={titleId} className="font-heading text-2xl font-bold leading-tight text-ink">
+            <div
+              className={cn('flex items-center justify-between gap-3', isPanel ? 'mb-3' : 'mb-4')}
+            >
+              <h2
+                id={titleId}
+                className="flex min-w-0 items-center gap-2.5 font-heading text-2xl font-bold leading-tight text-ink"
+              >
+                {icon}
                 {title}
               </h2>
               <button

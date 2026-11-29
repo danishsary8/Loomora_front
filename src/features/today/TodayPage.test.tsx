@@ -47,6 +47,26 @@ describe('Today screen', () => {
     })
   })
 
+  it('colors each to-do edge by its priority', async () => {
+    await repo.create({ title: 'Urgent', priority: 'high' })
+    await repo.create({ title: 'Usual' })
+    await repo.create({ title: 'Someday', priority: 'low' })
+    await openToday()
+    await screen.findByText('Someday')
+
+    const rails = Object.fromEntries(
+      screen
+        .getAllByTestId('todo-row')
+        .map((row) => [
+          within(row).getByText(/Urgent|Usual|Someday/).textContent,
+          within(row).getByTestId('priority-rail'),
+        ]),
+    )
+    expect(rails.Urgent).toHaveClass('bg-priority-high')
+    expect(rails.Usual).toHaveClass('bg-priority-normal')
+    expect(rails.Someday).toHaveClass('bg-priority-low')
+  })
+
   it('hides Add subtask when a checked undated parent will leave Today', async () => {
     await repo.create({ title: 'Undated' })
     await openToday()

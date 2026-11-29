@@ -507,3 +507,21 @@ it('loads the next account independently and hides private text on sign-out', as
   await waitFor(() => expect(field()).toBeEnabled())
   expect(field()).toHaveValue('')
 })
+
+it('pins a set intention as a statement and lets the user edit or clear it', async () => {
+  await openToday()
+  fireEvent.focus(field())
+  write('Finish the slides')
+  fireEvent.keyDown(field(), { key: 'Enter' })
+  blur()
+  await waitFor(saved)
+
+  const card = field().closest('[data-pinned]')
+  expect(card).toHaveAttribute('data-pinned', 'true')
+  expect(screen.getByText('Finish the slides', { selector: 'p' })).toBeVisible()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Clear intention' }))
+  await waitFor(() => expect(field()).toHaveValue(''))
+  await waitFor(saved)
+  expect(await fixture.db.dailyIntentions.count()).toBe(0)
+})

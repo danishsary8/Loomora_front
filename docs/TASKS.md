@@ -1498,3 +1498,48 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] Lint, typecheck, tests and the `legal` Playwright spec pass.
 - **Files:** `src/i18n/en.json`, `src/features/legal/*`, `docs/TASKS.md`, `docs/PROGRESS.md`
 
+### UX-036: Daily intention as a pinned statement
+
+- **Status:** review
+- **Owner:** claude
+- **Plan:** Enter sets the intention; once saved it shows as a forest card with the text, Edit and Clear. Saving logic unchanged (guest Dexie, account `PUT /days/{date}/intention`).
+- **Done when:**
+  - [x] `DailyIntention.test.tsx` covers pin, clear; lint, typecheck, tests pass.
+- **Files:** `src/features/today/DailyIntention.tsx`, `src/i18n/en.json`
+
+### UX-037: Wheel time picker with AM/PM and quick picks
+
+- **Status:** review
+- **Owner:** claude
+- **Plan:** `TimePicker` (hour, minute and AM/PM wheels, keyboard as spinbuttons, presets 9 AM / 12 PM / 4 PM / 6 PM, Done). Popover beside the field from 640 px, bottom card on phones. `ClockInput` opens it from the field or its clock button; typing still works.
+- **Done when:**
+  - [x] `TimePicker.test.tsx` and time helper tests pass; reminder and schedule e2e still pass.
+- **Files:** `src/components/ui/TimePicker.tsx`, `src/components/ui/ClockInput.tsx`, `src/lib/time/time.ts`, `src/styles/motion.ts`
+
+### UX-038: Priority color rail on to-dos
+
+- **Status:** review
+- **Owner:** claude
+- **Plan:** `colors.priority` tokens with contrast tests; a 6 px strip on the left edge of each top-level to-do row.
+- **Done when:**
+  - [x] Token contrast tests and the Today priority test pass.
+- **Files:** `src/styles/tokens.ts`, `tailwind.config.ts`, `src/features/today/TodoRow.tsx`
+
+### UX-039: Ask Loomora panel: offline App guide and AI planner
+
+- **Status:** review
+- **Owner:** claude
+- **Plan:** (1) guide topics in `guide.*` strings and on-device keyword search; (2) panel variant of `Sheet` (docked right from 768 px, tall sheet on phones) with tabs and a pinned composer; (3) new guide icon and an "Ask" launcher in the top bar on every app screen (removed from the Today header); (4) tests and e2e.
+- **Done when:**
+  - [x] `guideSearch.test.ts`, `assistant.test.tsx`, `e2e/assistant.spec.ts` pass; axe clean.
+- **Files:** `src/features/assistant/*`, `src/components/ui/Sheet.tsx`, `src/components/ui/icons.tsx`, `src/app/layout/TopBar.tsx`, `src/lib/useMediaQuery.ts`, `docs/*`
+
+### UX-040: Week screen redesign (time grid and timeline)
+
+- **Status:** review
+- **Owner:** claude
+- **Plan:** (1) pure layout helpers in `weekPlan.ts` (grid hours, overlap lanes, week totals); (2) from 1280 px a time grid: hour gutter, blocks sized by duration, short blocks on one line, today tinted with a current-time line and a "Now" ring; (3) below 1280 px a timeline agenda (start time and length beside a category dot), a day strip that marks days with blocks, and a two-column overview from 768 px; (4) week range with block and hour totals. Guidance from the `ui-ux-pro-max` skill (calendar product profile, active state, empty states, no horizontal scroll, label in name).
+- **Done when:**
+  - [x] `weekPlan.test.ts`, `WeekPage.test.tsx`, `e2e/week.spec.ts` (rewritten layout check), `a11y.spec.ts` pass on phone-375 and desktop-1280.
+- **Files:** `src/features/schedule/week/*`, `src/features/schedule/DayToggle.tsx`, `src/lib/useNow.ts` (moved from Today), `src/styles/index.css`, `src/components/ui/icons.tsx`, `src/i18n/en.json`, `e2e/week.spec.ts`
+

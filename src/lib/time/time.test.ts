@@ -1,7 +1,16 @@
 import { localDateIn } from '@/lib/date'
 import { weekdayOf } from '@/features/schedule/occurrences'
 import cases from './fixtures/local-date-cases.json'
-import { formatInstantTime, formatWallTime, orderedWeekdays, parseWallTime } from './time'
+import {
+  dayPeriodLabels,
+  formatHourLabel,
+  formatInstantTime,
+  formatWallTime,
+  fromClockParts,
+  orderedWeekdays,
+  parseWallTime,
+  toClockParts,
+} from './time'
 
 describe('clock display', () => {
   it.each([
@@ -103,5 +112,23 @@ describe('backend local-date fixture', () => {
     expect(dateAt(end + 999)).toBe(local_date)
     expect(dateAt(end + 1000)).not.toBe(local_date)
     expect(end + 1000 - start).toBe(hours * 60 * 60 * 1000)
+  })
+})
+
+describe('12-hour clock parts', () => {
+  it.each([
+    ['00:00', { hour: 12, minute: 0, period: 'am' }],
+    ['09:05', { hour: 9, minute: 5, period: 'am' }],
+    ['12:30', { hour: 12, minute: 30, period: 'pm' }],
+    ['23:59', { hour: 11, minute: 59, period: 'pm' }],
+  ] as const)('round-trips %s', (time, parts) => {
+    expect(toClockParts(time)).toEqual(parts)
+    expect(fromClockParts(parts)).toBe(time)
+  })
+
+  it('labels day periods and whole hours in the locale', () => {
+    expect(dayPeriodLabels('en')).toEqual({ am: 'AM', pm: 'PM' })
+    expect(formatHourLabel('16:00', 'en')).toBe('4 PM')
+    expect(formatHourLabel('09:30', 'en')).toBe('9:30 AM')
   })
 })

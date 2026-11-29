@@ -370,3 +370,52 @@ export function SearchIcon(props: SVGProps<SVGSVGElement>) {
     </IconBase>
   )
 }
+
+export function ClockIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </IconBase>
+  )
+}
+
+/** Loomora's helper: a speech bubble with a sprout growing inside it. */
+export function GuideIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V17h-1A2.5 2.5 0 0 1 3 14.5v-8A2.5 2.5 0 0 1 5.5 4Z" />
+      <path d="M12 14v-3.5" />
+      <path d="M12 10.5c0-1.9-1.3-3-3.2-3 0 1.9 1.3 3 3.2 3Z" />
+      <path d="M12 11.5c0-1.9 1.3-3 3.2-3 0 1.9-1.3 3-3.2 3Z" />
+    </IconBase>
+  )
+}
+
+/** A cloud with a spark: the online AI planner. */
+export function CloudSparkIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M7 18.5a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 9.5a4.5 4.5 0 0 1 .5 9H7Z" />
+      <path d="m12 11 .8 1.7 1.7.8-1.7.8L12 16l-.8-1.7-1.7-.8 1.7-.8L12 11Z" />
+    </IconBase>
+  )
+}
+
+export function SendIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </IconBase>
+  )
+}
+
+export function CopyIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5" />
+      <path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2" />
+    </IconBase>
+  )
+}

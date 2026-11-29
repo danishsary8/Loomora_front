@@ -85,9 +85,17 @@ test('Ask Loomora answers and saves a suggestion only after Add', async ({ page 
   })
 
   await page.goto('/today')
-  await page.getByRole('button', { name: 'Ask Loomora, the AI assistant' }).click()
+  await page.getByRole('button', { name: /Open Ask Loomora/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Ask Loomora' })
   await expect(sheet).toBeVisible()
+
+  // The offline app guide opens first and answers without the network.
+  await sheet.getByLabel('Ask about the app').fill('How do streaks work?')
+  await page.keyboard.press('Enter')
+  await expect(sheet.getByText(/counts for your streak when you check off/)).toBeVisible()
+  expect(asked).toEqual([])
+
+  await sheet.getByRole('tab', { name: /AI planner/ }).click()
   await page.screenshot({ path: info.outputPath('assistant-empty.png') })
 
   await sheet.getByRole('button', { name: "What's left today?" }).click()

@@ -8,7 +8,7 @@ import { createTestRepository, renderRoute } from '@/test/renderRoute'
 
 // The fake clock: Now/Next read the time from `useNow`, so each test just sets it.
 const clock = vi.hoisted(() => ({ time: new Date() }))
-vi.mock('./useNow', () => ({ useNow: () => clock.time }))
+vi.mock('@/lib/useNow', () => ({ useNow: () => clock.time }))
 
 /** Today at the given local time. */
 function setClock(hours: number, minutes = 0) {

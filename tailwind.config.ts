@@ -33,6 +33,7 @@ export default {
         danger: colors.danger,
         category: colors.category,
         'category-accent': colors.categoryAccent,
+        priority: colors.priority,
       },
       borderWidth: {
         hairline: borderWidth.hairline,

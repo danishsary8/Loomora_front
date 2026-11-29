@@ -96,16 +96,17 @@ test('no horizontal scroll and the floating + clears the bottom nav', async ({
 
 // UX-008: at 768 px the sidebar leaves too little room for 7 columns, so the columns keep a
 // readable width and scroll inside their own box; at 1440 px all 7 fit without scrolling.
-test('768 px week columns scroll in their own box with long titles; 1440 px fits all seven', async ({
+test('768 px shows a two-column overview; 1440 px shows the whole week as a time grid', async ({
   page,
 }) => {
   const longTitle = 'Interdisciplinary neuroscience seminar and laboratory supervision'
+  const everyDay = [...WEEKDAYS, 'Saturday', 'Sunday']
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto('/week')
   await page.getByRole('button', { name: 'Add to my schedule' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill(longTitle)
-  for (const name of [...WEEKDAYS, 'Saturday', 'Sunday']) {
+  for (const name of everyDay) {
     await sheet.getByRole('button', { name, exact: true }).click()
   }
   await sheet.getByRole('button', { name: 'Add', exact: true }).click()
@@ -113,10 +114,16 @@ test('768 px week columns scroll in their own box with long titles; 1440 px fits
 
   const pageOverflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  const columns = page.getByRole('region', { name: /^Week schedule/ })
-  await expect(columns).toBeVisible()
+  await page.getByRole('button', { name: 'Week overview' }).click()
   expect(await pageOverflow()).toBeLessThanOrEqual(0)
-  expect(await columns.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  const [monday, tuesday] = await Promise.all(
+    ['Monday', 'Tuesday'].map((name) =>
+      page.getByRole('region', { name, exact: true }).boundingBox(),
+    ),
+  )
+  if (!monday || !tuesday) throw new Error('Day cards not rendered')
+  expect(tuesday.x).toBeGreaterThan(monday.x + monday.width)
+  expect(tuesday.y).toBe(monday.y)
   const violations = (
     await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -124,36 +131,12 @@ test('768 px week columns scroll in their own box with long titles; 1440 px fits
   ).violations
   expect(violations.map((v) => v.id)).toEqual([])
 
-  for (const name of [...WEEKDAYS, 'Saturday', 'Sunday']) {
-    const day = page.getByRole('region', { name, exact: true })
-    expect((await day.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(128)
-    const title = day.getByText(longTitle)
-    expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
-  }
-
-  // Keyboard: the scroller is focusable, and tabbing to Sunday's Copy brings it into view.
-  await columns.focus()
-  await expect(columns).toBeFocused()
-  const sundayCopy = page.getByRole('button', { name: 'Copy Sunday to…' })
-  // Saturday's Copy, then Sunday's card, then Sunday's Copy.
-  await page.getByRole('button', { name: 'Copy Saturday to…' }).focus()
-  await page.keyboard.press('Tab')
-  await expect(
-    page.getByRole('region', { name: 'Sunday' }).getByRole('button', { name: /^Edit / }),
-  ).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(sundayCopy).toBeFocused()
-  await expect(sundayCopy).toBeInViewport({ ratio: 1 })
-  const [box, frame] = await Promise.all([sundayCopy.boundingBox(), columns.boundingBox()])
-  if (!box || !frame) throw new Error('Week columns not rendered')
-  expect(box.x).toBeGreaterThanOrEqual(frame.x)
-  expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width)
-  await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Copy Sunday to…' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  expect(await pageOverflow()).toBeLessThanOrEqual(0)
-
   await page.setViewportSize({ width: 1440, height: 900 })
   await expect(page.getByRole('region', { name: /^Week schedule/ })).toHaveCount(0)
   expect(await pageOverflow()).toBeLessThanOrEqual(0)
+  for (const name of everyDay) {
+    const day = page.getByRole('region', { name, exact: true })
+    await expect(day).toBeVisible()
+    await expect(day.getByRole('button', { name: /^Edit Interdisciplinary/ })).toBeVisible()
+  }
 })

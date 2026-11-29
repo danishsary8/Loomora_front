@@ -80,3 +80,11 @@ Decisions made during development, with the reason. Product and setup decisions 
 - **Alternatives considered:** A general chatbot (rejected: off-pillar and harder to keep accurate). Letting the AI change data directly (rejected: one bad answer could edit or delete a plan). Guest access by IP limit (rejected for now: abuse and cost). Fine-tuning a model on Loomora docs (rejected: a help guide in the prompt is cheaper, easier to keep current and works with any provider).
 - **Related task:** B-058 (design), B-059 (backend), UX-034 (chat sheet), UX-035 (privacy page).
 
+### DEC-006: Offline app guide beside the AI planner (2026-11-29)
+
+- **Decision:** Ask Loomora has two tabs. **App guide** answers "how does Loomora work" questions from topics shipped in `src/i18n/en.json` (`guide.topics`), matched on the device by keywords (`guideSearch.ts`). It needs no network and no account, and it opens first. **AI planner** is the existing Gemini chat (DEC-005), still signed-in and online only. Each tab says plainly whether it works offline or needs internet.
+- **Also in this round:** the time picker always uses an AM/PM wheel (owner request); the field keeps showing the time in the user's 12 h / 24 h setting. Priority gets its own rail colors (`colors.priority`, each >= 3:1 on paper); the High / Low label stays, so color is never the only cue.
+- **Reason:** Owner request on 2026-11-29: the app is used mostly offline, so help about the app must not depend on Gemini, and people need to see which helper needs a connection.
+- **Alternatives considered:** Sending app questions to Gemini (rejected: fails offline and for guests, and costs quota). A static FAQ page (rejected: a chat keeps one place to ask, and topic answers link to the right screen).
+- **Related task:** UX-036 to UX-039.
+

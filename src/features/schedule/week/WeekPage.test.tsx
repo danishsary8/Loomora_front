@@ -191,7 +191,7 @@ describe('Week screen', () => {
   })
 
   describe('Elemental schedule cards', () => {
-    it('shows the time range in tabular numerals and names the category in text', async () => {
+    it('shows the start, length, time range and category in text', async () => {
       await schedule.create({
         title: 'Run',
         start_time: '06:30',
@@ -201,13 +201,29 @@ describe('Week screen', () => {
       })
       await openWeek()
       const monday = await findDay('Monday')
-      const time = await within(monday).findByText('06:30 to 07:15')
-      expect(time).toHaveClass('tabular-nums')
-      expect(within(monday).getByText('Health')).toBeInTheDocument()
+      const start = await within(monday).findByText('06:30', { selector: '.text-sm' })
+      expect(start.parentElement).toHaveClass('tabular-nums')
+      expect(within(monday).getByText('45m', { selector: '.text-xs' })).toBeInTheDocument()
+      expect(within(monday).getByText('06:30 to 07:15', { exact: false })).toBeInTheDocument()
       expect(within(monday).getByText('1 item')).toBeInTheDocument()
       const card = within(monday).getByRole('button', { name: 'Edit Run, 06:30 to 07:15, Health' })
-      expect(card.firstElementChild).toHaveClass('bg-category-health', 'border-hairline')
+      expect(card).toHaveClass('bg-category-health', 'border-hairline')
       expect(card).toHaveClass('motion-reduce:active:scale-100')
+    })
+
+    it('sums the week and marks the days that have blocks in the strip', async () => {
+      await schedule.create({
+        title: 'Run',
+        start_time: '06:30',
+        end_time: '07:30',
+        days: [0, 2],
+        category: 'health',
+      })
+      await openWeek()
+      expect(await screen.findByText('2 blocks, 2h planned')).toBeInTheDocument()
+      const strip = screen.getByRole('group', { name: 'Days of the week' })
+      expect(within(strip).getByRole('button', { name: 'Monday' })).not.toHaveClass('after:hidden')
+      expect(within(strip).getByRole('button', { name: 'Tuesday' })).toHaveClass('after:hidden')
     })
 
     it('counts items per day and shows a placeholder on free days', async () => {
