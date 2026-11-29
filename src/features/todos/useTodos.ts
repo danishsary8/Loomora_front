@@ -1,8 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type QueryKey,
+} from '@tanstack/react-query'
 import { streakKeys } from '@/features/streak/useStreak'
 import { useSession } from '@/lib/api'
 import { GuestTodoRepository, useTodoRepository } from '@/lib/storage'
-import { changeTodayTodo } from './todayCache'
+import { pendingTodayTodo, useTodoSaveError } from './optimisticTodo'
+import { changeTodayTodo, insertTodayTodo } from './todayCache'
 import type { CreateTodoInput, LocalDate, TodayTodo, UpdateTodoInput } from './types'
 
 export const todoKeys = {
@@ -43,6 +50,7 @@ export function useTodayTodos(date: LocalDate, enabled = true) {
 export function useCreateTodo() {
   const { repo, generation, networkMode, sameSession, assertSession } = useTodoStorage()
   const queryClient = useQueryClient()
+  const lists = { queryKey: todoKeys.sessionLists(generation) }
   return useMutation({
     // A changed key detaches the observer before it can replace a paused mutation's options.
     mutationKey: [...todoKeys.all, 'create', generation],
@@ -51,7 +59,22 @@ export function useCreateTodo() {
       assertSession()
       return repo.create(input)
     },
-    onSuccess: () => {
+    // Show the new row at once; the refetch on settle swaps in the saved one.
+    onMutate: (input) => {
+      const previous = queryClient.getQueriesData<TodayTodo[]>(lists)
+      for (const [key, list] of previous) {
+        const pending = list && pendingTodayTodo(input, key[key.length - 1] as LocalDate)
+        if (list && pending) queryClient.setQueryData(key, insertTodayTodo(list, pending))
+      }
+      return { previous }
+    },
+    onError: (_error, _input, context) => {
+      restore(queryClient, context?.previous)
+      // Guests see errors inside the sheet; an account sheet has already closed.
+      if (networkMode === 'online') useTodoSaveError.setState({ failed: true })
+    },
+    onSuccess: () => useTodoSaveError.setState({ failed: false }),
+    onSettled: () => {
       if (sameSession()) return queryClient.invalidateQueries({ queryKey: todoKeys.all })
     },
   })
@@ -60,6 +83,7 @@ export function useCreateTodo() {
 export function useUpdateTodo() {
   const { repo, generation, networkMode, sameSession, assertSession } = useTodoStorage()
   const queryClient = useQueryClient()
+  const lists = { queryKey: todoKeys.sessionLists(generation) }
   return useMutation({
     mutationKey: [...todoKeys.all, 'update', generation],
     networkMode,
@@ -67,10 +91,31 @@ export function useUpdateTodo() {
       assertSession()
       return repo.update(id, patch)
     },
-    onSuccess: () => {
+    // Show the edit at once; roll it back if saving fails.
+    onMutate: ({ id, patch }) => {
+      const previous = queryClient.getQueriesData<TodayTodo[]>(lists)
+      queryClient.setQueriesData<TodayTodo[]>(
+        lists,
+        (list) => list && changeTodayTodo(list, id, (todo) => ({ ...todo, ...patch })),
+      )
+      return { previous }
+    },
+    onError: (_error, _input, context) => {
+      restore(queryClient, context?.previous)
+      // Guests see errors inside the sheet; an account sheet has already closed.
+      if (networkMode === 'online') useTodoSaveError.setState({ failed: true })
+    },
+    onSuccess: () => useTodoSaveError.setState({ failed: false }),
+    onSettled: () => {
       if (sameSession()) return queryClient.invalidateQueries({ queryKey: todoKeys.all })
     },
   })
+}
+
+type ListSnapshot = [QueryKey, TodayTodo[] | undefined][]
+
+function restore(queryClient: QueryClient, previous: ListSnapshot | undefined) {
+  previous?.forEach(([key, list]) => queryClient.setQueryData(key, list))
 }
 
 interface SetDoneInput {

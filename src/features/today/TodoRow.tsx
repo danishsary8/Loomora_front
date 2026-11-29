@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ClickSpark } from '@/components/reactbits/ClickSpark'
 import { Checkbox, Chip, iconActionClass } from '@/components/ui'
 import { PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/icons'
+import { isPendingTodo } from '@/features/todos/optimisticTodo'
 import type { Priority, TodayTodo } from '@/features/todos/types'
 import { cn } from '@/lib/cn'
 import { listStaggerItem } from '@/styles/motion'
@@ -30,6 +31,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
   const { t, i18n } = useTranslation()
   const reduceMotion = useReducedMotion()
   const done = todo.done_at !== null
+  const pending = isPendingTodo(todo.id)
   const [sparks, setSparks] = useState(0)
   const child = todo.parent_id !== null
   const canAddSubtask = !done || (todo.due_date !== null && !todo.overdue)
@@ -77,6 +79,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
         <Checkbox
           shape="circle"
           checked={done}
+          disabled={pending}
           onChange={(e) => {
             if (e.target.checked) setSparks((count) => count + 1)
             actions.onToggle(todo.id, e.target.checked)
@@ -142,42 +145,48 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
             </span>
           }
         />
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          {!child && (
-            <Chip
-              category={todo.category}
-              className="hidden min-h-6 px-2.5 text-xs sm:inline-flex"
-            />
-          )}
-          <div className="-mr-1.5 flex shrink-0 items-center text-muted">
-            {!child && canAddSubtask && (
+        {pending ? (
+          <span role="status" className="ml-auto shrink-0 text-xs font-semibold text-muted">
+            {t('today.saving')}
+          </span>
+        ) : (
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            {!child && (
+              <Chip
+                category={todo.category}
+                className="hidden min-h-6 px-2.5 text-xs sm:inline-flex"
+              />
+            )}
+            <div className="-mr-1.5 flex shrink-0 items-center text-muted">
+              {!child && canAddSubtask && (
+                <button
+                  type="button"
+                  onClick={() => actions.onAddSubtask(todo)}
+                  aria-label={t('today.addSubtaskTo', { title: todo.title })}
+                  className={iconActionClass}
+                >
+                  <PlusIcon className="h-icon-sm w-icon-sm" />
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => actions.onAddSubtask(todo)}
-                aria-label={t('today.addSubtaskTo', { title: todo.title })}
+                onClick={() => actions.onEdit(todo)}
+                aria-label={t('today.editTodo', { title: todo.title })}
                 className={iconActionClass}
               >
-                <PlusIcon className="h-icon-sm w-icon-sm" />
+                <PencilIcon className="h-icon-sm w-icon-sm" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => actions.onEdit(todo)}
-              aria-label={t('today.editTodo', { title: todo.title })}
-              className={iconActionClass}
-            >
-              <PencilIcon className="h-icon-sm w-icon-sm" />
-            </button>
-            <button
-              type="button"
-              onClick={() => actions.onDelete(todo)}
-              aria-label={t('today.deleteTodo', { title: todo.title })}
-              className={iconActionClass}
-            >
-              <TrashIcon className="h-icon-sm w-icon-sm" />
-            </button>
+              <button
+                type="button"
+                onClick={() => actions.onDelete(todo)}
+                aria-label={t('today.deleteTodo', { title: todo.title })}
+                className={iconActionClass}
+              >
+                <TrashIcon className="h-icon-sm w-icon-sm" />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {todo.notes && (
         <p className="mt-1.5 pl-9 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">
