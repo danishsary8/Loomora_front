@@ -8,6 +8,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
@@ -31,19 +34,9 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        // Claim the initial uncontrolled tab so first-visit offline mode works before a reload,
-        // while keeping skipWaiting prompt-controlled so updates never silently reload active work.
-        clientsClaim: true,
+      injectManifest: {
         // The whole app shell (JS, CSS, fonts, icons) is cached so it opens offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [
-          /^\/api(?:\/|\?|$)/,
-          /^\/auth\/google\/deletion\/callback\/*(?:\?|$)/i,
-          /^\/assets(?:\/|\?|$)/,
-          /^\/(?:sw\.js|manifest\.webmanifest|workbox-[^/]+\.js)(?:\?|$)/,
-        ],
       },
     }),
   ],

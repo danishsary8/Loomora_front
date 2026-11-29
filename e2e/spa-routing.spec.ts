@@ -274,7 +274,7 @@ test.describe('QA-013 Vercel SPA route reliability', () => {
     expect(errors).toEqual([])
   })
 
-  test('preserves static assets, API exclusions, and Workbox navigateFallbackDenylist', async ({
+  test('preserves static assets and API exclusions in production hosting', async ({
     request,
   }, testInfo) => {
     test.skip(testInfo.project.name !== 'phone-375', 'Single-run static routing check')
@@ -315,10 +315,6 @@ test.describe('QA-013 Vercel SPA route reliability', () => {
       const missingRes = await request.get(`${host.baseUrl}${nonSpaPath}`)
       expect(missingRes.status(), nonSpaPath).toBe(404)
     }
-
-    const swSource = fs.readFileSync(path.join(repoRoot, 'dist', 'sw.js'), 'utf8')
-    expect(swSource).toContain('NavigationRoute')
-    expect(swSource).toContain('denylist')
   })
 
   test('offline PWA navigation and reload work on SPA routes without intercepting API routes', async ({

@@ -4,6 +4,13 @@ import { expect, test, type Page } from '@playwright/test'
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 
 const WIDTHS = [320, 375, 390, 768, 1024, 1440]
+const notifications = [
+  ['unsupported', 'This browser does not support push notifications.'],
+  ['needs-install', 'Install Loomora on your Home Screen to get reminders.'],
+  ['blocked', 'Notifications are blocked in your browser settings.'],
+  ['off', 'Off on this device'],
+  ['on', 'On for this device'],
+] as const
 
 function watchErrors(page: Page) {
   const errors: string[] = []
@@ -63,6 +70,100 @@ async function mockAccount(page: Page) {
   return writes
 }
 
+for (const [state, copy] of notifications) {
+  test(`Profile notifications show the ${state} state`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone-375', 'Mobile viewport scenario')
+    await mockAccount(page)
+    await page.addInitScript((mode) => {
+      const endpoint = 'https://fcm.googleapis.com/fcm/send/mock'
+      const subscription = {
+        endpoint,
+        toJSON: () => ({ keys: { p256dh: 'public', auth: 'auth' } }),
+        unsubscribe: async () => true,
+      }
+      const notification = {
+        permission: mode === 'blocked' ? 'denied' : mode === 'on' ? 'granted' : 'default',
+        requestPermission: async () => {
+          sessionStorage.setItem('push-permission-requested', 'true')
+          notification.permission = 'granted'
+          return 'granted'
+        },
+      }
+      Object.defineProperty(window, 'Notification', { value: notification, configurable: true })
+      Object.defineProperty(window, 'PushManager', {
+        configurable: true,
+        value: mode === 'unsupported' ? undefined : { supportedContentEncodings: ['aes128gcm'] },
+      })
+      if (mode === 'needs-install') {
+        Object.defineProperty(navigator, 'userAgent', { value: 'iPhone', configurable: true })
+      }
+      const saved =
+        mode === 'on'
+          ? caches.open('loomora-push').then((cache) =>
+              cache.put(
+                '/.loomora/push-device',
+                Response.json({
+                  endpoint,
+                  accountId: 'e2e-profile',
+                  expiresAt: '2099-01-01T00:00:00Z',
+                }),
+              ),
+            )
+          : Promise.resolve()
+      Object.defineProperty(navigator, 'serviceWorker', {
+        configurable: true,
+        value: {
+          getRegistration: async () => {
+            await saved
+            return {
+              active: {},
+              pushManager: {
+                getSubscription: async () => (mode === 'on' ? subscription : null),
+                subscribe: async () => subscription,
+              },
+            }
+          },
+          register: async () => Promise.reject(new Error('Worker registration mocked')),
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        },
+      })
+    }, state)
+    await page.route('**/push/public-key', (route) =>
+      route.fulfill({
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-headers': '*',
+        },
+        json: { data: { key: 'AQID' } },
+      }),
+    )
+    await page.route('**/push/subscriptions', (route) =>
+      route.fulfill({
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-headers': '*',
+          'access-control-allow-methods': '*',
+        },
+      }),
+    )
+    await page.goto('/profile')
+
+    await expect(page.getByText(copy)).toBeVisible()
+    expect(
+      await page.evaluate(() => sessionStorage.getItem('push-permission-requested')),
+    ).toBeNull()
+    if (state === 'off') {
+      await page.getByRole('switch', { name: 'Notifications', checked: false }).click()
+      await expect(page.getByRole('switch', { name: 'Notifications', checked: true })).toBeVisible()
+      expect(await page.evaluate(() => sessionStorage.getItem('push-permission-requested'))).toBe(
+        'true',
+      )
+    }
+  })
+}
+
 /** Page overflow and the smallest visible button in the main area, in CSS px. */
 function measure(page: Page) {
   return page.evaluate(() => {
@@ -102,6 +203,9 @@ test('guest Profile keeps the device notice, settings and feedback across widths
   await page.goto('/profile')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
+  await expect(
+    page.getByText('Create an account to get reminders when Loomora is closed.'),
+  ).toBeVisible()
   await expect(page.getByText('You are using Loomora as a guest on this device.')).toBeVisible()
   const notice = page.getByRole('region', { name: 'Keep your plan safe' })
   await expect(notice.getByRole('button', { name: 'Create a free account' })).toBeVisible()

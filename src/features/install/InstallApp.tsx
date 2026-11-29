@@ -47,7 +47,7 @@ export function InstallApp({ variant }: InstallAppProps) {
   )
 }
 
-function IosInstallGuide({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function IosInstallGuide({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const steps = [
     { Icon: ShareIcon, text: t('install.iosStepShare') },

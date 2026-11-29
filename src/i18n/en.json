@@ -384,6 +384,24 @@
     "progressTitle": "Today's progress",
     "saving": "Saving…"
   },
+  "pushNotifications": {
+    "group": "Reminders",
+    "label": "Notifications",
+    "guest": "Create an account to get reminders when Loomora is closed.",
+    "needsInstall": "Install Loomora on your Home Screen to get reminders.",
+    "unsupported": "This browser does not support push notifications.",
+    "loading": "Waiting for Loomora to finish setting up this browser.",
+    "blocked": "Notifications are blocked in your browser settings.",
+    "off": "Off on this device",
+    "on": "On for this device",
+    "working": "Updating notifications…",
+    "sound": "Reminders use your device’s notification sound. The Focus alarm plays while Loomora is open.",
+    "error": "Loomora couldn’t update notifications. Try again.",
+    "notificationBody": "To-do reminder",
+    "notificationDone": "Done",
+    "notificationSnooze": "Snooze 10 min",
+    "actionError": "Loomora couldn’t update this reminder."
+  },
   "reminders": {
     "label": "Reminder",
     "announcement": "Reminder for {{title}}",
@@ -1150,7 +1168,7 @@
         "answer": [
           "Open More options on a to-do and use Remind me: pick a date, then tap the time field to open the clock.",
           "Scroll the hour, minute and AM/PM wheels, or tap a quick pick like 9 AM, then tap Done. You can still type a time if you prefer.",
-          "Reminders show inside Loomora while it is open, with Done, Snooze and Dismiss. Phone push notifications are not available yet."
+          "Reminders show inside Loomora while it is open, with Done, Snooze and Dismiss. Signed-in users can turn on push reminders in Profile to get them while Loomora is closed."
         ]
       },
       "intention": {
@@ -1283,7 +1301,7 @@
         "title": "Not available yet",
         "keywords": "khmer language push export share sharing team teams theme themes dark native widget calendar sync",
         "answer": [
-          "Not available yet: phone push notifications, Khmer language, data export, sharing or teams, other color themes and native phone apps.",
+          "Not available yet: Khmer language, data export, sharing or teams, other color themes and native phone apps.",
           "If you'd like one of these, send feedback so the team hears it."
         ]
       }

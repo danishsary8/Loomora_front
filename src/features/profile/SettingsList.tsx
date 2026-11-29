@@ -29,6 +29,7 @@ interface SettingsRowProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   tone?: 'default' | 'danger'
   /** Leading outline icon (concept v3 settings rows). */
   Icon?: ComponentType<{ className?: string }>
+  trailing?: ReactNode
 }
 
 /** One full-width row that opens a sheet or runs an action. */
@@ -37,6 +38,7 @@ export function SettingsRow({
   description,
   tone = 'default',
   Icon,
+  trailing,
   className,
   ...rest
 }: SettingsRowProps) {
@@ -83,7 +85,11 @@ export function SettingsRow({
             </span>
           )}
         </span>
-        <ChevronRightIcon className="h-icon-sm w-icon-sm shrink-0 text-muted" />
+        {trailing === undefined ? (
+          <ChevronRightIcon className="h-icon-sm w-icon-sm shrink-0 text-muted" />
+        ) : (
+          trailing
+        )}
       </button>
     </li>
   )

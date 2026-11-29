@@ -411,8 +411,13 @@ test.describe('QA-021 Cross-browser and offline regression', () => {
 
     const swRes = await request.get('/sw.js')
     expect(swRes.status()).toBe(200)
-    const swText = await swRes.text()
-    expect(swText).toContain('NavigationRoute')
-    expect(swText).toContain('denylist')
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          const registration = await navigator.serviceWorker.getRegistration()
+          return registration?.active && new URL(registration.active.scriptURL).pathname
+        }),
+      )
+      .toBe('/sw.js')
   })
 })
