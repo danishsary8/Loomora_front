@@ -509,15 +509,12 @@ function DailyTrendsCard({ summary, locale }: { summary: StatsSummary; locale: s
             {rows.map((day) => {
               const widthPct = maxFocus > 0 ? Math.round((day.focus_ms / maxFocus) * 100) : 0
               return (
-                <li
-                  key={day.local_date}
-                  className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0"
-                >
+                <li key={day.local_date} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold text-ink">
                       {formatWeekdayShort(day.local_date, locale)}
                     </span>
-                    <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums text-muted">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums text-muted [&>span]:rounded-full [&>span]:bg-subtle [&>span]:px-2 [&>span]:py-0.5">
                       <span>
                         {t('insights.trends.focus', {
                           time: formatDurationMs(day.focus_ms, locale),
@@ -528,11 +525,11 @@ function DailyTrendsCard({ summary, locale }: { summary: StatsSummary; locale: s
                     </div>
                   </div>
                   <div
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-subtle"
+                    className="h-2 w-full overflow-hidden rounded-full bg-subtle"
                     aria-hidden="true"
                   >
                     <div
-                      className="h-full rounded-full bg-primary/80 transition-[width] duration-slow ease-elemental motion-reduce:transition-none"
+                      className="h-full rounded-full bg-gradient-to-r from-primary-light to-primary transition-[width] duration-slow ease-elemental motion-reduce:transition-none"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
@@ -563,25 +560,29 @@ function MetricTile({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-col items-center gap-1 rounded-lg border-hairline border-ink/10 p-3 text-center text-ink shadow-soft-sm',
+        'flex min-w-0 flex-col gap-2 rounded-lg border-hairline border-ink/10 p-3.5 text-ink shadow-soft-sm sm:p-4',
         CATEGORY_TONES[tone].surface,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'grid size-8 shrink-0 place-items-center rounded-full bg-paper/90 shadow-soft-sm',
-          CATEGORY_TONES[tone].icon,
-        )}
-      >
-        <Icon className="h-icon-sm w-icon-sm" />
-      </span>
-      <p className="mt-0.5 font-heading text-lg font-bold tabular-nums leading-tight sm:text-xl [overflow-wrap:anywhere]">
+      <div className="flex min-w-0 flex-col items-start gap-1.5 min-[420px]:flex-row min-[420px]:items-center min-[420px]:gap-2">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'grid size-7 shrink-0 place-items-center rounded-full bg-paper/90 shadow-soft-sm',
+            CATEGORY_TONES[tone].icon,
+          )}
+        >
+          <Icon className="h-icon-sm w-icon-sm" />
+        </span>
+        <p className="min-w-0 break-words text-xs font-semibold leading-tight">{label}</p>
+      </div>
+      <p className="font-heading text-xl font-bold tabular-nums leading-none tracking-tight sm:text-2xl [overflow-wrap:anywhere]">
         {value}
       </p>
-      <p className="text-xs font-semibold [overflow-wrap:anywhere]">{label}</p>
       {detail && (
-        <p className="text-[11px] tabular-nums text-ink/75 [overflow-wrap:anywhere]">{detail}</p>
+        <p className="text-[11px] font-medium tabular-nums text-ink/75 [overflow-wrap:anywhere]">
+          {detail}
+        </p>
       )}
     </div>
   )
