@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
+import { onlineManager } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, Chip, Input, Sheet, Textarea } from '@/components/ui'
 import { ClockInput } from '@/components/ui/ClockInput'
@@ -181,8 +182,9 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
       ...fields,
       ...(target.type === 'subtask' ? { parent_id: target.parent.id } : {}),
     }
-    // Accounts: the list updates at once and the save finishes in the background.
-    if (signedIn) {
+    // Online accounts: the list updates at once and the save finishes in the background.
+    // Offline, the sheet keeps the draft, since nothing reaches the account until reconnect.
+    if (signedIn && onlineManager.isOnline()) {
       if (existing) update.mutate({ id: existing.id, patch: fields })
       else create.mutate(input)
       onClose()

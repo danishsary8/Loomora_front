@@ -1866,3 +1866,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 
 - **What changed:** owner approved committing the skill (answer to the UX-040 question). `.claude/skills/ui-ux-pro-max/` is copied unchanged from github.com/nextlevelbuilder/ui-ux-pro-max-skill at commit `968fb31` (MIT, `LICENSE` included; about 3.9 MB of CSV data, Python scripts and references). `__pycache__/` is ignored inside it, and `.prettierignore` skips it so upstream files stay as shipped. To update: copy the upstream `.claude/skills/ui-ux-pro-max` folder over it.
 - **How it was verified:** `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "empty state guidance" --domain ux` returns results; lint, knip and format:check pass.
+
+### 2026-11-29 PERF-002: Instant to-do adds and edits for accounts
+
+- **Why:** With an account, adding or editing a to-do waited for the API (seconds on the free host) before the list changed.
+- **What changed:** `useCreateTodo` / `useUpdateTodo` update the Today cache at once (a new row shows as "Saving…" with its controls disabled until the server confirms it) and roll back on failure, which shows the existing "Could not save" alert on Today. Online account sheets close right after local validation. Offline account writes keep the old behaviour (sheet keeps the draft, nothing looks saved) and guests keep waiting in the sheet, since their saves are local and instant.
+- **How it was verified:** lint, knip, format:check, typecheck, build: passed. `npm test`: 94 files / 1044 tests (new `optimisticTodos.test.tsx`). Full Playwright `phone-375`: 129/129 passed.

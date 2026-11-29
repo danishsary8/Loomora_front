@@ -1,4 +1,5 @@
 import {
+  onlineManager,
   useMutation,
   useQuery,
   useQueryClient,
@@ -62,6 +63,7 @@ export function useCreateTodo() {
     // Show the new row at once; the refetch on settle swaps in the saved one.
     onMutate: (input) => {
       const previous = queryClient.getQueriesData<TodayTodo[]>(lists)
+      if (willPause(networkMode)) return { previous }
       for (const [key, list] of previous) {
         const pending = list && pendingTodayTodo(input, key[key.length - 1] as LocalDate)
         if (list && pending) queryClient.setQueryData(key, insertTodayTodo(list, pending))
@@ -94,6 +96,7 @@ export function useUpdateTodo() {
     // Show the edit at once; roll it back if saving fails.
     onMutate: ({ id, patch }) => {
       const previous = queryClient.getQueriesData<TodayTodo[]>(lists)
+      if (willPause(networkMode)) return { previous }
       queryClient.setQueriesData<TodayTodo[]>(
         lists,
         (list) => list && changeTodayTodo(list, id, (todo) => ({ ...todo, ...patch })),
@@ -110,6 +113,11 @@ export function useUpdateTodo() {
       if (sameSession()) return queryClient.invalidateQueries({ queryKey: todoKeys.all })
     },
   })
+}
+
+/** An account write made offline waits for reconnect, so it must not look saved. */
+function willPause(networkMode: 'always' | 'online') {
+  return networkMode === 'online' && !onlineManager.isOnline()
 }
 
 type ListSnapshot = [QueryKey, TodayTodo[] | undefined][]
