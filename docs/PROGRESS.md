@@ -1861,3 +1861,8 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** lint, knip, format:check, typecheck: passed. `npm test`: 93 files / 1040 tests. Full Playwright `phone-375`: 129/129. `desktop-1280`: `week`, `a11y`, `cross-browser` passed. axe first flagged `label-content-name-mismatch` on blocks (title and time ran together as "Deep work09:00"); a space between them fixed it. Screenshots at 375, 768, 1024, 1280 and 1440 px checked by eye.
 - **Problems / Questions:** should the `ui-ux-pro-max` skill be committed to `.claude/skills/` so every session has it? (About 4 MB, MIT.)
 
+
+### 2026-11-29 chore: vendor the ui-ux-pro-max skill
+
+- **What changed:** owner approved committing the skill (answer to the UX-040 question). `.claude/skills/ui-ux-pro-max/` is copied unchanged from github.com/nextlevelbuilder/ui-ux-pro-max-skill at commit `968fb31` (MIT, `LICENSE` included; about 3.9 MB of CSV data, Python scripts and references). `__pycache__/` is ignored inside it, and `.prettierignore` skips it so upstream files stay as shipped. To update: copy the upstream `.claude/skills/ui-ux-pro-max` folder over it.
+- **How it was verified:** `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "empty state guidance" --domain ux` returns results; lint, knip and format:check pass.

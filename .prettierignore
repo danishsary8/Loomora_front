@@ -7,3 +7,5 @@ package-lock.json
 playwright-report
 test-results
 *.md
+# Vendored skill (github.com/nextlevelbuilder/ui-ux-pro-max-skill), kept as upstream ships it
+.claude/skills/ui-ux-pro-max
