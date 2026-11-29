@@ -16,6 +16,7 @@ import { GuestPreferencesCard } from './GuestPreferencesCard'
 import { BackLink } from '@/components/page'
 import { GuestAccountCard } from './GuestAccountCard'
 import { InstallApp } from '@/features/install/InstallApp'
+import { AskLoomora } from '@/features/assistant/AskLoomora'
 import { ProfileHero } from './ProfileHero'
 import { SettingsGroup, SettingsRow } from './SettingsList'
 import { StreakCard } from './StreakCard'
@@ -109,6 +110,7 @@ export function ProfilePage() {
             label={t('profile.myNotes')}
             onClick={() => navigate('/notes')}
           />
+          <AskLoomora variant="row" />
           <SettingsRow
             Icon={ChatIcon}
             label={t('profile.feedback')}

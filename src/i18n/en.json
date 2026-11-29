@@ -524,7 +524,7 @@
     "days_other": "{{count}}-day streak"
   },
   "legal": {
-    "updated": "Last updated: 20 November 2026",
+    "updated": "Last updated: 29 November 2026",
     "onThisPage": "On this page",
     "privacy": {
       "intro": "This page explains, in plain words, how Loomora handles your data today in guest mode and with an account.",
@@ -560,6 +560,17 @@
           "i4": "Google sign-in is used only if you choose “Sign in with Google” or “Sign up with Google” (requesting basic profile and email).",
           "i5": "Brevo is configured in the backend to send account confirmation links, password reset links, and forwarded feedback emails.",
           "i6": "Like most web and API providers, these hosts may keep standard server or request logs (such as IP addresses and timestamps)."
+        }
+      },
+      "assistant": {
+        "title": "Ask Loomora (AI assistant)",
+        "body": "Ask Loomora is optional and only for signed-in users. When you send a message, the Loomora API forwards it to Google's Gemini API together with a short summary of your own plan, and returns the reply.",
+        "items": {
+          "i1": "Sent with each message: your messages in the open chat, your first name, time zone, local date and time, today's to-dos and subtasks (titles, dates, categories, priorities), the next 7 days of your schedule, today's intention, your streak, and last week's totals.",
+          "i2": "Never sent: your email address, password, notes from the Notes screen, to-do notes, feedback messages, or anyone else's data.",
+          "i3": "Loomora does not save the chat. Closing the chat clears it, and our logs record only timing and size, never what you wrote.",
+          "i4": "Loomora uses Gemini's free tier. On that tier Google may use messages to improve its products and people may review them, so do not share sensitive details in the chat.",
+          "i5": "Suggestions are only saved to your plan when you tap Add."
         }
       },
       "s5": {
@@ -992,5 +1003,42 @@
     "iosStepShare": "Tap the Share button in Safari's toolbar.",
     "iosStepAdd": "Choose “Add to Home Screen”, then Add.",
     "stepNumber": "Step {{number}}:"
+  },
+  "assistant": {
+    "title": "Ask Loomora",
+    "open": "Ask Loomora, the AI assistant",
+    "rowHint": "Get help with your plan or with using the app.",
+    "intro": "Ask about your plan, get help planning, or ask how something in Loomora works.",
+    "starters": {
+      "leftToday": "What's left today?",
+      "planEvening": "Help me plan my evening",
+      "streaks": "How do streaks work?"
+    },
+    "conversation": "Conversation",
+    "you": "You",
+    "messageLabel": "Message",
+    "placeholder": "Ask something…",
+    "send": "Send",
+    "sending": "Sending…",
+    "thinking": "Ask Loomora is thinking…",
+    "disclaimer": "AI can make mistakes. Your messages and a summary of your plan are sent to Google's Gemini API. The chat is not saved.",
+    "offline": "You are offline. Connect to use Ask Loomora.",
+    "guestBody": "Ask Loomora uses your plan to help you, so it needs a free account. Your guest plan comes with you.",
+    "errors": {
+      "rateLimited": "You've reached the message limit. Try again later.",
+      "unavailable": "Ask Loomora is not available right now. Try again later.",
+      "offline": "Could not reach Loomora. Check your connection and try again.",
+      "failed": "Could not send your message. Please try again."
+    },
+    "newTodo": "New to-do",
+    "newScheduleItem": "New schedule block",
+    "subtasks_one": "{{count}} subtask",
+    "subtasks_other": "{{count}} subtasks",
+    "add": "Add",
+    "adding": "Adding…",
+    "added": "Added",
+    "addFailed": "Could not add this. Please try again.",
+    "dismiss": "Dismiss",
+    "feedbackHint": "Tell the team about this so they can help."
   }
 }

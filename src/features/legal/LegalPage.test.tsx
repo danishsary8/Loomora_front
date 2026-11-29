@@ -148,7 +148,7 @@ function stringLeaves(value: unknown): string[] {
 }
 
 describe.each([
-  ['/privacy', 'Privacy', 'privacy', 7],
+  ['/privacy', 'Privacy', 'privacy', 8],
   ['/terms', 'Terms', 'terms', 6],
 ] as const)('%s Elemental layout', (path, title, page, sectionCount) => {
   it('still renders every legal sentence word-for-word', async () => {

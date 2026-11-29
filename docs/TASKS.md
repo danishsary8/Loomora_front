@@ -1471,3 +1471,30 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] `npm run lint`, `npm run typecheck`, `npm run knip`, `npm run format:check`, full `npm test` (85/85, 981/981), `npm run build`, and `npx playwright test --project=phone-375 --trace off` (128/128) pass.
   - [x] Fresh 375 px screenshots saved to `docs/screenshots/ux030-*.png`.
 - **Files:** `src/styles/{tokens.ts,tokens.test.ts}`, `tailwind.config.ts`, `src/components/ui/Chip.tsx`, `src/features/schedule/week/DayColumn.tsx`, `src/features/insights/{completionRhythm.ts,InsightsPage.tsx}`, `src/features/profile/{ProfileHero.tsx,StreakCard.tsx}`, `src/features/today/DailyIntention.tsx`, `docs/screenshots/ux030-*.png`, `docs/TASKS.md`, `docs/PROGRESS.md`
+
+### UX-034: Ask Loomora chat sheet
+
+- **Status:** review
+- **Owner:** claude
+- **Source:** DEC-005; design in `loomora_back/docs/B-058-ai-assistant-design.md` section 8; contract `POST /assistant/messages` in `docs/openapi.yaml` (planned, built against a mocked endpoint until B-059 ships).
+- **Plan:**
+  1. `src/features/assistant/`: `useAssistantChat` (in-memory conversation, last 20 turns, React Query mutation) and `AssistantSheet` (message list, input, Send, three starter chips, typing indicator, "AI can make mistakes" line).
+  2. `SuggestionCard` for `create_todo`, `add_subtasks`, `create_schedule_item` (Add saves through the existing to-do and schedule mutations, then shows "Added") and `open_feedback` (opens the existing feedback sheet).
+  3. Entry points: "Ask Loomora" icon button in the Today header and a row in Profile → Help. Guests get a card leading to Save your plan.
+  4. States: loading, error with retry, offline, 429 daily limit, 503 unavailable. All strings under `assistant.*`. Elemental Edition, 375 px first, 44 px targets, `inert` background, reduced motion.
+  5. Vitest (MSW) and Playwright `phone-375` specs with the endpoint mocked; axe check.
+- **Done when:**
+  - [x] `npm run lint`, `npm run knip`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` pass.
+  - [x] `npx playwright test --project=phone-375 --trace off` passes for the new and touched specs.
+- **Files:** `src/features/assistant/*`, `src/features/today/*` (header button), `src/features/profile/*` (Help row), `src/i18n/en.json`, `e2e/assistant.spec.ts`, `docs/TASKS.md`, `docs/PROGRESS.md`
+
+### UX-035: Privacy page section for Ask Loomora
+
+- **Status:** review
+- **Owner:** claude
+- **Provider:** Google Gemini API free tier (Q-AI-1).
+- **Plan:** Add a privacy section: what is sent (design section 4), that it goes to Google's Gemini API, that on the free tier Google may use it to improve its products and people may review it, that Loomora stores no chat, and that note text and email are never sent. Strings in `legal.privacy.*`.
+- **Done when:**
+  - [x] Lint, typecheck, tests and the `legal` Playwright spec pass.
+- **Files:** `src/i18n/en.json`, `src/features/legal/*`, `docs/TASKS.md`, `docs/PROGRESS.md`
+

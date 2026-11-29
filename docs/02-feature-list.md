@@ -68,3 +68,8 @@ Multiple themes (one Elemental Edition identity; see `docs/DECISIONS.md` DEC-003
 | Notes: tags, pin, color, search | Should | R4 |
 | Today insight sentence | Later | R4 |
 | Server-side achievements, avatar, custom alarm sound | Later | After R4 |
+
+## Added 2026-11-28 (owner request: AI chat)
+| Feature | Priority | Release |
+|---|---|---|
+| Ask Loomora: AI chat for signed-in users. Answers questions about the user's own plan, focus and stats, suggests to-dos, subtasks and schedule items that are saved only when the user taps Add, and answers support questions from the help guide with a hand-off to Send feedback. Design: `loomora_back/docs/B-058-ai-assistant-design.md` | Should | Current (v2) |

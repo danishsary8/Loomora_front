@@ -64,9 +64,11 @@ async function startSwUpdateServer(repoRoot: string) {
       version = 2
     },
     close: () =>
-      new Promise<void>((resolve, reject) =>
-        server.close((err) => (err ? reject(err) : resolve())),
-      ),
+      new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()))
+        // The page keeps idle keep-alive connections open; close() would wait for them.
+        server.closeAllConnections()
+      }),
   }
 }
 
