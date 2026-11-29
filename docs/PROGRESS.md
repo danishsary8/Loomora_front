@@ -1866,3 +1866,11 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 
 - **What changed:** owner approved committing the skill (answer to the UX-040 question). `.claude/skills/ui-ux-pro-max/` is copied unchanged from github.com/nextlevelbuilder/ui-ux-pro-max-skill at commit `968fb31` (MIT, `LICENSE` included; about 3.9 MB of CSV data, Python scripts and references). `__pycache__/` is ignored inside it, and `.prettierignore` skips it so upstream files stay as shipped. To update: copy the upstream `.claude/skills/ui-ux-pro-max` folder over it.
 - **How it was verified:** `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "empty state guidance" --domain ux` returns results; lint, knip and format:check pass.
+
+### 2026-11-29 UX-041: Several daily intentions per day
+
+- **Branch:** `feat/UX-041-multiple-intentions` (one branch per big task, owner request). Needs backend B-060 (danishsary8/loomora_back#68) deployed first.
+- **What changed:** the day's intentions are a list of up to 5. Inside the app the list is one text with one intention per line, so the existing save engine (debounce, retry, midnight handover, account switches) and guest storage are unchanged; `accountDataApi.getDailyIntentions`/`putDailyIntentions` convert to the API's `items`. The card is a forest panel: pinned rows (sprout, text, Edit, Remove), an add field that autosaves what is typed and pins it on Enter, "n of 5", and a note when full. Guest import sends one row per intention and keeps each day in one call. `docs/openapi.yaml` copied from the backend (it was also missing the B-057 Google wording).
+- **How it was verified:** lint, typecheck, format; `npm test` 93 files / 1042 tests; Playwright `phone-375` for daily-intention, cross-tab-session, focus-import, r2-account, security-headers, spa-routing, backend-down, pwa, today, page-heading, a11y: 42/42. Screenshots at 375 and 1440 px.
+- **Problems / Questions:** none.
+

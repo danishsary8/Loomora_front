@@ -80,8 +80,8 @@ describe('Cross-tab session synchronization', () => {
       http.get(`${API}/streak`, () =>
         HttpResponse.json({ data: { current_streak: 7, longest_streak: 7, today_counted: true } }),
       ),
-      http.get(`${API}/days/:date/intention`, () =>
-        HttpResponse.json({ data: { date: today, text: 'Account A intention' } }),
+      http.get(`${API}/days/:date/intentions`, () =>
+        HttpResponse.json({ data: { date: today, items: ['Account A intention'] } }),
       ),
     )
 
@@ -90,7 +90,7 @@ describe('Cross-tab session synchronization', () => {
       expect(
         await screen.findByText('Account A secret todo', undefined, { timeout: 4000 }),
       ).toBeInTheDocument()
-      expect(await screen.findByDisplayValue('Account A intention')).toBeInTheDocument()
+      expect(await screen.findByText('Account A intention')).toBeInTheDocument()
       expect(await screen.findByText('7-day streak')).toBeInTheDocument()
 
       act(() => {

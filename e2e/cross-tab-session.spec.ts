@@ -147,13 +147,13 @@ test('cross-tab sign-out clears Tab B UI, ignores pending Account A responses, a
         json: { data: { current_streak: count, longest_streak: count, today_counted: false } },
       })
     }
-    if (path.includes('/days/') && path.endsWith('/intention')) {
+    if (path.includes('/days/') && path.endsWith('/intentions')) {
       const date = path.split('/').at(-2) ?? '2026-11-20'
       const text =
         auth === `Bearer ${ACCOUNT_A.token}`
           ? 'Account A private intention'
           : 'Account B private intention'
-      return route.fulfill({ headers, json: { data: { date, text } } })
+      return route.fulfill({ headers, json: { data: { date, items: [text] } } })
     }
     return route.fulfill({ headers, json: { data: [] } })
   })
@@ -178,9 +178,7 @@ test('cross-tab sign-out clears Tab B UI, ignores pending Account A responses, a
 
   await tabB.goto('/today')
   await expect(tabB.getByText('Account A secret todo')).toBeVisible()
-  await expect(tabB.getByRole('textbox', { name: 'Daily intention' })).toHaveValue(
-    'Account A private intention',
-  )
+  await expect(tabB.getByText('Account A private intention')).toBeVisible()
   await expect(tabB.getByText('Guest local plan')).toBeHidden()
 
   // Trigger a pending Account A /todos request in Tab B by navigating to Week and back to Today.
@@ -196,7 +194,8 @@ test('cross-tab sign-out clears Tab B UI, ignores pending Account A responses, a
 
   await expect(tabB.getByText('Guest local plan')).toBeVisible()
   await expect(tabB.getByText('Account A secret todo')).toBeHidden()
-  await expect(tabB.getByRole('textbox', { name: 'Daily intention' })).toHaveValue('')
+  await expect(tabB.getByText('Account A private intention')).toBeHidden()
+  await expect(tabB.getByRole('textbox', { name: 'Add an intention' })).toHaveValue('')
 
   // Release the retired Account A response: Tab B stays guest and does not leak Account A's task.
   releaseHeldTodos()

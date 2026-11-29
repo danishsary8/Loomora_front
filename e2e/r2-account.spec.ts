@@ -92,9 +92,9 @@ test('account Today uses the account date and renders the API repeat lifecycle',
         return respond(user)
       case 'GET /streak':
         return respond({ current_streak: 0, longest_streak: 0, today_counted: false })
-      case `GET /days/${today}/intention`:
-      case `GET /days/${tomorrow}/intention`:
-        return respond({ text: null })
+      case `GET /days/${today}/intentions`:
+      case `GET /days/${tomorrow}/intentions`:
+        return respond({ items: [] })
       case 'GET /todos': {
         const date = url.searchParams.get('date')
         expect([today, tomorrow]).toContain(date)

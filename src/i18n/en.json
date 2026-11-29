@@ -331,11 +331,9 @@
     "errorMessage": "Please try again."
   },
   "intention": {
-    "label": "Daily intention",
+    "label": "Add an intention",
     "placeholder": "What do you want to focus on?",
-    "enterHint": "Press Enter to set it for today.",
-    "edit": "Edit intention",
-    "clear": "Clear intention",
+    "enterHint": "Press Enter to pin it.",
     "dateHint": "Intention for {{date}}",
     "saving": "Saving…",
     "saved": "Saved",
@@ -345,7 +343,16 @@
     "retrySave": "Retry saving intention",
     "saveErrorForDate": "Could not save your intention for {{date}}.",
     "retryLoadForDate": "Retry loading intention for {{date}}",
-    "retrySaveForDate": "Retry saving intention for {{date}}"
+    "retrySaveForDate": "Retry saving intention for {{date}}",
+    "title": "Today's intentions",
+    "addMore": "Add another intention",
+    "add": "Add intention",
+    "listLabel": "Your intentions for today",
+    "count": "{{count}} of {{max}}",
+    "full": "That's {{max}}. Finish or remove one to add another.",
+    "edit": "Edit “{{text}}”",
+    "editLabel": "Edit “{{text}}”",
+    "remove": "Remove “{{text}}”"
   },
   "today": {
     "addTodo": "Add a to-do",

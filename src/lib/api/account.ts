@@ -1,7 +1,7 @@
 import type { ApiClient } from './client'
 import { ApiError } from './errors'
 import type {
-  ApiDailyIntention,
+  ApiDailyIntentions,
   ApiStreak,
   ImportBody,
   ImportResult,
@@ -9,6 +9,7 @@ import type {
   NoteImportSkippedStatus,
   StatsSummary,
 } from './types'
+import { intentionItems, intentionText } from '@/lib/intentionItems'
 
 const UUID_PATTERN = /^(?:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i
 const SKIPPED_NOTE_STATUSES = new Set<NoteImportSkippedStatus>([
@@ -101,14 +102,15 @@ export function createAccountDataApi({ request }: ApiClient) {
         query: { from, to },
         signal,
       }).then((r) => r.data),
-    getDailyIntention: (date: string, signal?: AbortSignal) =>
-      request<{ data: ApiDailyIntention }>('GET', `/days/${date}/intention`, { signal }).then(
-        (r) => r.data,
+    /** The day's intentions as one line each (see `intentionItems`). */
+    getDailyIntentions: (date: string, signal?: AbortSignal) =>
+      request<{ data: ApiDailyIntentions }>('GET', `/days/${date}/intentions`, { signal }).then(
+        (r) => intentionText(r.data.items),
       ),
-    putDailyIntention: (date: string, text: string | null) =>
-      request<{ data: ApiDailyIntention }>('PUT', `/days/${date}/intention`, {
-        body: { text },
-      }).then((r) => r.data),
+    putDailyIntentions: (date: string, text: string | null) =>
+      request<{ data: ApiDailyIntentions }>('PUT', `/days/${date}/intentions`, {
+        body: { items: intentionItems(text) },
+      }).then((r) => intentionText(r.data.items)),
     importGuestData: async (body: ImportBody): Promise<ImportResult> => {
       const response = await request<unknown>('POST', '/import', { body, expectedStatus: 200 })
       const data = isRecord(response) ? response.data : undefined
