@@ -88,3 +88,9 @@ Decisions made during development, with the reason. Product and setup decisions 
 - **Alternatives considered:** Sending app questions to Gemini (rejected: fails offline and for guests, and costs quota). A static FAQ page (rejected: a chat keeps one place to ask, and topic answers link to the right screen).
 - **Related task:** UX-036 to UX-039.
 
+
+## DEC-007 Web Push for to-do reminders
+
+- **Decision:** Signed-in users can opt in from Profile. The service worker preserves offline precaching and prompt-controlled updates, shows to-do notifications, and hands Done and Snooze to Today. Guest reminders stay in the app. Focus timer end push is deferred.
+- **Reason:** Installed apps and supporting browsers can receive a reminder while Loomora is closed. Browser permissions remain an explicit user choice, and mutations run inside the app session.
+- **Related task:** UX-044 and backend B-061.

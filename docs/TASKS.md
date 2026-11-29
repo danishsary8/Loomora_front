@@ -1553,3 +1553,13 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] `DailyIntention.test.tsx` (20 tests), `e2e/daily-intention.spec.ts` and the mocked e2e specs pass.
 - **Files:** `src/features/today/DailyIntention.tsx`, `src/lib/intentionItems.ts`, `src/lib/api/{account,types}.ts`, `src/lib/storage/saveGuestPlan.ts`, `src/i18n/en.json`, tests, `e2e/*`, `docs/openapi.yaml`
 
+
+### UX-044: Web Push reminders in Profile
+
+- **Status:** doing
+- **Owner:** codex
+- **Plan:**
+  1. Preserve the app shell and update prompts in a custom Workbox service worker.
+  2. Add accessible notification settings for supported devices, iPhone install, blocked permission, and guest accounts.
+  3. Register the device with the signed-in API and hand notification actions to Today without storing an auth token in the worker.
+  4. Verify the settings and API calls with Vitest, then run the phone, offline, and PWA Playwright specs against the released contract.
