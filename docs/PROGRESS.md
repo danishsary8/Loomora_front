@@ -1890,3 +1890,8 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 
 - **What changed:** `registerServiceWorker.ts` asks the service worker to look for a new version when the app becomes visible, gets focus or comes back online, and every hour (at most once a minute, skipped offline). Installed apps, iOS above all, otherwise check rarely, so the "A new version of Loomora is available" banner could take a day to appear. Small fix, committed straight to `v2-rebuild` (owner's workflow: branches only for big tasks).
 - **How it was verified:** lint, typecheck, knip; `npm test` all passed (new `watchForUpdates.test.ts`); Playwright `pwa.spec.ts` on phone-375.
+
+### 2026-11-30 fix: notification errors say which step failed
+
+- **What changed:** `pushBrowser.ts` labels each step of turning notifications on (app ready, server key, device subscription, server registration) and off; a 503 means push is not set up on the server, a status 0 means no connection. `PushSettings` shows "Loomora couldn’t update notifications." followed by what failed and what to do. Asked by the owner after the toggle failed on an iPhone (the likely cause is missing VAPID keys on Render, B-061 open item).
+- **How it was verified:** lint, typecheck, knip, format; `npm test` 1058 passed (two new cases: server without push keys, device refusing a subscription).

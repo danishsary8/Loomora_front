@@ -1,4 +1,4 @@
-import { pushApi, useSession } from '@/lib/api'
+import { ApiError, pushApi, useSession } from '@/lib/api'
 import {
   getPushDevice,
   putPushDevice,
@@ -8,6 +8,39 @@ import {
 } from './pushState'
 
 type PushStatus = 'unsupported' | 'loading' | 'blocked' | 'off' | 'on'
+
+/** The part of turning notifications on or off that failed, so the message can say which. */
+export type PushStep =
+  | 'serviceWorker'
+  | 'serverKey'
+  | 'serverUnavailable'
+  | 'subscribe'
+  | 'register'
+  | 'network'
+  | 'disable'
+
+export class PushStepError extends Error {
+  constructor(
+    readonly step: PushStep,
+    cause?: unknown,
+  ) {
+    super(`Push step failed: ${step}`, { cause })
+  }
+}
+
+/** Runs one step and labels any failure with it. A 503 means push is not set up on the server. */
+async function step<T>(name: PushStep, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run()
+  } catch (error) {
+    if (error instanceof PushStepError) throw error
+    if (error instanceof ApiError && error.isNetwork) throw new PushStepError('network', error)
+    if (error instanceof ApiError && error.status === 503) {
+      throw new PushStepError('serverUnavailable', error)
+    }
+    throw new PushStepError(name, error)
+  }
+}
 
 async function closeNotifications(
   registration: ServiceWorkerRegistration | undefined,
@@ -84,30 +117,40 @@ async function registerDevice(
   account: PushAccount,
   isCurrentSession: () => boolean,
 ): Promise<'on' | 'off'> {
-  const registration = await navigator.serviceWorker.getRegistration()
-  if (!registration?.active) throw new Error('Service worker is unavailable')
+  const registration = await step('serviceWorker', async () => {
+    const found = await navigator.serviceWorker.getRegistration()
+    if (!found?.active) throw new Error('Service worker is unavailable')
+    return found
+  })
   const { pushManager } = registration
   const existing = await pushManager.getSubscription()
   const saved = await getPushDevice()
   if (!isCurrentSession()) return 'off'
   if (matchesDevice(saved, account, existing)) return 'on'
 
-  const applicationServerKey = decodeVapidKey(await pushApi.publicKey())
+  const applicationServerKey = await step('serverKey', async () =>
+    decodeVapidKey(await pushApi.publicKey()),
+  )
   // An unused subscription may belong to an earlier session on this browser.
   if (!isCurrentSession()) return 'off'
   await existing?.unsubscribe()
   if (!isCurrentSession()) return 'off'
 
-  const subscription = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })
+  const subscription = await step('subscribe', () =>
+    pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }),
+  )
   try {
     const { keys } = subscription.toJSON()
     if (!keys?.p256dh || !keys.auth || !isCurrentSession()) throw new Error('Subscription changed')
     const encodings = PushManager.supportedContentEncodings
-    await pushApi.register({
-      endpoint: subscription.endpoint,
-      keys: { p256dh: keys.p256dh, auth: keys.auth },
-      content_encoding: encodings && !encodings.includes('aes128gcm') ? 'aesgcm' : 'aes128gcm',
-    })
+    const { p256dh, auth } = keys
+    await step('register', () =>
+      pushApi.register({
+        endpoint: subscription.endpoint,
+        keys: { p256dh, auth },
+        content_encoding: encodings && !encodings.includes('aes128gcm') ? 'aesgcm' : 'aes128gcm',
+      }),
+    )
     if (!isCurrentSession()) throw new Error('Session changed')
     await putPushDevice({ ...account, endpoint: subscription.endpoint })
     if (!isCurrentSession()) {
@@ -122,24 +165,26 @@ async function registerDevice(
 }
 
 export function disableBrowserPush(isCurrentSession: () => boolean) {
-  return withDeviceLock(async () => {
-    const saved = await getPushDevice()
-    const registration = await navigator.serviceWorker.getRegistration()
-    const subscription = await registration?.pushManager.getSubscription()
-    if (!isCurrentSession()) return
-    await removePushDevice()
-    const requests: Promise<unknown>[] = []
-    if (saved && isCurrentSession()) {
-      requests.push(
-        pushApi.remove(saved.endpoint),
-        closeNotifications(registration, saved.accountId),
-      )
-    }
-    if (subscription && subscription.endpoint === saved?.endpoint) {
-      requests.push(subscription.unsubscribe())
-    }
-    await Promise.all(requests)
-  })
+  return step('disable', () =>
+    withDeviceLock(async () => {
+      const saved = await getPushDevice()
+      const registration = await navigator.serviceWorker.getRegistration()
+      const subscription = await registration?.pushManager.getSubscription()
+      if (!isCurrentSession()) return
+      await removePushDevice()
+      const requests: Promise<unknown>[] = []
+      if (saved && isCurrentSession()) {
+        requests.push(
+          pushApi.remove(saved.endpoint),
+          closeNotifications(registration, saved.accountId),
+        )
+      }
+      if (subscription && subscription.endpoint === saved?.endpoint) {
+        requests.push(subscription.unsubscribe())
+      }
+      await Promise.all(requests)
+    }),
+  )
 }
 
 export function listenForPushSignOut() {
