@@ -3,6 +3,39 @@ import { usePwaUpdate } from './pwaUpdate'
 
 let registered = false
 let cleanupControllerListener: (() => void) | undefined
+let cleanupUpdateChecks: (() => void) | undefined
+
+const MIN_CHECK_GAP_MS = 60_000
+const HOURLY_MS = 60 * 60_000
+
+/**
+ * Installed apps (iOS above all) rarely look for a new version on their own. Ask the
+ * service worker to check when the app comes back into view or online, and every hour.
+ */
+export function watchForUpdates(getRegistration: () => ServiceWorkerRegistration | undefined) {
+  let lastCheck = 0
+  const check = () => {
+    const registration = getRegistration()
+    const now = Date.now()
+    if (!registration || !navigator.onLine || now - lastCheck < MIN_CHECK_GAP_MS) return
+    lastCheck = now
+    // A failed check (offline, server down) simply waits for the next one.
+    registration.update().catch(() => undefined)
+  }
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') check()
+  }
+  document.addEventListener('visibilitychange', onVisible)
+  window.addEventListener('focus', check)
+  window.addEventListener('online', check)
+  const timer = setInterval(check, HOURLY_MS)
+  return () => {
+    document.removeEventListener('visibilitychange', onVisible)
+    window.removeEventListener('focus', check)
+    window.removeEventListener('online', check)
+    clearInterval(timer)
+  }
+}
 
 /** Registers the PWA service worker with prompt-controlled updates (no silent auto-reloads). */
 export function registerServiceWorker(): void {
@@ -46,6 +79,8 @@ export function registerServiceWorker(): void {
     },
   })
 
+  cleanupUpdateChecks = watchForUpdates(() => registration)
+
   usePwaUpdate.getState().attachController({
     applyUpdate: () => updateServiceWorker(true),
     getRegistration: () => registration,
@@ -55,5 +90,7 @@ export function registerServiceWorker(): void {
 export function resetServiceWorkerForTests(): void {
   cleanupControllerListener?.()
   cleanupControllerListener = undefined
+  cleanupUpdateChecks?.()
+  cleanupUpdateChecks = undefined
   registered = false
 }
