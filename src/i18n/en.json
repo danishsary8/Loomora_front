@@ -396,11 +396,20 @@
     "on": "On for this device",
     "working": "Updating notifications…",
     "sound": "Reminders use your device’s notification sound. The Focus alarm plays while Loomora is open.",
-    "error": "Loomora couldn’t update notifications. Try again.",
+    "error": "Loomora couldn’t update notifications.",
     "notificationBody": "To-do reminder",
     "notificationDone": "Done",
     "notificationSnooze": "Snooze 10 min",
-    "actionError": "Loomora couldn’t update this reminder."
+    "actionError": "Loomora couldn’t update this reminder.",
+    "steps": {
+      "serviceWorker": "The app wasn’t ready yet. Close Loomora fully, reopen it and try again.",
+      "serverKey": "The server didn’t send its notification key. Try again in a minute.",
+      "serverUnavailable": "Notifications aren’t set up on the server yet (its push keys are missing). Your in-app reminders still work.",
+      "subscribe": "Your device refused to create a notification subscription. On iPhone, open Loomora from the Home Screen and check Settings › Notifications › Loomora.",
+      "register": "The server didn’t accept this device. Try again in a minute.",
+      "network": "Loomora couldn’t reach the server. Check your connection and try again.",
+      "disable": "This device couldn’t be removed. Try again."
+    }
   },
   "reminders": {
     "label": "Reminder",

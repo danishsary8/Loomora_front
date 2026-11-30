@@ -5,7 +5,13 @@ import { IosInstallGuide } from '@/features/install/InstallApp'
 import { isIosDevice, useInstallState } from '@/features/install/installPrompt'
 import { SettingsRow } from '@/features/profile/SettingsList'
 import { useSession } from '@/lib/api'
-import { browserPushStatus, disableBrowserPush, enableBrowserPush } from './pushBrowser'
+import {
+  browserPushStatus,
+  disableBrowserPush,
+  enableBrowserPush,
+  PushStepError,
+  type PushStep,
+} from './pushBrowser'
 import type { PushAccount } from './pushState'
 
 interface Props {
@@ -17,7 +23,7 @@ export function PushSettings({ account, onCreateAccount }: Props) {
   const { t } = useTranslation()
   const [status, setStatus] = useState<Awaited<ReturnType<typeof browserPushStatus>>>('loading')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<PushStep | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
   const installed = useInstallState((state) => state.installed)
   const needsInstall = isIosDevice() && !installed
@@ -81,7 +87,7 @@ export function PushSettings({ account, onCreateAccount }: Props) {
     const { generation } = useSession.getState()
     const isCurrentSession = () => useSession.getState().generation === generation
     setBusy(true)
-    setError(false)
+    setError(null)
     try {
       if (isOn) {
         await disableBrowserPush(isCurrentSession)
@@ -90,10 +96,10 @@ export function PushSettings({ account, onCreateAccount }: Props) {
         const next = await enableBrowserPush(account, isCurrentSession)
         if (isCurrentSession()) setStatus(next)
       }
-    } catch {
+    } catch (cause) {
       if (isCurrentSession()) {
         if (isOn) setStatus('off')
-        setError(true)
+        setError(cause instanceof PushStepError ? cause.step : 'subscribe')
       }
     } finally {
       if (isCurrentSession()) setBusy(false)
@@ -127,7 +133,7 @@ export function PushSettings({ account, onCreateAccount }: Props) {
           {t('pushNotifications.sound')}
           {error && (
             <p role="alert" className="mt-1 text-danger">
-              {t('pushNotifications.error')}
+              {t('pushNotifications.error')} {t(`pushNotifications.steps.${error}`)}
             </p>
           )}
         </li>

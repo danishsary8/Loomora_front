@@ -128,3 +128,32 @@ it('opens the existing install guide for an iPhone browser', async () => {
   expect(await screen.findByRole('dialog')).toBeVisible()
   expect(permission).not.toHaveBeenCalled()
 })
+
+it.each([
+  [
+    'the server has no push keys',
+    () =>
+      server.use(
+        http.get(`${API}/push/public-key`, () =>
+          HttpResponse.json({ message: 'Unavailable' }, { status: 503 }),
+        ),
+      ),
+    /aren’t set up on the server yet/,
+  ],
+  [
+    'the device refuses a subscription',
+    () => {
+      server.use(
+        http.get(`${API}/push/public-key`, () => HttpResponse.json({ data: { key: 'AQID' } })),
+      )
+      subscribe.mockRejectedValueOnce(new Error('NotAllowedError'))
+    },
+    /device refused to create a notification subscription/,
+  ],
+])('says which step failed when %s', async (_case, arrange, message) => {
+  arrange()
+  settings()
+  fireEvent.click(await screen.findByRole('switch', { name: 'Notifications' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  expect(putPushDevice).not.toHaveBeenCalled()
+})
