@@ -41,7 +41,16 @@ import { notesTooLong } from '@/lib/storage/validation'
 import { CATEGORIES, type Category } from '@/styles/tokens'
 
 export type TodoSheetTarget =
-  { type: 'create' } | { type: 'subtask'; parent: Todo } | { type: 'edit'; todo: Todo }
+  | { type: 'create'; draft?: TodoDraft }
+  | { type: 'subtask'; parent: Todo }
+  | { type: 'edit'; todo: Todo }
+
+/** Values a quick-add line fills in before the sheet opens. */
+export interface TodoDraft {
+  title: string
+  due_date: LocalDate
+  repeat: RepeatRule | null
+}
 
 interface AddTodoSheetProps {
   open: boolean
@@ -63,6 +72,8 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
   const update = useUpdateTodo()
   const signedIn = useSession((state) => state.token !== null)
   const existing = target.type === 'edit' ? target.todo : undefined
+  const draft = target.type === 'create' ? target.draft : undefined
+  const repeat = existing?.repeat_rule ?? draft?.repeat ?? null
   const timeZone = useSession((state) => state.user?.timezone) ?? deviceTimeZone()
   const savedReminder = existing?.remind_at ?? null
   const savedLocalReminder = localReminderValue(savedReminder, timeZone)
@@ -71,13 +82,13 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
   const hasReminder = Boolean(reminderDate || reminderDraft?.trim())
   const [reminderError, setReminderError] = useState(false)
   const subtask = target.type === 'subtask' || Boolean(existing?.parent_id)
-  const [title, setTitle] = useState(existing?.title ?? '')
-  const [dueDate, setDueDate] = useState<LocalDate>(existing ? (existing.due_date ?? '') : today)
-  const [repeatMode, setRepeatMode] = useState<RepeatRule['type'] | 'none'>(
-    existing?.repeat_rule?.type ?? 'none',
+  const [title, setTitle] = useState(existing?.title ?? draft?.title ?? '')
+  const [dueDate, setDueDate] = useState<LocalDate>(
+    existing ? (existing.due_date ?? '') : (draft?.due_date ?? today),
   )
+  const [repeatMode, setRepeatMode] = useState<RepeatRule['type'] | 'none'>(repeat?.type ?? 'none')
   const [repeatDays, setRepeatDays] = useState<Weekday[]>(
-    existing?.repeat_rule?.type === 'weekly' ? existing.repeat_rule.days : [],
+    repeat?.type === 'weekly' ? repeat.days : [],
   )
   const [dueDateError, setDueDateError] = useState(false)
   const [repeatError, setRepeatError] = useState(false)
@@ -91,7 +102,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
   const [showAdvanced, setShowAdvanced] = useState(() =>
     Boolean(
       savedReminder ||
-      existing?.repeat_rule ||
+      repeat ||
       (existing?.priority && existing.priority !== DEFAULT_PRIORITY) ||
       existing?.notes?.trim(),
     ),

@@ -354,6 +354,14 @@
     "editLabel": "Edit “{{text}}”",
     "remove": "Remove “{{text}}”"
   },
+  "quickAdd": {
+    "label": "Quick add",
+    "hint": "Try “Gym 6pm Mon-Fri” or “Call mom tomorrow”.",
+    "submit": "Next",
+    "needsTitle": "Type what you want to add.",
+    "asTodo": "To-do “{{title}}”",
+    "asSchedule": "Schedule “{{title}}”"
+  },
   "today": {
     "addTodo": "Add a to-do",
     "addSubtask": "Add subtask",

@@ -4,7 +4,7 @@ import { Button, Chip } from '@/components/ui'
 import { CheckIcon } from '@/components/ui/icons'
 import { useCreateScheduleItem } from '@/features/schedule/useSchedule'
 import { useCreateTodo } from '@/features/todos/useTodos'
-import { useClockDisplay } from '@/lib/time/useTimePreferences'
+import { usePlanDetails } from '@/features/today/usePlanDetails'
 import type { AssistantAction } from './types'
 
 type SaveableAction = Exclude<AssistantAction, { type: 'open_feedback' }>
@@ -108,8 +108,8 @@ function useSaveAction(action: SaveableAction): () => Promise<unknown> {
 }
 
 function SuggestionSummary({ action }: { action: SaveableAction }) {
-  const { t, i18n } = useTranslation()
-  const clock = useClockDisplay()
+  const { t } = useTranslation()
+  const planDetails = usePlanDetails()
 
   if (action.type === 'add_subtasks') {
     return (
@@ -128,30 +128,11 @@ function SuggestionSummary({ action }: { action: SaveableAction }) {
 
   const isTodo = action.type === 'create_todo'
   const { title, category } = isTodo ? action.todo : action.item
-  const details = isTodo
-    ? [
-        action.todo.due_date &&
-          t('today.dueOn', {
-            date: new Intl.DateTimeFormat(i18n.language, {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-            }).format(new Date(`${action.todo.due_date}T00:00:00`)),
-          }),
-        action.todo.repeat_rule &&
-          (action.todo.repeat_rule.type === 'daily'
-            ? t('today.repeatsDaily')
-            : t('today.repeatsWeekly', {
-                days: action.todo.repeat_rule.days.map((d) => t(`weekdays.short.${d}`)).join(', '),
-              })),
-      ]
-    : [
-        t('week.timeRange', {
-          start: clock.wall(action.item.start_time),
-          end: clock.wall(action.item.end_time),
-        }),
-        action.item.days.map((d) => t(`weekdays.short.${d}`)).join(', '),
-      ]
+  const details = planDetails(
+    isTodo
+      ? { kind: 'todo', due_date: action.todo.due_date, repeat: action.todo.repeat_rule }
+      : { kind: 'schedule', ...action.item },
+  )
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -161,8 +142,8 @@ function SuggestionSummary({ action }: { action: SaveableAction }) {
       <p className="font-semibold text-ink [overflow-wrap:anywhere]">{title}</p>
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
         {category && <Chip category={category} />}
-        {details.filter(Boolean).map((detail) => (
-          <span key={String(detail)}>{detail}</span>
+        {details.map((detail) => (
+          <span key={detail}>{detail}</span>
         ))}
       </div>
     </div>

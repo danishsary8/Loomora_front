@@ -1,0 +1,68 @@
+import { useId, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button, Card, Input } from '@/components/ui'
+import type { LocalDate } from '@/features/todos/types'
+import { parseQuickAdd, type QuickAddDraft } from './quickAdd'
+import { usePlanDetails } from './usePlanDetails'
+
+interface QuickAddProps {
+  today: LocalDate
+  /** Opens the matching sheet, filled in; the user still confirms there. */
+  onDraft: (draft: QuickAddDraft) => void
+}
+
+/** One line ("Gym 6pm Mon-Fri") that opens a filled-in to-do or schedule sheet. */
+export function QuickAdd({ today, onDraft }: QuickAddProps) {
+  const { t } = useTranslation()
+  const planDetails = usePlanDetails()
+  const previewId = useId()
+  const [text, setText] = useState('')
+  const [error, setError] = useState<string>()
+  const draft = parseQuickAdd(text, today)
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (!draft) {
+      setError(t('quickAdd.needsTitle'))
+      return
+    }
+    onDraft(draft)
+    setText('')
+  }
+
+  return (
+    <Card className="flex flex-col gap-2">
+      <form onSubmit={submit} className="flex items-end gap-2" noValidate>
+        <Input
+          label={t('quickAdd.label')}
+          className="min-w-0 flex-1"
+          value={text}
+          enterKeyHint="go"
+          autoComplete="off"
+          aria-describedby={previewId}
+          aria-invalid={error ? true : undefined}
+          onChange={(event) => {
+            setText(event.target.value)
+            setError(undefined)
+          }}
+        />
+        <Button type="submit">{t('quickAdd.submit')}</Button>
+      </form>
+      <p
+        id={previewId}
+        aria-live="polite"
+        className={error ? 'text-sm font-semibold text-danger' : 'text-sm text-muted'}
+      >
+        {error ??
+          (draft
+            ? [
+                t(draft.kind === 'schedule' ? 'quickAdd.asSchedule' : 'quickAdd.asTodo', {
+                  title: draft.title,
+                }),
+                ...planDetails(draft),
+              ].join(' · ')
+            : t('quickAdd.hint'))}
+      </p>
+    </Card>
+  )
+}

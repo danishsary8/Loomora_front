@@ -391,3 +391,35 @@ describe('Elemental Today accessibility & interactions (UX-007)', () => {
     expect(deleteBtn).toHaveClass('size-11')
   })
 })
+
+describe('quick add', () => {
+  it('opens the schedule sheet filled in from a time and days', async () => {
+    await openToday()
+    const field = screen.getByLabelText('Quick add')
+    await userEvent.type(field, 'Gym 6pm Mon-Fri')
+    expect(screen.getByText(/Schedule “Gym” · 18:00/)).toBeVisible()
+    await userEvent.type(field, '{Enter}')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Add to my schedule' })
+    expect(within(dialog).getByLabelText('Title')).toHaveValue('Gym')
+    expect(field).toHaveValue('')
+  })
+
+  it('opens the to-do sheet filled in, and saves only on confirm', async () => {
+    await openToday()
+    await userEvent.type(screen.getByLabelText('Quick add'), 'Call mom today{Enter}')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Add a to-do' })
+    expect(within(dialog).getByLabelText('Title')).toHaveValue('Call mom')
+    expect(await repo.listForDate(today)).toHaveLength(0)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    expect(await screen.findByText('Call mom')).toBeVisible()
+  })
+
+  it('asks for a title when only a time and days were typed', async () => {
+    await openToday()
+    await userEvent.type(screen.getByLabelText('Quick add'), '6pm mon-fri{Enter}')
+    expect(screen.getByText('Type what you want to add.')).toBeVisible()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})

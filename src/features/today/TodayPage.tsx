@@ -26,6 +26,8 @@ import type { TodoSheetTarget } from './AddTodoSheet'
 import { DailyIntention } from './DailyIntention'
 import { NowNextStrip } from './NowNextStrip'
 import { TodayEmpty } from './TodayEmpty'
+import { QuickAdd } from './QuickAdd'
+import type { QuickAddDraft } from './quickAdd'
 import { TodayProgressCard } from './TodayProgressCard'
 import { TodoRow } from './TodoRow'
 import { useNow } from '@/lib/useNow'
@@ -90,6 +92,20 @@ export function TodayPage() {
   }
   const addTodo = () => openSheet({ type: 'create' })
   const openSchedule = (next: SchedulePanel) => setPanel({ ...next, generation })
+  function openDraft(draft: QuickAddDraft) {
+    if (draft.kind === 'todo') {
+      openSheet({
+        type: 'create',
+        draft: { title: draft.title, due_date: draft.due_date, repeat: draft.repeat },
+      })
+      return
+    }
+    const { title, start_time, end_time, days } = draft
+    openSchedule({
+      type: 'editor',
+      target: { type: 'create', draft: { title, start_time, end_time, days, category: null } },
+    })
+  }
   const closeSchedule = () => setPanel((current) => (current === panel ? null : current))
 
   return (
@@ -132,6 +148,7 @@ export function TodayPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
+          <QuickAdd today={today} onDraft={openDraft} />
           {todos.isPending ? (
             <LoadingState />
           ) : todos.isError ? (
