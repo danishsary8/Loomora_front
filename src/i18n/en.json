@@ -332,7 +332,7 @@
   },
   "intention": {
     "label": "Add an intention",
-    "placeholder": "What do you want to focus on?",
+    "placeholder": "What matters most today?",
     "enterHint": "Press Enter to pin it.",
     "dateHint": "Intention for {{date}}",
     "saving": "Saving…",
@@ -566,6 +566,7 @@
     "open_other": "Streak: {{count}} days. Not counted yet today.",
     "counted_one": "Streak: {{count}} day. Today counted.",
     "counted_other": "Streak: {{count}} days. Today counted.",
+    "days_zero": "Start a streak",
     "days_one": "{{count}}-day streak",
     "days_other": "{{count}}-day streak"
   },

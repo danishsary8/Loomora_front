@@ -316,12 +316,12 @@ describe('Today screen', () => {
 })
 
 describe('streak badge', () => {
-  it('shows 0 at first, then lights up with 1 on the first check-off of the day', async () => {
+  it('invites a streak at first, then lights up with 1 on the first check-off of the day', async () => {
     await repo.create({ title: 'Read', due_date: today })
     await openToday()
     const badge = await screen.findByTestId('streak-badge')
     expect(badge).toHaveAttribute('data-today-counted', 'false')
-    expect(badge).toHaveTextContent('0')
+    expect(badge).toHaveTextContent('Start a streak')
 
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Mark “Read” done' }))
 

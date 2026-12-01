@@ -25,7 +25,7 @@ export function StreakCard({
 
     return (
       <div className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-2">
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border-hairline border-accent/35 bg-warning-surface p-4 text-ink shadow-soft-sm">
+        <div className="flex flex-col items-start gap-3 rounded-lg border-hairline border-accent/35 bg-warning-surface p-4 text-ink shadow-soft-sm">
           <span
             aria-hidden="true"
             className="grid size-10 shrink-0 place-items-center rounded-full bg-paper text-warning shadow-soft-sm"
@@ -45,7 +45,7 @@ export function StreakCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border-hairline border-primary/15 bg-category-health p-4 text-ink shadow-soft-sm">
+        <div className="flex flex-col items-start gap-3 rounded-lg border-hairline border-primary/15 bg-category-health p-4 text-ink shadow-soft-sm">
           <span
             aria-hidden="true"
             className="grid size-10 shrink-0 place-items-center rounded-full bg-paper text-category-accent-health shadow-soft-sm"
