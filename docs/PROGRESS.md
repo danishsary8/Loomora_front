@@ -1901,3 +1901,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **What changed:** Guest audit of Today, Week, Focus, Insights, Notes and Profile at 375 and 1440 px. Fixed: the streak chip says "Start a streak" at 0 days instead of "0-day streak"; Profile stat tiles stack the icon above the text so the 375 px tile no longer squeezes into a narrow column; the intentions card drops the empty status line at its bottom; the intention placeholder is shorter ("What matters most today?") so it fits at 375 px.
 - **How it was verified:** lint, typecheck, knip, format:check; `npm test` 97 files / 1058 tests; Playwright `phone-375` 134/134. Screenshots at 375 and 1440 px.
 - **Problems / Questions:** none.
+
+### 2026-12-01 UI audit round 2 (branch `upgrade_app_2`)
+
+- **What changed:** Focus history hides search, mode filters and the "Full-day focus total" on a day with no sessions (they come back once sessions load, or while a filter is set), so the empty card is just the date and the empty message. The page header aligns its side item to the bottom from 768 px, so the Today streak chip and the Focus History link sit on the subtitle line instead of floating above it.
+- **How it was verified:** lint, typecheck, knip, format; `npm test` 97 files / 1058 tests; Playwright `phone-375` 134/134. Unit and e2e checks for empty days now expect the total and filters to be absent. Screenshots at 375 and 1440 px.
+- **Problems / Questions:** none.
