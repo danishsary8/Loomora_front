@@ -1895,3 +1895,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 
 - **What changed:** `pushBrowser.ts` labels each step of turning notifications on (app ready, server key, device subscription, server registration) and off; a 503 means push is not set up on the server, a status 0 means no connection. `PushSettings` shows "Loomora couldn’t update notifications." followed by what failed and what to do. Asked by the owner after the toggle failed on an iPhone (the likely cause is missing VAPID keys on Render, B-061 open item).
 - **How it was verified:** lint, typecheck, knip, format; `npm test` 1058 passed (two new cases: server without push keys, device refusing a subscription).
+
+### 2026-12-01 UI audit round 1 (branch `upgrade_app`)
+
+- **What changed:** Guest audit of Today, Week, Focus, Insights, Notes and Profile at 375 and 1440 px. Fixed: the streak chip says "Start a streak" at 0 days instead of "0-day streak"; Profile stat tiles stack the icon above the text so the 375 px tile no longer squeezes into a narrow column; the intentions card drops the empty status line at its bottom; the intention placeholder is shorter ("What matters most today?") so it fits at 375 px.
+- **How it was verified:** lint, typecheck, knip, format:check; `npm test` 97 files / 1058 tests; Playwright `phone-375` 134/134. Screenshots at 375 and 1440 px.
+- **Problems / Questions:** none.

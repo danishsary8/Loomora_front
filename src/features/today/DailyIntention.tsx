@@ -450,7 +450,10 @@ function IntentionEditor({
             </p>
           )}
 
-          <p role="status" className="flex min-h-5 items-center gap-1 text-sm text-white/75">
+          <p
+            role="status"
+            className="flex min-h-5 items-center gap-1 text-sm text-white/75 empty:-mt-3 empty:min-h-0"
+          >
             {status === 'saving' && t('intention.saving')}
             {status === 'saved' && (
               <>
