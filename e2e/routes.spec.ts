@@ -70,6 +70,7 @@ test('nav moves between the four app screens', async ({ page }, testInfo) => {
 test('bottom nav does not cover the end of the page on phones', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-375', 'phone only')
   await page.goto('/today')
+  await expect(page.getByText('Start with one thing.')).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   const nav = await page.getByTestId('bottom-nav').boundingBox()
   const lastCard = await page.locator('main > div > *').last().boundingBox()

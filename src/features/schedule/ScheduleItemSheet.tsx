@@ -13,7 +13,7 @@ import type { DeleteRequest } from './useUndoableDelete'
 
 /** What the sheet works on. `item` comes from Week; `occurrence` from Today. */
 export type ScheduleTarget =
-  | { type: 'create' }
+  | { type: 'create'; draft?: ScheduleFormValues }
   | { type: 'item'; item: ScheduleItem }
   | { type: 'occurrence'; item: ScheduleItem; occurrence: Occurrence }
 
@@ -155,7 +155,7 @@ function SheetBody({
 }
 
 function initialValues(target: ScheduleTarget, onlyToday: boolean): ScheduleFormValues {
-  if (target.type === 'create') return NEW_ITEM_DEFAULTS
+  if (target.type === 'create') return target.draft ?? NEW_ITEM_DEFAULTS
   const { item } = target
   const source = target.type === 'occurrence' && onlyToday ? target.occurrence : item
   return {
