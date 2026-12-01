@@ -188,7 +188,7 @@ test('guest deletes a Focus session, restores via ActionToast Undo, and keeps de
   await dialog.getByRole('button', { name: 'Delete session' }).click()
   await expect(dialog).toBeHidden()
   await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
-  await expect(history.locator('dd')).toHaveText('0 sec')
+  await expect(history.locator('dd')).toHaveCount(0)
 
   const undo = page.getByRole('button', { name: 'Undo' })
   await expect(page.getByText('Focus session deleted.')).toBeVisible()
@@ -206,7 +206,7 @@ test('guest deletes a Focus session, restores via ActionToast Undo, and keeps de
   await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
   await page.reload()
   await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
-  await expect(history.locator('dd')).toHaveText('0 sec')
+  await expect(history.locator('dd')).toHaveCount(0)
 })
 
 test('account deletes a Focus session (204), restores on Undo (200), and handles expired restore (410) (F-R3-14)', async ({
@@ -315,7 +315,7 @@ test('account deletes a Focus session (204), restores on Undo (200), and handles
   await dialog.getByRole('button', { name: 'Delete session' }).click()
   await expect(dialog).toBeHidden()
   await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
-  await expect(history.locator('dd')).toHaveText('0 sec')
+  await expect(history.locator('dd')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(history.getByText(/API Focus review/)).toBeVisible()

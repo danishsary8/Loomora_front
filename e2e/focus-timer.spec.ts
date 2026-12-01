@@ -443,7 +443,7 @@ test.describe('account Focus history', () => {
       releaseInitialRead()
     }
     await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
-    await expect(history.locator('dd')).toHaveText('0 sec')
+    await expect(history.locator('dd')).toHaveCount(0)
     await date.fill(historyDate)
     await expect(history.getByRole('alert')).toHaveText('Could not load Focus history.')
     await expect(history.getByRole('listitem')).toHaveCount(0)

@@ -16,7 +16,7 @@ export function AppPageHeader({
   aside?: ReactNode
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
+    <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3 md:items-end">
       <div className="flex min-w-[min(100%,12rem)] flex-1 flex-col gap-1.5">
         <h1 className="text-sm font-semibold text-muted">{title}</h1>
         <p

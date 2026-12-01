@@ -110,7 +110,8 @@ it('orders distinct saved sessions by instant and totals only their actual focus
   fireEvent.change(field, { target: { value: '2026-11-24' } })
   expect(await history.findByText('No saved Focus sessions for this date.')).toBeVisible()
   expect(history.queryByText(/Reading/)).not.toBeInTheDocument()
-  expect(history.getByText('0 sec')).toBeVisible()
+  expect(history.queryByText('Full-day focus total')).not.toBeInTheDocument()
+  expect(history.queryByRole('searchbox', { name: 'Search sessions' })).not.toBeInTheDocument()
 })
 
 it('shows only the active owner’s history and ignores a previous account’s delayed response', async () => {
@@ -146,8 +147,9 @@ it('shows only the active owner’s history and ignores a previous account’s d
   const modes = history.getByRole('group', { name: 'Timer mode' })
   fireEvent.click(within(modes).getByRole('radio', { name: 'Stopwatch' }))
   act(() => signIn())
-  expect(history.getByRole('searchbox', { name: 'Search sessions' })).toHaveValue('')
-  expect(history.getByRole('radio', { name: 'All' })).toBeChecked()
+  // Filters reset on account switch, so they hide until the new owner's sessions load.
+  expect(history.queryByRole('searchbox', { name: 'Search sessions' })).not.toBeInTheDocument()
+  expect(history.queryByRole('group', { name: 'Timer mode' })).not.toBeInTheDocument()
   selectDate()
   await started
   expect(history.queryByText(/Device record/)).not.toBeInTheDocument()
@@ -498,7 +500,7 @@ describe('Focus History delete and undo (F-R3-14)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete session' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(history.queryByText(/Offline guest session/)).not.toBeInTheDocument()
-    expect(history.getByText('Full-day focus total').nextElementSibling).toHaveTextContent('0 sec')
+    expect(history.queryByText('Full-day focus total')).not.toBeInTheDocument()
 
     await user.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(await history.findByText(/Offline guest session/)).toBeVisible()

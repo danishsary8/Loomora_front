@@ -140,6 +140,8 @@ function HistoryDay({
   const { account, available, data, isError, isPaused, refetch } = useFocusHistory(date)
   const offline = account && (isPaused || !online)
   const duration = durationFormatter(i18n.language)
+  const hasSessions = (data?.sessions.length ?? 0) > 0
+  const filtering = mode !== 'all' || search !== ''
 
   return (
     <>
@@ -153,49 +155,51 @@ function HistoryDay({
       />
       {validDate ? (
         <>
-          <div className="flex min-w-0 flex-col gap-3">
-            <Input
-              ref={searchInput}
-              type="search"
-              label={t('focus.history.search')}
-              className="min-w-0 [&_input]:min-w-0"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-            <fieldset className="min-w-0">
-              <legend className="mb-1.5 text-sm font-bold">{t('focus.history.mode')}</legend>
-              <div className="flex flex-wrap gap-2">
-                {historyModes.map((value) => (
-                  <label key={value} className="relative min-w-11 max-w-full flex-auto">
-                    <input
-                      className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
-                      type="radio"
-                      name={modeName}
-                      value={value}
-                      checked={mode === value}
-                      onChange={() => setMode(value)}
-                    />
-                    <span className="flex h-full min-h-touch flex-wrap items-center justify-center gap-x-1 rounded-md border-control border-border-control bg-paper px-2 py-1 text-center text-sm font-semibold [overflow-wrap:anywhere] peer-hover:bg-subtle peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
-                      {mode === value && <CheckIcon className="size-4 shrink-0" />}
-                      {t(value === 'all' ? 'focus.history.allModes' : `focus.${value}`)}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <Button
-              variant="ghost"
-              className="max-w-full self-start !px-3"
-              disabled={mode === 'all' && search === ''}
-              onClick={() => {
-                setMode('all')
-                setSearch('')
-                searchInput.current?.focus()
-              }}
-            >
-              {t('focus.history.clearFilters')}
-            </Button>
-          </div>
+          {(hasSessions || filtering) && (
+            <div className="flex min-w-0 flex-col gap-3">
+              <Input
+                ref={searchInput}
+                type="search"
+                label={t('focus.history.search')}
+                className="min-w-0 [&_input]:min-w-0"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+              <fieldset className="min-w-0">
+                <legend className="mb-1.5 text-sm font-bold">{t('focus.history.mode')}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {historyModes.map((value) => (
+                    <label key={value} className="relative min-w-11 max-w-full flex-auto">
+                      <input
+                        className="peer absolute inset-0 m-0 size-full cursor-pointer opacity-0"
+                        type="radio"
+                        name={modeName}
+                        value={value}
+                        checked={mode === value}
+                        onChange={() => setMode(value)}
+                      />
+                      <span className="flex h-full min-h-touch flex-wrap items-center justify-center gap-x-1 rounded-md border-control border-border-control bg-paper px-2 py-1 text-center text-sm font-semibold [overflow-wrap:anywhere] peer-hover:bg-subtle peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                        {mode === value && <CheckIcon className="size-4 shrink-0" />}
+                        {t(value === 'all' ? 'focus.history.allModes' : `focus.${value}`)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <Button
+                variant="ghost"
+                className="max-w-full self-start !px-3"
+                disabled={!filtering}
+                onClick={() => {
+                  setMode('all')
+                  setSearch('')
+                  searchInput.current?.focus()
+                }}
+              >
+                {t('focus.history.clearFilters')}
+              </Button>
+            </div>
+          )}
           {offline && (
             <p role="status" className="rounded-md bg-warning-surface p-3 text-sm text-warning">
               {t(data ? 'focus.history.offlineCached' : 'focus.history.offline')}
@@ -219,7 +223,7 @@ function HistoryDay({
               )}
             </div>
           )}
-          {data && (
+          {data && hasSessions && (
             <dl className="rounded-md bg-primary-soft p-3" aria-live="polite">
               <dt className="text-sm font-semibold text-primary">{t('focus.history.total')}</dt>
               <dd className="mt-1 text-2xl font-bold tabular-nums">{duration(data.totalMs)}</dd>
