@@ -413,7 +413,7 @@ describe('quick add', () => {
     expect(within(dialog).getByLabelText('Title')).toHaveValue('Call mom')
     expect(await repo.listForDate(today)).toHaveLength(0)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
-    expect(await screen.findByText('Call mom')).toBeVisible()
+    await waitFor(() => expect(screen.getByText('Call mom')).toBeVisible())
   })
 
   it('asks for a title when only a time and days were typed', async () => {
@@ -421,5 +421,23 @@ describe('quick add', () => {
     await userEvent.type(screen.getByLabelText('Quick add'), '6pm mon-fri{Enter}')
     expect(screen.getByText('Type what you want to add.')).toBeVisible()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('guest save banner', () => {
+  it('invites guests to sign up or sign in, and hides for the day when closed', async () => {
+    await openToday()
+    const banner = screen.getByRole('region', { name: 'Save your plan' })
+    expect(within(banner).getByRole('link', { name: 'Sign up' })).toHaveAttribute(
+      'href',
+      '/sign-up',
+    )
+    expect(within(banner).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in',
+    )
+    await userEvent.click(within(banner).getByRole('button', { name: 'Hide for today' }))
+    expect(screen.queryByRole('region', { name: 'Save your plan' })).not.toBeInTheDocument()
+    expect(localStorage.getItem('loomora.guestBannerDismissedOn')).toBe(today)
   })
 })

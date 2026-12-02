@@ -86,4 +86,5 @@ Multiple themes (one Elemental Edition identity; see `docs/DECISIONS.md` DEC-003
 ## Added 2026-12-01 (owner request: build from the After R4 list)
 | Feature | Priority | Release |
 |---|---|---|
+| Guest "Save your plan" banner on Today with Sign up and Sign in, hidden for the day when closed | Should | Current (v2) |
 | Quick add by typing on Today: "Gym 6pm Mon-Fri" opens a filled-in schedule item, "Call mom tomorrow" or "Water plants mon thu" opens a filled-in to-do; nothing saves until the user confirms in the sheet (English keywords only for now) | Should | Current (v2) |

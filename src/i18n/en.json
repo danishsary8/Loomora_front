@@ -354,6 +354,13 @@
     "editLabel": "Edit “{{text}}”",
     "remove": "Remove “{{text}}”"
   },
+  "guestBanner": {
+    "title": "Save your plan",
+    "body": "As a guest, your plan is saved only on this device. Sign up free to keep it safe on every device.",
+    "signUp": "Sign up",
+    "signIn": "Sign in",
+    "dismiss": "Hide for today"
+  },
   "quickAdd": {
     "label": "Quick add",
     "hint": "Try “Gym 6pm Mon-Fri” or “Call mom tomorrow”.",

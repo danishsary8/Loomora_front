@@ -27,6 +27,7 @@ import { DailyIntention } from './DailyIntention'
 import { NowNextStrip } from './NowNextStrip'
 import { TodayEmpty } from './TodayEmpty'
 import { QuickAdd } from './QuickAdd'
+import { GuestSaveBanner } from '@/features/auth/GuestSaveBanner'
 import type { QuickAddDraft } from './quickAdd'
 import { TodayProgressCard } from './TodayProgressCard'
 import { TodoRow } from './TodoRow'
@@ -122,6 +123,7 @@ export function TodayPage() {
         subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
         aside={streak && <StreakBadge {...streak} />}
       />
+      <GuestSaveBanner today={today} />
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-x-8 lg:gap-y-5">
         {!todos.isPending && !todos.isError && list.length > 0 && (
