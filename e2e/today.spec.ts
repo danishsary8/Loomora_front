@@ -143,3 +143,49 @@ test('guest deletes a to-do, undo restores it, and delete without undo keeps it 
   await page.reload()
   await expect(checkbox).toBeHidden()
 })
+
+/** True when the element is fully on screen above the phone bottom nav. */
+async function isInReach(page: Page, name: string, role: 'button' | 'checkbox'): Promise<boolean> {
+  const box = await page.getByRole(role, { name }).first().boundingBox()
+  const nav = await page.getByTestId('bottom-nav').boundingBox()
+  if (!box || !nav) throw new Error(`${name} or the bottom nav is not rendered`)
+  return box.y >= 0 && box.y + box.height <= nav.y
+}
+
+test('a first-time guest on a small phone sees both first actions without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/today')
+  await expect(page.getByRole('button', { name: 'Add to my schedule' })).toBeVisible()
+
+  expect(await isInReach(page, 'Add a to-do', 'button')).toBe(true)
+  expect(await isInReach(page, 'Add to my schedule', 'button')).toBe(true)
+})
+
+test('a guest with to-dos sees the first one without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/today')
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  await page.getByRole('dialog').getByLabel('Title').fill('Buy rice')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, 0))
+
+  expect(await isInReach(page, 'Buy rice', 'checkbox')).toBe(true)
+})
+
+test('the end of the page scrolls clear of the floating +', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/today')
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  await page.getByRole('dialog').getByLabel('Title').fill('Buy rice')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+
+  const signIn = await page.getByRole('link', { name: 'Sign in' }).boundingBox()
+  const fab = await page.getByRole('button', { name: 'Add a to-do' }).boundingBox()
+  if (!signIn || !fab) throw new Error('Sign in or floating + not rendered')
+  expect(signIn.y + signIn.height).toBeLessThanOrEqual(fab.y)
+})
