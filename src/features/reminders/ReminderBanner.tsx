@@ -45,16 +45,17 @@ export function ReminderBanner({ title, remindAt, busy, error, onAction }: Remin
         className="relative overflow-hidden rounded-lg border-hairline border-border-subtle bg-paper shadow-soft-md"
       >
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-accent" />
-        <div className="flex flex-col gap-3 p-4 pl-5">
-          <div className="flex items-start gap-3">
+        {/* A container, so large text stacks the buttons, drops the bell and puts the text under the close button. */}
+        <div className="flex flex-col gap-3 p-4 pl-5 [container-type:inline-size]">
+          <div className="flex flex-wrap items-start gap-3">
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-md bg-accent/25 text-ink"
+              className="grid size-10 shrink-0 place-items-center rounded-md bg-accent/25 text-ink [@container(max-width:14rem)]:hidden"
             >
               <BellIcon className="h-icon-md w-icon-md" />
             </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 [@container(max-width:14rem)]:order-last [@container(max-width:14rem)]:basis-full">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted [overflow-wrap:anywhere]">
                 {t('reminders.label')}
                 {remindAt && (
                   <>
@@ -67,7 +68,7 @@ export function ReminderBanner({ title, remindAt, busy, error, onAction }: Remin
               </p>
               <h2
                 tabIndex={-1}
-                className="break-words font-heading text-lg font-bold leading-snug text-ink"
+                className="font-heading text-lg font-bold leading-snug text-ink [overflow-wrap:anywhere]"
               >
                 {title}
               </h2>
@@ -77,12 +78,12 @@ export function ReminderBanner({ title, remindAt, busy, error, onAction }: Remin
               aria-label={t('reminders.dismiss')}
               aria-disabled={busy}
               onClick={() => onAction('dismiss')}
-              className={cn(iconActionClass, '-mr-2 -mt-2 shrink-0')}
+              className={cn(iconActionClass, '-mr-2 -mt-2 ml-auto shrink-0')}
             >
               <CloseIcon className="h-icon-md w-icon-md" />
             </button>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2 [@container(min-width:14rem)]:grid-cols-2">
             <Button aria-disabled={busy} onClick={() => onAction('done')}>
               <CheckIcon className="h-icon-sm w-icon-sm" />
               {t('reminders.done')}
@@ -121,7 +122,7 @@ export function ReminderBanner({ title, remindAt, busy, error, onAction }: Remin
             <div
               role="group"
               aria-label={t('reminders.snoozeFor')}
-              className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4"
+              className="grid gap-2 [@container(min-width:12rem)]:grid-cols-2 [@container(min-width:26rem)]:grid-cols-4"
             >
               {SNOOZE_MINUTES.map((minutes, index) => (
                 <button
