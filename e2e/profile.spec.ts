@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 
@@ -186,13 +187,9 @@ async function sweep(page: Page) {
     expect(smallestButton, `smallest button at ${width} px`).toBeGreaterThanOrEqual(44)
   }
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '200%'
-  })
+  await setTextScale(page, 2)
   expect((await measure(page)).overflow, 'overflow at 200% text').toBe(0)
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = ''
-  })
+  await setTextScale(page, 1)
 }
 
 test('guest Profile keeps the device notice, settings and feedback across widths', async ({

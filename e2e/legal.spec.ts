@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -176,9 +177,7 @@ test.describe('S13 Elemental legal and recovery pages', () => {
         await page.goto(path)
         await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
         expect(await horizontalOverflow(page), `${path} ${width} px`).toBeLessThanOrEqual(0)
-        await page.evaluate(() => {
-          document.documentElement.style.fontSize = '200%'
-        })
+        await setTextScale(page, 2)
         expect(await horizontalOverflow(page), `${path} ${width} px 200%`).toBeLessThanOrEqual(0)
       }
     }
@@ -225,9 +224,7 @@ test.describe('S13 Elemental legal and recovery pages', () => {
 
       for (const width of [320, 1440]) {
         await page.setViewportSize({ width, height: 900 })
-        await page.evaluate(() => {
-          document.documentElement.style.fontSize = '200%'
-        })
+        await setTextScale(page, 2)
         expect(await horizontalOverflow(page), `${width} px 200%`).toBeLessThanOrEqual(0)
       }
 

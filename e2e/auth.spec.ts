@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 
@@ -176,12 +177,8 @@ test('auth screens have no horizontal overflow at 320–1440 px and 200% text', 
       expect(await horizontalOverflow(page), `${path} at ${width} px`).toBeLessThanOrEqual(0)
     }
     await page.setViewportSize({ width: 320, height: 800 })
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = '200%'
-    })
+    await setTextScale(page, 2)
     expect(await horizontalOverflow(page), `${path} at 200%`).toBeLessThanOrEqual(0)
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = ''
-    })
+    await setTextScale(page, 1)
   }
 })
