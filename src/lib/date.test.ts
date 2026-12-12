@@ -1,4 +1,11 @@
-import { daysBetweenLocalDates, isLocalDate, localDateIn, previousDay, toLocalDate } from './date'
+import {
+  addDaysInZone,
+  daysBetweenLocalDates,
+  isLocalDate,
+  localDateIn,
+  previousDay,
+  toLocalDate,
+} from './date'
 
 describe('date helpers', () => {
   it('formats the device-local calendar date', () => {
@@ -34,5 +41,21 @@ describe('date helpers', () => {
     expect(daysBetweenLocalDates('2026-11-24', '2026-10-24')).toBe(31)
     expect(daysBetweenLocalDates('2028-03-01', '2028-02-28')).toBe(2)
     expect(daysBetweenLocalDates('2026-10-20', '2026-10-24')).toBe(-4)
+  })
+
+  it('adds days on the local clock of a time zone', () => {
+    // 09:00 PDT plus 7 days is 09:00 PST, one more hour in UTC.
+    expect(addDaysInZone('2026-10-30T16:00:00Z', 7, 'America/Los_Angeles')).toBe(
+      '2026-11-06T17:00:00.000Z',
+    )
+    expect(addDaysInZone('2026-03-06T17:00:00Z', 7, 'America/Los_Angeles')).toBe(
+      '2026-03-13T16:00:00.000Z',
+    )
+    expect(addDaysInZone('2026-10-24T07:00:00Z', 1, 'Asia/Phnom_Penh')).toBe(
+      '2026-10-25T07:00:00.000Z',
+    )
+    expect(addDaysInZone('2026-10-24T07:00:00Z', 0, 'Asia/Phnom_Penh')).toBe(
+      '2026-10-24T07:00:00.000Z',
+    )
   })
 })
