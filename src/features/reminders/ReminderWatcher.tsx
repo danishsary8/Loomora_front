@@ -137,7 +137,8 @@ function ActiveReminderWatcher({ accountId }: { accountId: string | null }) {
   return (
     <div
       ref={banner}
-      className="relative z-30"
+      // Sticky, so a reminder that comes due while the page is scrolled is still seen.
+      className="sticky top-0 z-30"
       onFocusCapture={(event) => {
         lastFocused.current = event.target
       }}
