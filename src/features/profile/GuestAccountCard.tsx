@@ -29,7 +29,7 @@ export function GuestAccountCard({ onCreate }: { onCreate: () => void }) {
         </div>
         <ul className="flex flex-col gap-2">
           {BENEFITS.map((benefit) => (
-            <li key={benefit} className="flex items-start gap-2.5 text-[15px]">
+            <li key={benefit} className="flex items-start gap-2.5 text-[0.9375rem]">
               <span
                 aria-hidden="true"
                 className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-category-health text-primary"

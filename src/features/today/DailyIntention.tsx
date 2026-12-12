@@ -388,7 +388,7 @@ function IntentionEditor({
                       className={darkFieldClass}
                     />
                   ) : (
-                    <p className="min-w-0 flex-1 py-2 text-[17px] font-semibold leading-snug [overflow-wrap:anywhere]">
+                    <p className="min-w-0 flex-1 py-2 text-[1.0625rem] font-semibold leading-snug [overflow-wrap:anywhere]">
                       {item}
                     </p>
                   )}

@@ -314,14 +314,14 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         <span className="flex min-w-0 items-start justify-between gap-2">
           <span
             className={cn(
-              'min-w-0 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] xl:hyphens-auto xl:text-[13px] xl:leading-tight xl:[overflow-wrap:break-word]',
+              'min-w-0 text-[0.9375rem] font-semibold leading-snug [overflow-wrap:anywhere] xl:hyphens-auto xl:text-[0.8125rem] xl:leading-tight xl:[overflow-wrap:break-word]',
               short && 'xl:truncate',
             )}
           >
             {item.title}
           </span>
           {isNow && (
-            <span className="shrink-0 rounded-full bg-primary px-2 text-[11px] font-bold leading-5 text-white">
+            <span className="shrink-0 rounded-full bg-primary px-2 text-[0.6875rem] font-bold leading-5 text-white">
               {t('week.now')}
             </span>
           )}
@@ -330,7 +330,7 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         <span
           aria-hidden="true"
           className={cn(
-            'text-xs font-medium tabular-nums text-ink/75 xl:shrink-0 xl:text-[11px]',
+            'text-xs font-medium tabular-nums text-ink/75 xl:shrink-0 xl:text-[0.6875rem]',
             short && 'xl:hidden',
           )}
         >
@@ -340,7 +340,7 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         {short && (
           <span
             aria-hidden="true"
-            className="hidden shrink-0 text-[11px] font-medium tabular-nums text-ink/75 xl:inline"
+            className="hidden shrink-0 text-[0.6875rem] font-medium tabular-nums text-ink/75 xl:inline"
           >
             {times.start}
           </span>

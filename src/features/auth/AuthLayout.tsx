@@ -27,7 +27,9 @@ export function AuthLayout({
           <div className="flex flex-col gap-5 px-5 pb-6 pt-6 sm:px-8 md:justify-center md:px-12 md:py-12">
             <header className="flex flex-col gap-2">
               <PageHeading>{title}</PageHeading>
-              {subtitle && <p className="text-[15px] leading-relaxed text-muted">{subtitle}</p>}
+              {subtitle && (
+                <p className="text-[0.9375rem] leading-relaxed text-muted">{subtitle}</p>
+              )}
             </header>
             <div className="flex flex-col gap-5">{children}</div>
             {links && (
@@ -63,7 +65,7 @@ function AuthPanel() {
         <p className="hidden max-w-xs font-heading text-[1.75rem] font-bold leading-tight tracking-tight md:block">
           {t('auth.panel.title')}
         </p>
-        <p className="hidden max-w-xs text-[15px] leading-relaxed text-white/85 md:block">
+        <p className="hidden max-w-xs text-[0.9375rem] leading-relaxed text-white/85 md:block">
           {t('auth.panel.body')}
         </p>
       </div>

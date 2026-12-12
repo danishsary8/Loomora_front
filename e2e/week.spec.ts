@@ -140,3 +140,28 @@ test('768 px shows a two-column overview; 1440 px shows the whole week as a time
     await expect(day.getByRole('button', { name: /^Edit Interdisciplinary/ })).toBeVisible()
   }
 })
+
+test('a block title grows with the reader’s text size', async ({ page }) => {
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Morning class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  if (isPhone(page)) {
+    await page
+      .getByRole('group', { name: 'Days of the week' })
+      .getByRole('button', { name: 'Monday', exact: true })
+      .click()
+  }
+  const title = page.getByRole('region', { name: 'Monday' }).getByText('Morning class')
+  const titleSize = () =>
+    title.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
+
+  const normal = await titleSize()
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  await expect.poll(titleSize).toBe(normal * 2)
+})
