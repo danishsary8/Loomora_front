@@ -146,3 +146,59 @@ test('Today and AddTodoSheet have zero horizontal overflow at 375px and 200% tex
   expect(await docOverflow()).toBeLessThanOrEqual(0)
   expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
 })
+
+test('the skip link shows as a full-size button on the first Tab', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/today')
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skip).toBeFocused()
+  const box = await skip.boundingBox()
+  if (!box) throw new Error('skip link is not on screen')
+  expect(box.height).toBeGreaterThanOrEqual(44)
+})
+
+// WCAG 2.2 SC 2.4.11: a control reached with Tab is not hidden under the floating + or the bottom nav.
+test('Tab never parks a to-do control even partly under the floating + or the bottom nav', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/today')
+  for (let i = 1; i <= 8; i++) {
+    await page.getByRole('button', { name: 'Add a to-do' }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'Add a to-do' })
+    await sheet.getByLabel('Title').fill(`Task ${i}`)
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(sheet).toBeHidden()
+  }
+  await page.evaluate(() => window.scrollTo(0, 0))
+
+  const hidden: string[] = []
+  for (let i = 0; i < 60; i++) {
+    await page.keyboard.press('Tab')
+    const covered = await page.evaluate(() => {
+      const el = document.activeElement
+      if (!(el instanceof HTMLButtonElement) || !el.closest('[data-testid="todo-row"]')) return null
+      const r = el.getBoundingClientRect()
+      const overlays = Array.from(document.querySelectorAll<HTMLElement>('body *')).filter(
+        (node) => {
+          const position = getComputedStyle(node).position
+          return (position === 'fixed' || position === 'sticky') && !node.contains(el)
+        },
+      )
+      const blocked = overlays.some((node) => {
+        const o = node.getBoundingClientRect()
+        return (
+          o.width > 0 &&
+          r.left < o.right &&
+          r.right > o.left &&
+          r.top < o.bottom &&
+          r.bottom > o.top
+        )
+      })
+      return blocked ? el.getAttribute('aria-label') : null
+    })
+    if (covered) hidden.push(covered)
+  }
+  expect(hidden).toEqual([])
+})
