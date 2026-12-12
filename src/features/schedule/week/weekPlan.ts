@@ -71,6 +71,14 @@ export function copyDayChanges(
 }
 
 const DAY_MINUTES = 24 * 60
+/** Height of one hour in the desktop grid, in rem. Shared with the hour gutter. */
+export const HOUR_ROW_REM = 3.5
+/** A grid block's own padding: 3 px around it and 6 px above and below its text. */
+const BLOCK_PADDING_REM = 1.125
+/** The time line under the title, with its gap. */
+const BLOCK_TIME_REM = 1.125
+/** One title line: 13 px text at a 1.25 line height. */
+const BLOCK_TITLE_LINE_REM = (13 * 1.25) / 16
 const DEFAULT_FIRST_HOUR = 8
 const DEFAULT_LAST_HOUR = 18
 
@@ -84,6 +92,15 @@ export function spanOf(item: Pick<ScheduleItem, 'start_time' | 'end_time'>) {
   const start = minutesOf(item.start_time)
   const end = minutesOf(item.end_time)
   return { start, end: end > start ? end : DAY_MINUTES }
+}
+
+/**
+ * Title lines that fit in a desktop grid block of `minutes` while its time stays visible.
+ * 0 means the block is too short for both, so it uses the one-line layout.
+ */
+export function titleLinesFor(minutes: number): number {
+  const room = (minutes / 60) * HOUR_ROW_REM - BLOCK_PADDING_REM - BLOCK_TIME_REM
+  return Math.max(0, Math.floor(room / BLOCK_TITLE_LINE_REM))
 }
 
 /** Whole hours the week grid shows: 08:00 to 18:00, widened to fit every item. */

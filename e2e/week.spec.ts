@@ -140,3 +140,24 @@ test('768 px shows a two-column overview; 1440 px shows the whole week as a time
     await expect(day.getByRole('button', { name: /^Edit Interdisciplinary/ })).toBeVisible()
   }
 })
+
+test('a long title in a one-hour block still leaves its time visible in the desktop grid', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Evening run with the neighbourhood running club')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+
+  const block = page
+    .getByRole('region', { name: 'Monday', exact: true })
+    .getByRole('button', { name: /^Edit Evening run/ })
+  const time = block.getByText(/\d{2}:\d{2} to \d{2}:\d{2}/)
+  const [blockBox, timeBox] = await Promise.all([block.boundingBox(), time.boundingBox()])
+  if (!blockBox || !timeBox) throw new Error('block or time not rendered')
+  expect(timeBox.y + timeBox.height).toBeLessThanOrEqual(blockBox.y + blockBox.height)
+})

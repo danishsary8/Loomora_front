@@ -16,10 +16,11 @@ import { UndoDeleteToast } from '../UndoDeleteToast'
 import { useScheduleItems } from '../useSchedule'
 import { useUndoableDelete } from '../useUndoableDelete'
 import { CopyDaySheet } from './CopyDaySheet'
-import { DayColumn, HOUR_ROW_REM } from './DayColumn'
+import { DayColumn } from './DayColumn'
 import { useHorizontalOverflow } from './useHorizontalOverflow'
 import {
   gridHours,
+  HOUR_ROW_REM,
   itemsOnWeekday,
   minutesOf,
   todayWeekday,
