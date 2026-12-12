@@ -49,6 +49,19 @@ describe('shared states', () => {
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
+  it('ErrorState says the device is offline instead of a generic failure', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    const onRetry = vi.fn()
+    render(<ErrorState onRetry={onRetry} />)
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('You are offline')
+    expect(alert).toHaveTextContent('Reconnect, then try again.')
+    expect(alert).not.toHaveTextContent('Something went wrong')
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+    onLine.mockRestore()
+  })
+
   it('ErrorState hides retry when there is nothing to retry', () => {
     render(<ErrorState message="Offline" />)
     expect(screen.getByText('Offline')).toBeInTheDocument()
