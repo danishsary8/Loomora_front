@@ -158,14 +158,16 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
     }
     const reminderTime =
       reminderDraft === undefined ? savedLocalReminder.slice(11) : parseWallTime(reminderDraft)
-    const reminder = reminderDate && reminderTime ? `${reminderDate}T${reminderTime}` : ''
+    // A time alone reminds on the due date, or today when there is none.
+    const reminderDay = reminderDate || (reminderTime ? dueDate || today : '')
+    const reminder = reminderDay && reminderTime ? `${reminderDay}T${reminderTime}` : ''
     const remindAt =
       reminder === savedLocalReminder ? savedReminder : reminderInstant(reminder, timeZone)
     const invalidDate = reminderDateRef.current?.validity.badInput
     if (!subtask && (invalidDate || (hasReminder && !remindAt))) {
       setShowAdvanced(true)
       setReminderError(true)
-      const field = invalidDate || !reminderDate ? reminderDateRef : reminderTimeRef
+      const field = invalidDate || !reminderDay ? reminderDateRef : reminderTimeRef
       field.current?.focus()
       return
     }

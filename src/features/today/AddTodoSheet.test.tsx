@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
@@ -7,6 +7,8 @@ import { createQueryClient } from '@/app/queryClient'
 import { GuestDatabase } from '@/lib/storage/db'
 import { GuestTodoRepository } from '@/lib/storage'
 import type { Todo } from '@/features/todos/types'
+import { deviceTimeZone } from '@/features/auth/timezone'
+import { reminderInstant } from '@/features/reminders/reminderTime'
 import { AddTodoSheet, type TodoSheetTarget } from './AddTodoSheet'
 
 const TODAY = '2026-10-26'
@@ -111,5 +113,38 @@ describe('AddTodoSheet progressive disclosure & accessibility', () => {
     expect(dialog.queryByRole('button', { name: /More options/i })).not.toBeInTheDocument()
     expect(dialog.getByLabelText('Priority')).toBeVisible()
     expect(dialog.getByLabelText('Notes')).toBeVisible()
+  })
+})
+
+describe('AddTodoSheet reminder with only a time', () => {
+  it('reminds on the due date when only a reminder time is chosen', async () => {
+    renderSheet({ type: 'create' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+    const user = userEvent.setup()
+    await user.type(dialog.getByLabelText('Title'), 'Call mom')
+    await user.clear(dialog.getByLabelText('Due date (optional)'))
+    await user.type(dialog.getByLabelText('Due date (optional)'), '2026-10-28')
+    await user.click(dialog.getByRole('button', { name: 'More options' }))
+    fireEvent.change(dialog.getByLabelText('Reminder time'), { target: { value: '20:30' } })
+    await user.click(dialog.getByRole('button', { name: 'Add' }))
+
+    await vi.waitFor(async () => expect(await repo.listAll()).toHaveLength(1))
+    const [todo] = await repo.listAll()
+    expect(todo?.remind_at).toBe(reminderInstant('2026-10-28T20:30', deviceTimeZone()))
+  })
+
+  it('reminds today when only a time is chosen and there is no due date', async () => {
+    renderSheet({ type: 'create' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+    const user = userEvent.setup()
+    await user.type(dialog.getByLabelText('Title'), 'Call mom')
+    await user.click(dialog.getByRole('button', { name: 'No due date' }))
+    await user.click(dialog.getByRole('button', { name: 'More options' }))
+    fireEvent.change(dialog.getByLabelText('Reminder time'), { target: { value: '20:30' } })
+    await user.click(dialog.getByRole('button', { name: 'Add' }))
+
+    await vi.waitFor(async () => expect(await repo.listAll()).toHaveLength(1))
+    const [todo] = await repo.listAll()
+    expect(todo?.remind_at).toBe(reminderInstant(`${TODAY}T20:30`, deviceTimeZone()))
   })
 })
