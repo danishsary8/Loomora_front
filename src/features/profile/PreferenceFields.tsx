@@ -3,7 +3,6 @@ import { Button } from '@/components/ui'
 import { Field } from '@/components/ui/Field'
 import { CheckIcon } from '@/components/ui/icons'
 import { fieldClasses } from '@/components/ui/fieldClasses'
-import { cn } from '@/lib/cn'
 import type { FieldErrors } from '@/lib/api'
 import type { TimePreferences } from '@/lib/time/time'
 
@@ -25,7 +24,7 @@ export function PreferenceFields({ values, onChange, disabled, errors }: Prefere
         {(field) => (
           <select
             {...field}
-            className={cn('min-h-touch', fieldClasses(errors?.time_format))}
+            className={fieldClasses(errors?.time_format)}
             disabled={disabled}
             value={values.time_format}
             onChange={(event) =>
@@ -41,7 +40,7 @@ export function PreferenceFields({ values, onChange, disabled, errors }: Prefere
         {(field) => (
           <select
             {...field}
-            className={cn('min-h-touch', fieldClasses(errors?.week_starts_on))}
+            className={fieldClasses(errors?.week_starts_on)}
             disabled={disabled}
             value={start}
             onChange={(event) => onChange({ week_starts_on: event.target.value === '7' ? 7 : 1 })}

@@ -20,7 +20,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           ref={ref}
           rows={rows}
           {...field}
-          className={cn('min-h-touch py-2', fieldClasses(error))}
+          className={cn('py-2', fieldClasses(error))}
           {...rest}
         />
       )}

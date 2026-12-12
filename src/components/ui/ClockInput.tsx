@@ -55,7 +55,7 @@ export const ClockInput = forwardRef<HTMLInputElement, ClockInputProps>(function
               const parsed = parseWallTime(draft)
               if (parsed && display(parsed) !== draft) onChange(display(parsed))
             }}
-            className={cn('min-h-touch cursor-pointer pr-12 tabular-nums', fieldClasses(error))}
+            className={cn('cursor-pointer pr-12 tabular-nums', fieldClasses(error))}
           />
           <button
             type="button"
