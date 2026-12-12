@@ -135,7 +135,7 @@ export function DayColumn({
             )}
           </div>
         </div>
-        <div className="flex items-center gap-1 xl:absolute xl:right-1 xl:top-1">
+        <div className="flex flex-wrap items-center gap-1 xl:absolute xl:right-1 xl:top-1">
           {items.length > 0 && (
             <button
               type="button"
@@ -160,9 +160,10 @@ export function DayColumn({
         </div>
       </header>
 
+      {/* A container below xl, so large text drops the time rail and icon before the title. */}
       <div
         className={cn(
-          'relative xl:week-hour-lines xl:h-[var(--week-height)]',
+          'relative max-xl:[container-type:inline-size] xl:week-hour-lines xl:h-[var(--week-height)]',
           singleDay && items.length > 0 && 'pl-0.5',
         )}
       >
@@ -246,7 +247,10 @@ function TimelineMarker({
   formatTime: (time: string) => string
 }) {
   return (
-    <div aria-hidden="true" className="flex shrink-0 gap-3 xl:hidden">
+    <div
+      aria-hidden="true"
+      className="flex shrink-0 gap-3 xl:hidden [@container(max-width:15rem)]:hidden"
+    >
       <div className="flex w-[4.25rem] flex-col items-end pt-3 tabular-nums">
         <span className="text-sm font-semibold text-ink">{formatTime(item.start_time)}</span>
         <span className="text-xs text-muted">{duration}</span>
@@ -299,7 +303,7 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden',
+          'grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden [@container(max-width:10rem)]:hidden',
           ACCENT_TEXT[item.category],
         )}
       >

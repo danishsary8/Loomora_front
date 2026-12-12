@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 // The day strip replaces the 7 columns below 768 px (tailwind md).
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768
@@ -139,4 +140,29 @@ test('768 px shows a two-column overview; 1440 px shows the whole week as a time
     await expect(day).toBeVisible()
     await expect(day.getByRole('button', { name: /^Edit Interdisciplinary/ })).toBeVisible()
   }
+})
+
+// Phones with large text (Android text scaling, browser zoom) reach 200% root text.
+test('a day with a block has no sideways scroll at 320 px and 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Morning class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page
+    .getByRole('group', { name: 'Days of the week' })
+    .getByRole('button', { name: 'Monday', exact: true })
+    .click()
+  await expect(
+    page.getByRole('region', { name: 'Monday' }).getByText('Morning class'),
+  ).toBeVisible()
+
+  await setTextScale(page, 2)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow, 'overflow at 320px 200% text').toBe(0)
 })
