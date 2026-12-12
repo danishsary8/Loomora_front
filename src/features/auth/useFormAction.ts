@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, errorMessageKey, type FieldErrors } from '@/lib/api'
+import { ApiError, errorMessage, type FieldErrors } from '@/lib/api'
 
 /**
  * Runs a form's request and turns a failure into text for the form: field errors from a 422,
@@ -20,7 +20,7 @@ export function useFormAction() {
       await action()
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) setFieldErrors(error.fieldErrors)
-      else setFormError(t(errorMessageKey(error)))
+      else setFormError(errorMessage(t, error))
     } finally {
       setPending(false)
     }

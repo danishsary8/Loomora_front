@@ -77,6 +77,21 @@ describe('Sign in (S10)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many tries')
   })
 
+  it('says how long a locked sign-in lasts, from Retry-After', async () => {
+    server.use(
+      http.post(`${API}/auth/login`, () =>
+        HttpResponse.json(
+          { message: 'Too Many Attempts.' },
+          { status: 429, headers: { 'Retry-After': '900' } },
+        ),
+      ),
+    )
+    renderRoute('/sign-in')
+    await fillCredentials('sokha@example.com', 'correct-horse')
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try again in 15 minutes.')
+  })
+
   it('links to Google sign-in with the sign_in intent', async () => {
     renderRoute('/sign-in')
     const link = await screen.findByRole('link', { name: 'Sign in with Google' })

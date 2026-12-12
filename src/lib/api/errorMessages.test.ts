@@ -1,5 +1,6 @@
 import { ApiError } from './errors'
-import { errorMessageKey } from './errorMessages'
+import type { TFunction } from 'i18next'
+import { errorMessage, errorMessageKey } from './errorMessages'
 
 describe('errorMessageKey', () => {
   it.each([
@@ -14,5 +15,20 @@ describe('errorMessageKey', () => {
     ['a thrown string', 'boom', 'errors.unexpected'],
   ])('maps %s to %s', (_name, error, key) => {
     expect(errorMessageKey(error)).toBe(key)
+  })
+})
+
+describe('errorMessage', () => {
+  const t = ((key: string, options?: { count?: number }) =>
+    options?.count === undefined ? key : `${key}:${options.count}`) as unknown as TFunction
+
+  it('rounds a timed 429 up to whole minutes', () => {
+    expect(errorMessage(t, new ApiError(429, {}, 900))).toBe('errors.rateLimitedFor:15')
+    expect(errorMessage(t, new ApiError(429, {}, 30))).toBe('errors.rateLimitedFor:1')
+  })
+
+  it('uses the kind message for an untimed 429 and other failures', () => {
+    expect(errorMessage(t, new ApiError(429))).toBe('errors.rateLimited')
+    expect(errorMessage(t, new ApiError(500))).toBe('errors.server')
   })
 })
