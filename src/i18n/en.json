@@ -349,7 +349,7 @@
     "add": "Add intention",
     "listLabel": "Your intentions for today",
     "count": "{{count}} of {{max}}",
-    "full": "That's {{max}}. Finish or remove one to add another.",
+    "full": "That's {{max}}. Remove one to add another.",
     "edit": "Edit “{{text}}”",
     "editLabel": "Edit “{{text}}”",
     "remove": "Remove “{{text}}”"
