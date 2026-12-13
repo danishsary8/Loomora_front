@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { countDoneTodos } from './guestDb'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'UTC' })
 
@@ -20,6 +21,8 @@ test('renders guest Insights, Weekly Recap, and Plan vs Reality offline and acro
     .locator('..')
     .click()
   await expect(page.getByRole('checkbox', { name: /Write summary/ })).toBeChecked()
+  // The box ticks before the local save lands; leaving the page sooner would drop it.
+  await expect.poll(() => countDoneTodos(page)).toBe(1)
 
   // Complete a Focus session on Focus.
   await page.goto('/focus')
