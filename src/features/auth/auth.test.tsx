@@ -327,6 +327,26 @@ describe('Verify email', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('not valid or has expired')
   })
 
+  it('keeps the link when Loomora cannot be reached, and checks it again on Try again', async () => {
+    let calls = 0
+    server.use(
+      http.post(`${API}/auth/email/verify`, () => {
+        calls += 1
+        return calls === 1
+          ? HttpResponse.error()
+          : HttpResponse.json({ message: 'ok', user: makeUser({ survey_done: true }) })
+      }),
+    )
+    renderRoute(`${link}${'f'.repeat(64)}`)
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Could not reach Loomora')
+    expect(alert).not.toHaveTextContent('not valid or has expired')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Your email is confirmed.')).toBeInTheDocument()
+    expect(calls).toBe(2)
+  })
+
   it('fails without calling the API when the link is incomplete', async () => {
     renderRoute('/verify-email?id=abc')
     expect(await screen.findByRole('alert')).toHaveTextContent('not valid or has expired')
