@@ -71,6 +71,27 @@ describe('NotesPage (F-R4-02)', () => {
     expect(await screen.findByText('Exam review')).toBeInTheDocument()
   })
 
+  it('keeps a note being written open when the backdrop is tapped by mistake', async () => {
+    renderRoute('/notes')
+    await userEvent.click(await screen.findByRole('button', { name: 'New note' }))
+    await screen.findByRole('dialog', { name: 'New note' })
+
+    // Nothing typed yet: a backdrop tap still closes it.
+    await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await userEvent.click(screen.getByRole('button', { name: 'New note' }))
+    const sheet = await screen.findByRole('dialog', { name: 'New note' })
+    await userEvent.type(within(sheet).getByLabelText('Note (optional)'), 'Past papers on Friday')
+    await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    expect(sheet).toBeInTheDocument()
+    expect(within(sheet).getByLabelText('Note (optional)')).toHaveValue('Past papers on Friday')
+
+    // Escape and the close button are deliberate, so they still close it.
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('pins, colors and tags guest notes, and filters by Pinned and by tag (F-R4-06)', async () => {
     const { db, repo } = createTestRepository()
     const schedule = new GuestScheduleRepository({ db })

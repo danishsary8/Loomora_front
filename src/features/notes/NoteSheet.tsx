@@ -52,6 +52,12 @@ export function NoteSheet({
   const [error, setError] = useState<string | null>(null)
   const [conflict, setConflict] = useState<{ fields: NoteFields; deleted: boolean } | null>(null)
 
+  // A stray tap outside must not throw away what was typed.
+  const edited =
+    title !== (note?.title ?? '') ||
+    body !== (note?.body ?? '') ||
+    tagText !== (note?.tags.join(', ') ?? '')
+
   const hasRemovedParent =
     Boolean(scheduleItemId) && !scheduleItems.some((item) => item.id === scheduleItemId)
 
@@ -152,6 +158,7 @@ export function NoteSheet({
       onClose={onClose}
       title={note ? t('notes.edit') : t('notes.add')}
       initialFocusRef={titleRef}
+      keepOpenOnBackdrop={edited}
     >
       <form
         onSubmit={(event) => void handleSubmit(event)}

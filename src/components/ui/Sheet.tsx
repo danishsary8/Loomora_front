@@ -22,6 +22,8 @@ export interface SheetProps {
   variant?: 'sheet' | 'panel'
   /** Shown before the title. */
   icon?: ReactNode
+  /** Ignore backdrop taps, e.g. while a form has unsaved text; Escape and Close still work. */
+  keepOpenOnBackdrop?: boolean
 }
 
 const FOCUSABLE =
@@ -71,6 +73,7 @@ export function Sheet({
   initialFocusRef,
   variant = 'sheet',
   icon,
+  keepOpenOnBackdrop = false,
 }: SheetProps) {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
@@ -146,7 +149,7 @@ export function Sheet({
             data-testid="sheet-backdrop"
             className="absolute inset-0 bg-ink/40"
             {...backdropMotion}
-            onClick={onClose}
+            onClick={keepOpenOnBackdrop ? undefined : onClose}
           />
           <m.div
             ref={panelRef}
