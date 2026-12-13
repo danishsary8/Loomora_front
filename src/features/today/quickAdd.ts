@@ -35,8 +35,8 @@ const DAY_GROUPS: [RegExp, Weekday[]][] = [
 ]
 const DAY_RANGE = new RegExp(`\\b(${DAY})\\s*(?:-|–|to)\\s*(${DAY})\\b`, 'gi')
 const SINGLE_DAY = new RegExp(`\\b(${DAY})\\b(?:\\s*(?:,|&|\\band\\b)\\s*(?=${DAY}\\b))?`, 'gi')
-const TIME_RANGE = new RegExp(`\\b${TIME}\\s*(?:-|–|to)\\s*${TIME}(?![\\w:])`, 'i')
-const SINGLE_TIME = new RegExp(`\\b${TIME}(?![\\w:])`, 'i')
+const TIME_RANGE = new RegExp(`\\b${TIME}\\s*(?:-|–|to)\\s*${TIME}(?![\\w:])`, 'gi')
+const SINGLE_TIME = new RegExp(`\\b${TIME}(?![\\w:])`, 'gi')
 const RELATIVE_DATE = /\b(today|tomorrow)\b/i
 const LAST_MINUTE = 23 * 60 + 59
 
@@ -94,25 +94,28 @@ function daySpan(from: Weekday, to: Weekday): Weekday[] {
   return Array.from({ length }, (_, step) => ((from + step) % 7) as Weekday)
 }
 
+/** The first time or time range in the text; a bare number such as "2 chapters" is skipped. */
 function takeTime(text: string) {
-  const range = text.match(TIME_RANGE)
-  if (range) {
+  for (const range of text.matchAll(TIME_RANGE)) {
     const [, h1, m1, mer1, h2, m2, mer2] = range
     const end = toMinutes(h2, m2, mer2)
     const start = end === null ? null : rangeStart(h1, m1, mer1, mer2, end)
     if (start !== null && end !== null && start < end && (mer1 || mer2 || m1 || m2)) {
-      return { rest: text.replace(range[0], ' '), range: timeRange(start, end) }
+      return { rest: cut(text, range), range: timeRange(start, end) }
     }
   }
-  const single = text.match(SINGLE_TIME)
-  if (!single) return null
-  const [, hour, minute, meridiem] = single
-  const start = meridiem || minute ? toMinutes(hour, minute, meridiem) : null
-  if (start === null) return null
-  return {
-    rest: text.replace(single[0], ' '),
-    range: timeRange(start, Math.min(start + 60, LAST_MINUTE)),
+  for (const single of text.matchAll(SINGLE_TIME)) {
+    const [, hour, minute, meridiem] = single
+    const start = meridiem || minute ? toMinutes(hour, minute, meridiem) : null
+    if (start !== null) {
+      return { rest: cut(text, single), range: timeRange(start, Math.min(start + 60, LAST_MINUTE)) }
+    }
   }
+  return null
+}
+
+function cut(text: string, match: RegExpExecArray): string {
+  return `${text.slice(0, match.index)} ${text.slice(match.index + match[0].length)}`
 }
 
 /** "6-7pm" means 18:00; "11-1pm" means 11:00, so try the end's half of the day first. */

@@ -37,6 +37,22 @@ describe('parseQuickAdd', () => {
     expect(parse('Shift 10pm Fri-Mon')).toMatchObject({ days: [0, 4, 5, 6], end_time: '23:00' })
   })
 
+  it('finds the time after a plain number in the title', () => {
+    expect(parse('Read 2 chapters 8pm weekdays')).toEqual({
+      kind: 'schedule',
+      title: 'Read 2 chapters',
+      start_time: '20:00',
+      end_time: '21:00',
+      days: [0, 1, 2, 3, 4],
+    })
+    expect(parse('Room 4 study 3-4pm wed')).toMatchObject({
+      kind: 'schedule',
+      title: 'Room 4 study',
+      start_time: '15:00',
+      end_time: '16:00',
+    })
+  })
+
   it('caps the default end time at the end of the day', () => {
     expect(parse('Late 11:30pm Sat')).toMatchObject({ start_time: '23:30', end_time: '23:59' })
   })
