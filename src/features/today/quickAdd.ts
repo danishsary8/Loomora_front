@@ -39,6 +39,10 @@ const TIME_RANGE = new RegExp(`\\b${TIME}\\s*(?:-|–|to)\\s*${TIME}(?![\\w:])`,
 const SINGLE_TIME = new RegExp(`\\b${TIME}(?![\\w:])`, 'gi')
 const RELATIVE_DATE = /\b(today|tomorrow)\b/i
 const LAST_MINUTE = 23 * 60 + 59
+/** Marks where a time or day was taken out, so the words that led into it can go too. */
+const GAP = ' \uE000 '
+const LEAD_IN = /\b(?:at|on|every|by|from)\s*(?=\uE000)/gi
+const JOIN = /\uE000\s*(?:and|&|,)\s*(?=\uE000)/gi
 
 /** Reads "Gym 6pm Mon-Fri" or "Call mom tomorrow"; returns null when no title is left. */
 export function parseQuickAdd(text: string, today: LocalDate): QuickAddDraft | null {
@@ -51,7 +55,7 @@ export function parseQuickAdd(text: string, today: LocalDate): QuickAddDraft | n
   }
 
   const relative = afterDays.match(RELATIVE_DATE)
-  const title = cleanTitle(relative ? afterDays.replace(RELATIVE_DATE, ' ') : afterDays)
+  const title = cleanTitle(relative ? afterDays.replace(RELATIVE_DATE, GAP) : afterDays)
   if (!title) return null
 
   const offset = relative?.[1]?.toLowerCase() === 'tomorrow' ? 1 : 0
@@ -71,16 +75,16 @@ function takeDays(text: string) {
     rest = rest.replace(pattern, () => {
       days.forEach((day) => found.add(day))
       if (days.length === 7) everyDay = true
-      return ' '
+      return GAP
     })
   }
   rest = rest.replace(DAY_RANGE, (_, from: string, to: string) => {
     daySpan(dayIndex(from), dayIndex(to)).forEach((day) => found.add(day))
-    return ' '
+    return GAP
   })
   rest = rest.replace(SINGLE_DAY, (_, name: string) => {
     found.add(dayIndex(name))
-    return ' '
+    return GAP
   })
   return { rest, days: [...found].sort((a, b) => a - b), everyDay }
 }
@@ -115,7 +119,7 @@ function takeTime(text: string) {
 }
 
 function cut(text: string, match: RegExpExecArray): string {
-  return `${text.slice(0, match.index)} ${text.slice(match.index + match[0].length)}`
+  return `${text.slice(0, match.index)}${GAP}${text.slice(match.index + match[0].length)}`
 }
 
 /** "6-7pm" means 18:00; "11-1pm" means 11:00, so try the end's half of the day first. */
@@ -169,6 +173,9 @@ function todoRepeat(days: Weekday[], everyDay: boolean): RepeatRule | null {
 
 function cleanTitle(text: string): string {
   return text
+    .replace(LEAD_IN, '')
+    .replace(JOIN, '')
+    .replace(/\uE000/g, ' ')
     .replace(/\s+/g, ' ')
     .replace(/^[\s,;&-]+|[\s,;&-]+$/g, '')
     .trim()
