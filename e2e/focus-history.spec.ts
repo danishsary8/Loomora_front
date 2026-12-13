@@ -333,3 +333,30 @@ test('account deletes a Focus session (204), restores on Undo (200), and handles
   await expect(page.getByText('The undo window for this Focus session has expired.')).toBeVisible()
   await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
 })
+
+test('a long session keeps its row readable at 390 px, words unbroken', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.clock.install({ time: new Date('2026-11-23T10:00:00Z') })
+  await page.goto('/focus')
+  await page.getByRole('button', { name: 'Stopwatch' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveAttribute(
+    'aria-disabled',
+    'false',
+  )
+  await page.clock.fastForward(90 * 60_000 + 7_406)
+  await page.getByRole('button', { name: 'Finish' }).click()
+
+  const row = page.getByRole('region', { name: 'Focus history' }).getByRole('listitem')
+  await expect(row).toContainText('1 hr, 30 min, 7 sec')
+  // Each label stays on one line: a squeezed column used to split "Stopw|atch".
+  for (const text of ['Stopwatch', 'Completed']) {
+    const label = row.getByText(text, { exact: true })
+    const lines = await label.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top))).size
+    })
+    expect(lines, text).toBe(1)
+  }
+})
