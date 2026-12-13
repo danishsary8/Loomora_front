@@ -2,6 +2,7 @@
   "common": {
     "close": "Close",
     "appName": "Loomora",
+    "pageTitle": "{{page}} · {{app}}",
     "promise": "Plan your day, focus on it, and see how it really went.",
     "skipToContent": "Skip to content",
     "loading": "Loading…",

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderRoute } from '@/test/renderRoute'
 
@@ -22,6 +22,28 @@ describe('routes', () => {
   it.each(SCREENS)('%s renders "%s"', async (path, heading) => {
     renderRoute(path)
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
+  })
+
+  // WCAG 2.2 SC 2.4.2: tabs, history and screen readers name the page, not just the app.
+  it.each([
+    ['/', 'Loomora'],
+    ['/today', 'Today · Loomora'],
+    ['/week', 'Week · Loomora'],
+    ['/notes', 'Notes · Loomora'],
+    ['/sign-in', 'Sign in · Loomora'],
+    ['/forgot-password', 'Forgot password · Loomora'],
+    ['/privacy', 'Privacy · Loomora'],
+    ['/does-not-exist', 'Page not found · Loomora'],
+  ])('%s sets the tab title to "%s"', async (path, title) => {
+    renderRoute(path)
+    await waitFor(() => expect(document.title).toBe(title))
+  })
+
+  it('renames the tab when the page changes', async () => {
+    const { router } = renderRoute('/today')
+    await waitFor(() => expect(document.title).toBe('Today · Loomora'))
+    await act(() => router.navigate('/focus'))
+    await waitFor(() => expect(document.title).toBe('Focus · Loomora'))
   })
 
   it('opens the Focus timer from its route', async () => {
