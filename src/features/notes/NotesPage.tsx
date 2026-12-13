@@ -96,9 +96,10 @@ function NotesPageSession() {
       if (filter === 'pinned' && !note.pinned) return false
       if (filter === 'standalone' && note.schedule_item_id !== null) return false
       if (filter === 'attached' && note.schedule_item_id === null) return false
-      if (!query) return true
-      // "#tag" (from a tag chip) matches that tag exactly; plain text also searches tags.
-      if (query.startsWith('#')) return note.tags.includes(query.slice(1))
+      // "#ta" narrows to tags starting with "ta" as you type; plain text also searches tags.
+      const tagQuery = query.startsWith('#') ? query.slice(1) : null
+      if (!query || tagQuery === '') return true
+      if (tagQuery !== null) return note.tags.some((tag) => tag.startsWith(tagQuery))
       const blockTitle = note.schedule_item_id
         ? (scheduleById.get(note.schedule_item_id)?.title ?? '')
         : ''
