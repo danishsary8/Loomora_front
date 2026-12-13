@@ -16,9 +16,10 @@ export function FeedbackSheet({ open, onClose }: FeedbackSheetProps) {
   const [message, setMessage] = useState('')
   const send = useMutation({ mutationFn: accountDataApi.sendFeedback })
 
+  // A tap on the backdrop closes the sheet easily, so an unsent draft stays for next time.
   function close() {
     onClose()
-    setMessage('')
+    if (send.isSuccess) setMessage('')
     send.reset()
   }
 
