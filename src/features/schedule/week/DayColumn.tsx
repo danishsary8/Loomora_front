@@ -5,7 +5,7 @@ import { CopyIcon, PlusIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { Category } from '@/styles/tokens'
 import type { ScheduleItem, Weekday } from '../types'
-import { placeInLanes, spanOf } from './weekPlan'
+import { HOUR_ROW_REM, placeInLanes, spanOf, titleLinesFor } from './weekPlan'
 
 // Literal classes so Tailwind keeps them.
 const ACCENT_TEXT: Record<Category, string> = {
@@ -40,11 +40,6 @@ const TONE_BG: Record<Category, string> = {
   rest: 'bg-category-rest',
   other: 'bg-category-other',
 }
-
-/** Height of one hour in the desktop grid, in rem. Shared with the hour gutter. */
-export const HOUR_ROW_REM = 3.5
-/** Shorter blocks get a one-line layout in the desktop grid. */
-const SHORT_BLOCK_MINUTES = 50
 
 export interface DayColumnProps {
   day: Weekday
@@ -193,7 +188,7 @@ export function DayColumn({
                     item={item}
                     formatTime={formatTime}
                     isNow={nowMinutes !== undefined && start <= nowMinutes && nowMinutes < end}
-                    short={end - start < SHORT_BLOCK_MINUTES}
+                    titleLines={titleLinesFor(end - start)}
                     onOpen={onOpenItem}
                   />
                 </li>
@@ -268,12 +263,14 @@ interface ItemCardProps {
   item: ScheduleItem
   formatTime: (time: string) => string
   isNow: boolean
-  short: boolean
+  /** Title lines that fit in the desktop grid; 0 gives the one-line layout. */
+  titleLines: number
   onOpen: (item: ScheduleItem) => void
 }
 
-function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
+function ItemCard({ item, formatTime, isNow, titleLines, onOpen }: ItemCardProps) {
   const { t } = useTranslation()
+  const short = titleLines === 0
   const times = { start: formatTime(item.start_time), end: formatTime(item.end_time) }
   const category = t(`categories.${item.category}`)
   const Icon = CATEGORY_ICONS[item.category]
@@ -315,8 +312,9 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
           <span
             className={cn(
               'min-w-0 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] xl:hyphens-auto xl:text-[13px] xl:leading-tight xl:[overflow-wrap:break-word]',
-              short && 'xl:truncate',
+              short ? 'xl:truncate' : 'xl:line-clamp-[var(--title-lines)]',
             )}
+            style={{ '--title-lines': titleLines } as CSSProperties}
           >
             {item.title}
           </span>
