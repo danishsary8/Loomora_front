@@ -27,6 +27,7 @@ import { DailyIntention } from './DailyIntention'
 import { NowNextStrip } from './NowNextStrip'
 import { TodayEmpty } from './TodayEmpty'
 import { QuickAdd } from './QuickAdd'
+import { type SavedForLater, SavedForLaterToast } from './SavedForLaterToast'
 import { GuestSaveBanner } from '@/features/auth/GuestSaveBanner'
 import type { QuickAddDraft } from './quickAdd'
 import { TodayProgressCard } from './TodayProgressCard'
@@ -79,6 +80,8 @@ export function TodayPage() {
   const setDone = useSetTodoDone(today)
   const saveFailed = useTodoSaveError((state) => state.failed)
   const del = useUndoableDelete({ date: today })
+  const [savedForLater, setSavedForLater] = useState<SavedForLater | null>(null)
+  const clearSavedForLater = useCallback(() => setSavedForLater(null), [setSavedForLater])
 
   const formatDate = useCallback(
     (date: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
@@ -252,9 +255,13 @@ export function TodayPage() {
             }
             today={today}
             target={sheet.target}
+            onCreated={({ title, due_date }) =>
+              setSavedForLater(due_date && due_date > today ? { title, date: due_date } : null)
+            }
           />
         </Suspense>
       )}
+      <SavedForLaterToast saved={savedForLater} onDone={clearSavedForLater} />
       <UndoDeleteToast pending={del.pending} onUndo={() => void del.undo()} error={del.error} />
       <ScheduleUndoToast
         pending={scheduleDelete.pending}
