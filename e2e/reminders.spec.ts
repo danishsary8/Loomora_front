@@ -84,3 +84,40 @@ test('a reminder that comes due while the page is scrolled down is still on scre
   expect(done.y).toBeGreaterThanOrEqual(0)
   expect(done.y + done.height).toBeLessThanOrEqual(640)
 })
+
+test('the reminder card fits a 320 px phone at 200% text', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-375', 'Mobile viewport scenario')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.clock.install({ time: new Date('2026-11-19T17:00:00Z') })
+  await page.goto('/today')
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('Title').fill('Call the bank')
+  await sheet.getByRole('button', { name: 'More options' }).click()
+  await sheet.getByLabel('Reminder date', { exact: true }).fill('2026-11-20')
+  await sheet.getByLabel('Reminder time', { exact: true }).fill('00:01')
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page.clock.fastForward(90_000)
+  const banner = page.getByRole('region', { name: 'Reminder' })
+  await expect(banner).toContainText('Call the bank')
+  await banner.getByRole('button', { name: 'Snooze' }).click()
+
+  // Under reduced motion every property gets a tiny transition: wait until 200% text applies.
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.documentElement).fontSize === '32px' &&
+      !document.getAnimations().some((animation) => animation instanceof CSSTransition),
+  )
+
+  const spill = await banner.evaluate((region) =>
+    Array.from(region.querySelectorAll<HTMLElement>('button, p, h2'))
+      .filter((element) => element.scrollWidth > element.clientWidth + 1)
+      .map((element) => element.textContent?.trim()),
+  )
+  expect(spill, 'text spilling out of its box').toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
