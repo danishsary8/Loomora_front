@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui'
-import { ApiError, authApi, errorMessageKey } from '@/lib/api'
+import { authApi, errorMessage } from '@/lib/api'
 import { FormError, FormSuccess } from './FormError'
 
 type Outcome = { kind: 'sent' } | { kind: 'failed'; message: string }
@@ -12,13 +12,6 @@ export function ResendVerification() {
   const [pending, setPending] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | undefined>()
 
-  function failure(error: unknown): string {
-    if (error instanceof ApiError && error.isRateLimited && error.retryAfter) {
-      return t('auth.resend.wait', { count: Math.ceil(error.retryAfter / 60) })
-    }
-    return t(errorMessageKey(error))
-  }
-
   async function resend() {
     setPending(true)
     setOutcome(undefined)
@@ -26,7 +19,7 @@ export function ResendVerification() {
       await authApi.resendVerification()
       setOutcome({ kind: 'sent' })
     } catch (error) {
-      setOutcome({ kind: 'failed', message: failure(error) })
+      setOutcome({ kind: 'failed', message: errorMessage(t, error) })
     } finally {
       setPending(false)
     }
