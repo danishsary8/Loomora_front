@@ -11,7 +11,7 @@ import {
   type Todo,
   type UpdateTodoInput,
 } from '@/features/todos/types'
-import { localDateIn } from '@/lib/date'
+import { addDaysInZone, daysBetweenLocalDates, localDateIn } from '@/lib/date'
 import { newId } from '@/lib/id'
 import type { GuestDatabase } from './db'
 import { NotFoundError, ValidationError } from './errors'
@@ -43,6 +43,11 @@ export class GuestTodoRepository implements TodoRepository {
     this.open = db ? () => Promise.resolve(db) : openGuestDatabase
     this.now = now
     this.timeZone = timeZone
+  }
+
+  /** The guest's time zone: the one given, else the device's. */
+  private zone(): string {
+    return this.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   }
 
   async listAll({ includeDeleted = false } = {}): Promise<Todo[]> {
@@ -206,11 +211,7 @@ export class GuestTodoRepository implements TodoRepository {
             db,
             current,
             current.due_date,
-            nextRepeatDate(
-              current.repeat_rule,
-              current.due_date,
-              localDateIn(stamp, this.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone),
-            ),
+            nextRepeatDate(current.repeat_rule, current.due_date, localDateIn(stamp, this.zone())),
             stamp,
             subtasks,
           )
@@ -284,17 +285,14 @@ export class GuestTodoRepository implements TodoRepository {
   ): Promise<string> {
     // Repeat completion follows backend decision I5, which allows successors at capacity.
     const id = newId()
-    // Date-only ISO strings use UTC midnight, so this delta counts whole days across DST.
-    const shift = Date.parse(dueDate) - Date.parse(previousDueDate)
+    const shiftDays = daysBetweenLocalDates(dueDate, previousDueDate)
     const next = {
       ...parent,
       id,
       due_date: dueDate,
       done_at: null,
       next_todo_id: null,
-      remind_at: parent.remind_at
-        ? new Date(Date.parse(parent.remind_at) + shift).toISOString()
-        : null,
+      remind_at: parent.remind_at ? addDaysInZone(parent.remind_at, shiftDays, this.zone()) : null,
       remind_dismissed_at: null,
       created_at: stamp,
       updated_at: stamp,

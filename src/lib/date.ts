@@ -51,3 +51,38 @@ export function localDateIn(instant: string, timeZone: string): LocalDate {
   const year = part('era') === 'BC' ? 1 - Number(part('year')) : Number(part('year'))
   return `${String(year).padStart(4, '0')}-${part('month')}-${part('day')}`
 }
+
+/** Milliseconds a time zone's wall clock is ahead of UTC at an instant. */
+function zoneOffsetMs(epochMs: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+  }).formatToParts(new Date(epochMs))
+  const part = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const wall = Date.UTC(
+    part('year'),
+    part('month') - 1,
+    part('day'),
+    part('hour'),
+    part('minute'),
+    part('second'),
+  )
+  return wall - (epochMs - (((epochMs % 1000) + 1000) % 1000))
+}
+
+/**
+ * `instant` moved by whole days on the wall clock of `timeZone`, as an ISO string: 09:00 stays
+ * 09:00 across a daylight saving change (the backend moves repeat reminders the same way).
+ */
+export function addDaysInZone(instant: string, days: number, timeZone: string): string {
+  const epochMs = Date.parse(instant)
+  const wall = epochMs + zoneOffsetMs(epochMs, timeZone) + days * 86_400_000
+  const guess = wall - zoneOffsetMs(wall, timeZone)
+  return new Date(wall - zoneOffsetMs(guess, timeZone)).toISOString()
+}
