@@ -8,8 +8,16 @@
   html {
     @apply bg-canvas font-body text-ink antialiased;
     -webkit-tap-highlight-color: transparent;
-    /* Keep focused elements clear of fixed bottom nav / FAB (WCAG 2.2 SC 2.4.11). */
-    scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    /* Keep focused elements clear of the bottom nav and the floating + or sticky bar above it
+       (their tops sit up to 9.5rem from the bottom; WCAG 2.2 SC 2.4.11). */
+    scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    html {
+      /* No bottom nav: only the floating + (2rem + 3.5rem) and the md sticky bars remain. */
+      scroll-padding-bottom: 6rem;
+    }
   }
 
   body {
