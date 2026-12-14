@@ -41,10 +41,11 @@ function durationFormatter(locale: string) {
   return (ms: number) => {
     const h = Math.floor(ms / 3_600_000)
     const m = Math.floor((ms % 3_600_000) / 60_000)
-    const s = (ms % 60_000) / 1000
     const parts = []
     if (h) parts.push(hours.format(h))
     if (m) parts.push(minutes.format(m))
+    // Fractions help short runs ("4.5 sec"); next to minutes they are only noise.
+    const s = parts.length ? Math.floor((ms % 60_000) / 1000) : (ms % 60_000) / 1000
     if (s || parts.length === 0) parts.push(seconds.format(s))
     return list.format(parts)
   }
@@ -383,7 +384,8 @@ function HistoryRows({
               >
                 <FocusIcon className="h-icon-md w-icon-md" />
               </span>
-              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              {/* The 7rem basis wraps a long duration below instead of splitting words here. */}
+              <div className="min-w-0 flex-[1_1_7rem] [overflow-wrap:anywhere]">
                 <p className="font-semibold">{row.modeText}</p>
                 <p className="flex flex-wrap gap-x-3 text-sm text-muted">
                   <time dateTime={row.started_at} className="tabular-nums">
