@@ -1,6 +1,7 @@
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { formatWallTime, parseWallTime, type TimeFormat } from '@/lib/time/time'
 import { Field } from './Field'
 import { fieldClasses } from './fieldClasses'
@@ -27,6 +28,8 @@ export const ClockInput = forwardRef<HTMLInputElement, ClockInputProps>(function
 ) {
   const { t, i18n } = useTranslation()
   const [picking, setPicking] = useState(false)
+  // inputMode "none" keeps the on-screen keyboard away, so touch screens can only tap.
+  const touch = useMediaQuery('(pointer: coarse)')
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLDivElement>(null)
   useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
@@ -36,7 +39,12 @@ export const ClockInput = forwardRef<HTMLInputElement, ClockInputProps>(function
   const close = useCallback(() => setPicking(false), [])
 
   return (
-    <Field label={label} error={error} className={className} hint={t('common.clockInputHint')}>
+    <Field
+      label={label}
+      error={error}
+      className={className}
+      hint={t(touch ? 'common.clockInputHintTouch' : 'common.clockInputHint')}
+    >
       {(field) => (
         <div ref={fieldRef} className="relative">
           <input
