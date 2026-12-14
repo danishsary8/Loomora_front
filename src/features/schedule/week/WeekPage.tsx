@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useMemo, useState, type CSSProperties } from 'react'
 import { useSession } from '@/lib/api'
 import { toLocalDate } from '@/lib/date'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +15,7 @@ import type { ScheduleItem, Weekday } from '../types'
 import { UndoDeleteToast } from '../UndoDeleteToast'
 import { useScheduleItems } from '../useSchedule'
 import { useUndoableDelete } from '../useUndoableDelete'
-import { CopyDaySheet } from './CopyDaySheet'
+import { CopiedDayToast, CopyDaySheet, type CopiedDay } from './CopyDaySheet'
 import { DayColumn, HOUR_ROW_REM } from './DayColumn'
 import { useHorizontalOverflow } from './useHorizontalOverflow'
 import {
@@ -97,6 +97,8 @@ function WeekSchedule() {
   const overview = view === 'week'
   const [target, setTarget] = useState<ScheduleTarget | null>(null)
   const [copyFrom, setCopyFrom] = useState<Weekday | null>(null)
+  const [copied, setCopied] = useState<CopiedDay | null>(null)
+  const clearCopied = useCallback(() => setCopied(null), [])
   const [columns, setColumns] = useState<HTMLDivElement | null>(null)
   const scrollable = useHorizontalOverflow(columns)
 
@@ -244,7 +246,13 @@ function WeekSchedule() {
           onDelete={del.request}
         />
       )}
-      <CopyDaySheet from={copyFrom} items={list} onClose={() => setCopyFrom(null)} />
+      <CopyDaySheet
+        from={copyFrom}
+        items={list}
+        onClose={() => setCopyFrom(null)}
+        onCopied={setCopied}
+      />
+      <CopiedDayToast copy={copied} onDone={clearCopied} />
       <UndoDeleteToast pending={del.pending} onUndo={del.undo} error={del.error} />
     </div>
   )
