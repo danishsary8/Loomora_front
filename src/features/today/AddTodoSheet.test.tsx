@@ -34,6 +34,18 @@ function renderSheet(target: TodoSheetTarget, onClose = vi.fn()) {
 }
 
 describe('AddTodoSheet progressive disclosure & accessibility', () => {
+  it('names each extra option once on screen, keeping the field label for screen readers', async () => {
+    renderSheet({ type: 'create' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'More options' }))
+
+    for (const name of ['Repeat', 'Priority', 'Notes']) {
+      const shown = dialog.getAllByText(name).filter((element) => !element.closest('.sr-only'))
+      expect(shown, name).toHaveLength(1)
+      expect(dialog.getByLabelText(name)).toBeVisible()
+    }
+  })
+
   it('starts with advanced fields collapsed on quick add and tracks active count', async () => {
     renderSheet({ type: 'create' })
     const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))

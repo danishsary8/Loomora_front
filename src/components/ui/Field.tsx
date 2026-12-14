@@ -3,6 +3,8 @@ import { cn } from '@/lib/cn'
 
 interface FieldProps {
   label: string
+  /** Keeps the label for screen readers only, when a visible heading already names the field. */
+  labelHidden?: boolean
   hint?: string | undefined
   error?: string | undefined
   id?: string | undefined
@@ -16,7 +18,15 @@ interface FieldProps {
 }
 
 /** Visible label, the field, then its error and hint, linked for screen readers. */
-export function Field({ label, hint, error, id, className, children }: FieldProps) {
+export function Field({
+  label,
+  labelHidden = false,
+  hint,
+  error,
+  id,
+  className,
+  children,
+}: FieldProps) {
   const autoId = useId()
   const fieldId = id ?? autoId
   const hintId = hint ? `${fieldId}-hint` : undefined
@@ -25,7 +35,7 @@ export function Field({ label, hint, error, id, className, children }: FieldProp
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={fieldId} className="text-sm font-bold">
+      <label htmlFor={fieldId} className={cn('text-sm font-bold', labelHidden && 'sr-only')}>
         {label}
       </label>
       {children({
