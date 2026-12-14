@@ -315,6 +315,28 @@ describe('Today screen', () => {
   })
 })
 
+describe('reminder on the row', () => {
+  const nineOhFive = () => {
+    const at = new Date()
+    at.setHours(9, 5, 0, 0)
+    return at.toISOString()
+  }
+
+  it('shows when an open to-do will remind you, and hides it once done', async () => {
+    await repo.create({ title: 'Take pills', due_date: today, remind_at: nineOhFive() })
+    await repo.create({ title: 'Water plants', due_date: today })
+    await openToday()
+
+    const row = (await screen.findByText('Take pills')).closest('li') as HTMLElement
+    expect(within(row).getByText('Reminder 09:05')).toBeVisible()
+    const other = screen.getByText('Water plants').closest('li') as HTMLElement
+    expect(within(other).queryByText(/^Reminder /)).not.toBeInTheDocument()
+
+    await userEvent.click(within(row).getByLabelText('Mark “Take pills” done'))
+    await waitFor(() => expect(within(row).queryByText(/^Reminder /)).not.toBeInTheDocument())
+  })
+})
+
 describe('streak badge', () => {
   it('invites a streak at first, then lights up with 1 on the first check-off of the day', async () => {
     await repo.create({ title: 'Read', due_date: today })
