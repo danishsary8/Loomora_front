@@ -6,6 +6,8 @@ import type { ScheduleItem } from '@/features/schedule/types'
 import { errorMessageKey } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { newId } from '@/lib/id'
+import { formatWallTime, orderedWeekdays } from '@/lib/time/time'
+import { useTimePreferences } from '@/lib/time/useTimePreferences'
 import { NoteConflictError, ValidationError } from '@/lib/storage'
 import { CATEGORIES } from '@/styles/tokens'
 import { parseTagInput, tagProblem } from './tags'
@@ -37,7 +39,23 @@ export function NoteSheet({
   onCreate,
   onUpdate,
 }: NoteSheetProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { values: timePreferences } = useTimePreferences()
+  const blockOptions = [...scheduleItems].sort(
+    (a, b) =>
+      a.title.localeCompare(b.title, i18n.language) || a.start_time.localeCompare(b.start_time),
+  )
+  // Days and times tell apart blocks that share a title (two "Gym" blocks, say).
+  const blockLabel = (item: ScheduleItem) =>
+    t('notes.form.blockOption', {
+      title: item.title,
+      days: orderedWeekdays(timePreferences.week_starts_on)
+        .filter((day) => item.days.includes(day))
+        .map((day) => t(`weekdays.short.${day}`))
+        .join(', '),
+      start: formatWallTime(item.start_time, timePreferences.time_format, i18n.language),
+      end: formatWallTime(item.end_time, timePreferences.time_format, i18n.language),
+    })
   const titleRef = useRef<HTMLInputElement>(null)
   const attachId = useId()
   const dateId = useId()
@@ -199,9 +217,9 @@ export function NoteSheet({
             {hasRemovedParent && (
               <option value={scheduleItemId}>{t('notes.form.removedBlockOption')}</option>
             )}
-            {scheduleItems.map((item) => (
+            {blockOptions.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.title}
+                {blockLabel(item)}
               </option>
             ))}
           </select>
