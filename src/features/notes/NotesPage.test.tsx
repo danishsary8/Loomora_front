@@ -265,4 +265,24 @@ describe('NotesPage (F-R4-02)', () => {
       onLineSpy.mockRestore()
     }
   })
+
+  it('narrows by tag as you type after #, without emptying the list first', async () => {
+    const { db, repo } = createTestRepository()
+    const schedule = new GuestScheduleRepository({ db })
+    const notesRepo = new GuestNoteRepository({ db })
+    await notesRepo.create({ id: crypto.randomUUID(), title: 'Revise algebra', tags: ['math'] })
+    await notesRepo.create({ id: crypto.randomUUID(), title: 'Gym plan', tags: ['health'] })
+
+    renderRoute('/notes', repo, schedule, db)
+    expect(await screen.findByText('Revise algebra')).toBeInTheDocument()
+    const search = screen.getByLabelText('Search notes')
+
+    await userEvent.type(search, '#')
+    expect(screen.getByText('Revise algebra')).toBeInTheDocument()
+    expect(screen.getByText('Gym plan')).toBeInTheDocument()
+
+    await userEvent.type(search, 'ma')
+    expect(screen.getByText('Revise algebra')).toBeInTheDocument()
+    expect(screen.queryByText('Gym plan')).not.toBeInTheDocument()
+  })
 })
