@@ -270,7 +270,7 @@ function HourGutter({
           <span
             key={hour}
             style={{ top: `${index * HOUR_ROW_REM}rem` }}
-            className="absolute right-2 -translate-y-1/2 text-[11px] font-medium tabular-nums text-muted first:translate-y-0.5"
+            className="absolute right-2 -translate-y-1/2 text-[0.6875rem] font-medium tabular-nums text-muted first:translate-y-0.5"
           >
             {formatTime(`${String(hour).padStart(2, '0')}:00`)}
           </span>

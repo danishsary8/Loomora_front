@@ -92,7 +92,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
             <span className="flex min-w-0 flex-col gap-1">
               <span
                 className={cn(
-                  'break-words text-[15px] font-semibold leading-snug text-ink',
+                  'break-words text-[0.9375rem] font-semibold leading-snug text-ink',
                   done && 'text-muted line-through',
                 )}
               >
