@@ -7,6 +7,7 @@ import { PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/ico
 import { isPendingTodo } from '@/features/todos/optimisticTodo'
 import type { Priority, TodayTodo } from '@/features/todos/types'
 import { cn } from '@/lib/cn'
+import { focusNeighbourRow } from '@/lib/focusNeighbourRow'
 import { listStaggerItem } from '@/styles/motion'
 import { colors } from '@/styles/tokens'
 import { DoneStamp } from './DoneStamp'
@@ -182,7 +183,10 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
               </button>
               <button
                 type="button"
-                onClick={() => actions.onDelete(todo)}
+                onClick={(event) => {
+                  focusNeighbourRow(event.currentTarget)
+                  actions.onDelete(todo)
+                }}
                 aria-label={t('today.deleteTodo', { title: todo.title })}
                 className={iconActionClass}
               >

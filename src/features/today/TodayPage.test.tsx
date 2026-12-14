@@ -367,6 +367,39 @@ describe('delete with undo (F-022)', () => {
   })
 })
 
+describe('focus after a delete (WCAG 2.4.3)', () => {
+  const box = (title: string) => screen.getByRole('checkbox', { name: `Mark “${title}” done` })
+
+  it('moves focus to the next to-do, or the one before at the end of the list', async () => {
+    for (const title of ['First', 'Second', 'Third']) await repo.create({ title, due_date: today })
+    await openToday()
+    await screen.findByText('Third')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete “Second”' }))
+    expect(box('Third')).toHaveFocus()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete “Third”' }))
+    expect(box('First')).toHaveFocus()
+  })
+
+  it('moves focus from a deleted subtask to its parent when it was the only one', async () => {
+    const parent = await repo.create({ title: 'Pack bag', due_date: today })
+    await repo.create({ title: 'Books', parent_id: parent.id })
+    await openToday()
+    await screen.findByText('Books')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete “Books”' }))
+    expect(box('Pack bag')).toHaveFocus()
+  })
+
+  it('keeps focus in the page when the last to-do is deleted', async () => {
+    await repo.create({ title: 'Only one', due_date: today })
+    await openToday()
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete “Only one”' }))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+})
+
 describe('Elemental Today accessibility & interactions (UX-007)', () => {
   it('supports keyboard completion, accessible action targets, and Elemental row styling', async () => {
     const user = userEvent.setup()
