@@ -359,9 +359,14 @@ describe('reminder on the row', () => {
     await repo.create({ title: 'Water plants', due_date: today })
     await openToday()
 
-    const row = (await screen.findByText('Take pills')).closest('li') as HTMLElement
+    // Find rows by their checkbox: after 09:05 the reminder banner shows the title too.
+    const rowOf = async (title: string) =>
+      (await screen.findByRole('checkbox', { name: `Mark “${title}” done` })).closest(
+        'li',
+      ) as HTMLElement
+    const row = await rowOf('Take pills')
     expect(within(row).getByText('Reminder 09:05')).toBeVisible()
-    const other = screen.getByText('Water plants').closest('li') as HTMLElement
+    const other = await rowOf('Water plants')
     expect(within(other).queryByText(/^Reminder /)).not.toBeInTheDocument()
 
     await userEvent.click(within(row).getByLabelText('Mark “Take pills” done'))

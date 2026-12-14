@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { countDoneTodos } from './guestDb'
 
 // F-006 done-when: add a to-do, check it off, reload, it is still there (guest, IndexedDB).
