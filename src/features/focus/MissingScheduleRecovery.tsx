@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Sheet } from '@/components/ui'
 import { useSession } from '@/lib/api'
+import { useTimePreferences } from '@/lib/time/useTimePreferences'
 import type { PendingFocusSave } from './focusRuntime'
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 export function MissingScheduleRecovery({ sessions, busy, onConfirm }: Props) {
   const { t, i18n } = useTranslation()
   const zone = useSession((state) => state.user?.timezone)
+  const { values } = useTimePreferences()
   const [selectedId, setSelectedId] = useState<string>()
   const cancel = useRef<HTMLButtonElement>(null)
   const selected = sessions.find((session) => session.id === selectedId)
@@ -24,6 +26,7 @@ export function MissingScheduleRecovery({ sessions, busy, onConfirm }: Props) {
   const formatStartedAt = new Intl.DateTimeFormat(i18n.resolvedLanguage, {
     dateStyle: 'medium',
     timeStyle: 'short',
+    hourCycle: values.time_format === '12h' ? 'h12' : 'h23',
     timeZone: zone,
   })
 
