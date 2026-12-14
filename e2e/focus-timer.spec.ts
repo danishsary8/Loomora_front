@@ -719,6 +719,8 @@ for (const viewport of [
   { width: 360, height: 640 },
   { width: 390, height: 844 },
   { width: 430, height: 932 },
+  { width: 1024, height: 768 },
+  { width: 1366, height: 1024 },
 ]) {
   test(`Start is in reach without scrolling at ${viewport.width}x${viewport.height}`, async ({
     page,
@@ -726,10 +728,13 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     await page.goto('/focus')
     const start = await page.getByRole('button', { name: 'Start', exact: true }).boundingBox()
-    const nav = await page.getByRole('navigation', { name: 'Main' }).last().boundingBox()
-    if (!start || !nav) throw new Error('Start button or bottom nav is not on screen')
+    if (!start) throw new Error('Start button is not on screen')
+    // Phones have a bottom nav to clear; wider screens put the nav in a sidebar.
+    const bottomNav = page.getByRole('navigation', { name: 'Main' }).last()
+    const nav = await bottomNav.boundingBox()
+    const reach = nav && nav.y > viewport.height / 2 ? nav.y : viewport.height
 
     expect(start.y).toBeGreaterThanOrEqual(0)
-    expect(start.y + start.height).toBeLessThanOrEqual(nav.y)
+    expect(start.y + start.height).toBeLessThanOrEqual(reach)
   })
 }
