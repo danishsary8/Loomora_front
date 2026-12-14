@@ -388,6 +388,7 @@
     "list": "Your to-dos",
     "seeAll": "See all",
     "repeatsDaily": "Repeats daily",
+    "remindsAt": "Reminder {{time}}",
     "repeatsWeekly": "Repeats weekly: {{days}}",
     "overdue": "Overdue",
     "old": "Old",

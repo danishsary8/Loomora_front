@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClickSpark } from '@/components/reactbits/ClickSpark'
 import { Checkbox, Chip, iconActionClass } from '@/components/ui'
-import { PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/icons'
+import { BellIcon, PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/icons'
+import { useClockDisplay } from '@/lib/time/useTimePreferences'
 import { isPendingTodo } from '@/features/todos/optimisticTodo'
 import type { Priority, TodayTodo } from '@/features/todos/types'
 import { cn } from '@/lib/cn'
@@ -49,6 +50,9 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
         : null
   const total = todo.subtasks.length
   const completed = todo.subtasks.filter(({ done_at }) => done_at !== null).length
+  const { instant } = useClockDisplay()
+  // A pending reminder, so the row confirms one was set. Done or dismissed ones no longer fire.
+  const reminder = !done && todo.remind_at && !todo.remind_dismissed_at ? todo.remind_at : null
   const hasMeta = !child || todo.priority !== 'normal' || todo.overdue || todo.old
 
   return (
@@ -103,6 +107,12 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
                 <span className="flex items-center gap-1 text-xs font-medium text-muted">
                   <RepeatIcon className="size-3.5 shrink-0" />
                   {repeatLabel}
+                </span>
+              )}
+              {reminder && (
+                <span className="flex items-center gap-1 text-xs font-medium tabular-nums text-muted">
+                  <BellIcon className="size-3.5 shrink-0" />
+                  {t('today.remindsAt', { time: instant(reminder) })}
                 </span>
               )}
               {hasMeta && (
