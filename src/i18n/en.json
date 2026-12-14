@@ -1018,7 +1018,7 @@
     "deleteLabel": "Delete note {{title}}",
     "editLabel": "Edit note {{title}}",
     "confirmDeleteTitle": "Delete this note?",
-    "confirmDeleteBody": "You can undo this deletion for 7 days.",
+    "confirmDeleteBody": "You can undo right after deleting.",
     "confirmDeleteAction": "Delete note",
     "deletedToast": "Note deleted.",
     "undo": "Undo",

@@ -64,6 +64,8 @@ describe('NotesPage (F-R4-02)', () => {
     // Delete and Undo.
     await userEvent.click(screen.getByRole('button', { name: 'Delete note Exam review' }))
     const confirm = await screen.findByRole('dialog', { name: 'Delete this note?' })
+    // Undo lives only in the toast after deleting; there is no list of deleted notes.
+    expect(confirm).toHaveTextContent('You can undo right after deleting.')
     await userEvent.click(within(confirm).getByRole('button', { name: 'Delete note' }))
     await waitFor(() => expect(screen.queryByText('Exam review')).not.toBeInTheDocument())
 
