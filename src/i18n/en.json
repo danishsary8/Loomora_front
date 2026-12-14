@@ -566,7 +566,8 @@
     "targets": "Copy to",
     "submit": "Copy",
     "copying": "Copying…",
-    "error": "Could not copy. Please try again."
+    "error": "Could not copy. Please try again.",
+    "done": "Copied {{from}} to {{to}}."
   },
   "nowNext": {
     "now": "Now",
