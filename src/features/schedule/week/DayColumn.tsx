@@ -178,7 +178,12 @@ export function DayColumn({
                 <li
                   key={item.id}
                   style={position}
-                  className="group/item relative flex gap-3 pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px]"
+                  className={cn(
+                    'group/item relative flex gap-3 pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px] xl:[container-type:inline-size]',
+                    // A block squeezed by overlaps widens on hover or focus so its title can be read.
+                    lanes > 1 &&
+                      'xl:hover:z-10 xl:hover:min-w-[8rem] xl:focus-within:z-10 xl:focus-within:min-w-[8rem]',
+                  )}
                 >
                   <TimelineMarker
                     item={item}
@@ -291,6 +296,8 @@ function ItemCard({ item, formatTime, isNow, titleLines, onOpen }: ItemCardProps
         'flex min-h-touch min-w-0 flex-1 items-center gap-3 rounded-[16px] border-hairline border-ink/10 p-3 text-left text-ink shadow-soft-sm',
         'transition-[box-shadow,transform] duration-fast ease-elemental hover:shadow-soft-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100',
         'xl:h-full xl:min-h-0 xl:items-start xl:gap-0 xl:overflow-hidden xl:rounded-[10px] xl:border-l-[3px] xl:px-2 xl:py-1.5',
+        // In a narrow lane, cut the text short on one line instead of breaking every letter.
+        'xl:[@container(max-width:6rem)]:px-1 xl:[@container(max-width:6rem)]:[&_span]:truncate',
         short && 'xl:items-center xl:py-0',
         TONE_BG[item.category],
         ACCENT_BORDER[item.category],

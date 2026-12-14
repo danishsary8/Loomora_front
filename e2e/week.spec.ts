@@ -234,3 +234,43 @@ test('a block title grows with the reader’s text size', async ({ page }) => {
   })
   await expect.poll(titleSize).toBe(normal * 2)
 })
+
+test('overlapping blocks never stack their titles letter by letter in the desktop grid', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/today')
+  for (const line of [
+    'Mathematics 9am-10am mon',
+    'Physics lab 9am-10am mon',
+    'Chemistry 9:30am-10:30am mon',
+    'Biology review 9am-11am mon',
+  ]) {
+    await page.getByLabel('Quick add').fill(line)
+    await page.getByLabel('Quick add').press('Enter')
+    const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(sheet).toBeHidden()
+  }
+  await page.goto('/week')
+  const monday = page.getByRole('region', { name: 'Monday', exact: true })
+  const cards = monday.getByRole('button', { name: /^Edit / })
+  await expect(cards).toHaveCount(4)
+
+  // Each title keeps to one line: a narrow lane cuts it short instead of breaking every letter.
+  const titleLines = await cards.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const title = button.querySelector('span span span')
+      if (!(title instanceof HTMLElement)) return -1
+      return Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight))
+    }),
+  )
+  expect(titleLines).toEqual([1, 1, 1, 1])
+
+  // Pointing at a narrow block widens it so the whole title can be read.
+  const biology = monday.getByRole('button', { name: /^Edit Biology review/ })
+  await biology.hover()
+  await expect
+    .poll(async () => (await biology.boundingBox())?.width ?? 0)
+    .toBeGreaterThanOrEqual(112)
+})
