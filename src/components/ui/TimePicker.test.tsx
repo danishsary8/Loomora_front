@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ClockInput } from './ClockInput'
 
 function Harness({ initial = '' }: { initial?: string }) {
@@ -16,6 +16,31 @@ function Harness({ initial = '' }: { initial?: string }) {
     />
   )
 }
+
+describe('ClockInput hint', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  function stubPointer(coarse: boolean) {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: coarse && query === '(pointer: coarse)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  }
+
+  it('offers typing where a keyboard can type', () => {
+    stubPointer(false)
+    render(<Harness />)
+    expect(screen.getByText('Tap to choose a time, or type one.')).toBeInTheDocument()
+  })
+
+  it('does not promise typing on touch screens, where the field opens no keyboard', () => {
+    stubPointer(true)
+    render(<Harness />)
+    expect(screen.getByText('Tap to choose a time.')).toBeInTheDocument()
+    expect(screen.queryByText(/or type one/)).not.toBeInTheDocument()
+  })
+})
 
 describe('ClockInput time picker', () => {
   it('opens from the clock button and applies a preset on Done', async () => {

@@ -8,6 +8,7 @@
     "loading": "Loading…",
     "retry": "Try again",
     "clockInputHint": "Tap to choose a time, or type one.",
+    "clockInputHintTouch": "Tap to choose a time.",
     "comingSoon": "Coming soon",
     "cancel": "Cancel",
     "backHome": "Back to Loomora",
@@ -1197,7 +1198,7 @@
         "keywords": "reminder reminders remind alert notify notification time clock am pm alarm picker",
         "answer": [
           "Open More options on a to-do and use Remind me: pick a date, then tap the time field to open the clock.",
-          "Scroll the hour, minute and AM/PM wheels, or tap a quick pick like 9 AM, then tap Done. You can still type a time if you prefer.",
+          "Scroll the hour, minute and AM/PM wheels, or tap a quick pick like 9 AM, then tap Done. With a keyboard, you can also type a time.",
           "Reminders show inside Loomora while it is open, with Done, Snooze and Dismiss. Signed-in users can turn on push reminders in Profile to get them while Loomora is closed."
         ]
       },
