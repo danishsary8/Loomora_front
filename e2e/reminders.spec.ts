@@ -59,3 +59,28 @@ test('a mobile guest can set, snooze and persistently dismiss a reminder', async
   await expect(banner).toBeHidden()
   expect(errors).toEqual([])
 })
+
+test('a reminder that comes due while the page is scrolled down is still on screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.clock.install({ time: new Date('2026-11-19T17:00:00Z') })
+  await page.goto('/today')
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByLabel('Title').fill('Call the bank')
+  await sheet.getByRole('button', { name: 'More options' }).click()
+  await sheet.getByLabel('Reminder date', { exact: true }).fill('2026-11-20')
+  await sheet.getByLabel('Reminder time', { exact: true }).fill('00:01')
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+
+  await page.clock.fastForward(90_000)
+  const banner = page.getByRole('region', { name: 'Reminder' })
+  await expect(banner).toContainText('Call the bank')
+  const done = await banner.getByRole('button', { name: 'Done' }).boundingBox()
+  if (!done) throw new Error('Done is not rendered')
+  expect(done.y).toBeGreaterThanOrEqual(0)
+  expect(done.y + done.height).toBeLessThanOrEqual(640)
+})
