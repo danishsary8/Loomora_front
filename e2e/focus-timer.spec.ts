@@ -737,3 +737,29 @@ for (const viewport of [
     expect(start.y + start.height).toBeLessThanOrEqual(reach)
   })
 }
+
+test('Focus choices keep whole words at 320 px and 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 })
+  await page.goto('/focus')
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
+  await setTextScale(page, 2)
+
+  const lineCount = (name: string) =>
+    page.evaluate((label) => {
+      const main = document.querySelector('#main')
+      if (!main) return -1
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        if (node.textContent?.trim() !== label) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return new Set(Array.from(range.getClientRects()).map((rect) => Math.round(rect.top))).size
+      }
+      return -1
+    }, name)
+
+  for (const label of ['Countdown', 'Stopwatch', 'Custom']) {
+    expect(await lineCount(label), `${label} on one line`).toBe(1)
+  }
+})

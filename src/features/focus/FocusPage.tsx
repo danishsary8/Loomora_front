@@ -304,7 +304,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
             <p aria-hidden="true" className="mb-2 text-sm font-semibold text-ink">
               {t('focus.setYourPace')}
             </p>
-            <div className="grid grid-cols-2 gap-2 [@container(min-width:24rem)]:grid-cols-4">
+            <div className="grid gap-2 [@container(min-width:12rem)]:grid-cols-2 [@container(min-width:24rem)]:grid-cols-4">
               {[...presets, 'custom'].map((value) => (
                 <label key={value} className="relative min-w-0">
                   <input
@@ -318,7 +318,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
                       setInvalid(false)
                     }}
                   />
-                  <span className="flex h-full min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-full border-control border-border-subtle bg-paper px-2 py-1 text-center text-sm font-semibold shadow-soft-sm transition-colors duration-fast ease-elemental [overflow-wrap:anywhere] peer-hover:bg-subtle peer-checked:border-primary/40 peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                  <span className="flex h-full min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-full border-control border-border-subtle bg-paper px-2 py-1 text-center text-sm font-semibold shadow-soft-sm transition-colors duration-fast ease-elemental [overflow-wrap:break-word] peer-hover:bg-subtle peer-checked:border-primary/40 peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
                     {preset === value && <CheckIcon className="size-4 shrink-0" />}
                     {value === 'custom' ? t('focus.custom') : t('focus.preset', { minutes: value })}
                   </span>
@@ -467,7 +467,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
             { value: 'countdown', label: t('focus.countdown') },
             { value: 'stopwatch', label: t('focus.stopwatch') },
           ]}
-          className="flex-wrap gap-2 [&>button]:min-w-0 [&>button]:px-2 [&>button]:[overflow-wrap:anywhere]"
+          className="flex-wrap gap-2 [&>button]:px-2 [&>button]:[overflow-wrap:break-word]"
         />
       )}
       {expanded ? (
