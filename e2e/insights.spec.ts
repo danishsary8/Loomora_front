@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'UTC' })
 
@@ -68,9 +69,7 @@ test('renders guest Insights, Weekly Recap, and Plan vs Reality offline and acro
     expect(overflow, `overflow at ${width}px`).toBe(0)
   }
   await page.setViewportSize({ width: 320, height: 812 })
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '200%'
-  })
+  await setTextScale(page, 2)
   const overflow200 = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )

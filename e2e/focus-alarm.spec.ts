@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 
@@ -40,17 +41,15 @@ test('keeps alarm preferences keyboard-accessible and readable across widths and
     true,
   )
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
-  for (const scale of [100, 200]) {
-    await page.evaluate((value) => {
-      document.documentElement.style.fontSize = value + '%'
-    }, scale)
+  for (const scale of [1, 2] as const) {
+    await setTextScale(page, scale)
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 })
       const overflow = await settings.evaluate((element) => ({
         page: document.documentElement.scrollWidth - innerWidth,
         settings: element.scrollWidth - element.clientWidth,
       }))
-      expect(overflow, `${width}px at ${scale}% text size`).toEqual({ page: 0, settings: 0 })
+      expect(overflow, `${width}px at ${scale * 100}% text size`).toEqual({ page: 0, settings: 0 })
       for (const control of [sound, volume, mode]) {
         const bounds = await control.boundingBox()
         expect(bounds?.height).toBeGreaterThanOrEqual(44)

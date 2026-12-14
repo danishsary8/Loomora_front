@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'Asia/Phnom_Penh' })
 
@@ -105,14 +106,12 @@ test('fits Focus history at six widths with normal and doubled text', async ({ p
   const { violations } = await new AxeBuilder({ page }).include('#main').analyze()
   expect(violations).toEqual([])
 
-  for (const scale of [100, 200]) {
-    await page.evaluate((scale) => {
-      document.documentElement.style.fontSize = scale + '%'
-    }, scale)
+  for (const scale of [1, 2] as const) {
+    await setTextScale(page, scale)
 
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 })
-      const context = `${width}px at ${scale}% text size`
+      const context = `${width}px at ${scale * 100}% text size`
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
         context,

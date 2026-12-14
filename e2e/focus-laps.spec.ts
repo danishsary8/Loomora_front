@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 // Seeding and laying out 1,000 laps takes longer than the default timeout on slow runners.
@@ -152,17 +153,15 @@ test('expanded Focus keeps the lap limit explanation without overflow at 320–1
   expect((await readGuestTimer(page))?.laps).toHaveLength(1000)
   expect((await new AxeBuilder({ page }).include('dialog').analyze()).violations).toEqual([])
 
-  for (const scale of [100, 200]) {
-    await page.evaluate((value) => {
-      document.documentElement.style.fontSize = value + '%'
-    }, scale)
+  for (const scale of [1, 2] as const) {
+    await setTextScale(page, scale)
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 })
       const overflow = await dialog.evaluate((element) => ({
         page: document.documentElement.scrollWidth - innerWidth,
         dialog: element.scrollWidth - element.clientWidth,
       }))
-      expect(overflow, `expanded ${width}px at ${scale}% text size`).toEqual({
+      expect(overflow, `expanded ${width}px at ${scale * 100}% text size`).toEqual({
         page: 0,
         dialog: 0,
       })
@@ -172,10 +171,8 @@ test('expanded Focus keeps the lap limit explanation without overflow at 320–1
   await dialog.getByRole('button', { name: 'Exit expanded view' }).click()
   await expect(page.getByRole('button', { name: 'Expand timer' })).toBeFocused()
   const note = page.getByText(limit, { exact: true })
-  for (const scale of [100, 200]) {
-    await page.evaluate((value) => {
-      document.documentElement.style.fontSize = value + '%'
-    }, scale)
+  for (const scale of [1, 2] as const) {
+    await setTextScale(page, scale)
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 })
       await expect(note).toBeVisible()
@@ -183,7 +180,10 @@ test('expanded Focus keeps the lap limit explanation without overflow at 320–1
         page: document.documentElement.scrollWidth - innerWidth,
         note: element.scrollWidth - element.clientWidth,
       }))
-      expect(overflow, `normal ${width}px at ${scale}% text size`).toEqual({ page: 0, note: 0 })
+      expect(overflow, `normal ${width}px at ${scale * 100}% text size`).toEqual({
+        page: 0,
+        note: 0,
+      })
     }
   }
 })

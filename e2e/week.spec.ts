@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 // The day strip replaces the 7 columns below 768 px (tailwind md).
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768
@@ -160,4 +161,51 @@ test('a long title in a one-hour block still leaves its time visible in the desk
   const [blockBox, timeBox] = await Promise.all([block.boundingBox(), time.boundingBox()])
   if (!blockBox || !timeBox) throw new Error('block or time not rendered')
   expect(timeBox.y + timeBox.height).toBeLessThanOrEqual(blockBox.y + blockBox.height)
+})
+
+// Phones with large text (Android text scaling, browser zoom) reach 200% root text.
+test('a day with a block has no sideways scroll at 320 px and 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Morning class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page
+    .getByRole('group', { name: 'Days of the week' })
+    .getByRole('button', { name: 'Monday', exact: true })
+    .click()
+  await expect(
+    page.getByRole('region', { name: 'Monday' }).getByText('Morning class'),
+  ).toBeVisible()
+
+  await setTextScale(page, 2)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow, 'overflow at 320px 200% text').toBe(0)
+})
+
+test('block titles keep room to read in the 768 px week overview', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Math class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page.getByRole('button', { name: 'Week overview' }).click()
+
+  const title = page.getByRole('region', { name: 'Monday' }).getByText('Math class')
+  await expect(title).toBeVisible()
+  // One line: the title column is not squeezed down to a letter or two.
+  const box = await title.boundingBox()
+  if (!box) throw new Error('block title not rendered')
+  const lineHeight = await title.evaluate((element) =>
+    parseFloat(getComputedStyle(element).lineHeight),
+  )
+  expect(box.height, 'Math class fits on one line').toBeLessThan(lineHeight * 1.5)
 })

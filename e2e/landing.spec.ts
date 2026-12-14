@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce' })
 
@@ -64,9 +65,7 @@ test('landing has no horizontal overflow at 320–1440 px, at 100% and 200% text
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1, name: 'Loomora' })).toBeVisible()
     expect(await horizontalOverflow(page), `${width} px`).toBeLessThanOrEqual(0)
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = '200%'
-    })
+    await setTextScale(page, 2)
     expect(await horizontalOverflow(page), `${width} px at 200%`).toBeLessThanOrEqual(0)
   }
 })
