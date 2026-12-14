@@ -7,16 +7,18 @@ import { usePlanDetails } from './usePlanDetails'
 
 interface QuickAddProps {
   today: LocalDate
+  /** The typed line. The host clears it once the sheet saves, so a cancelled sheet keeps it. */
+  text: string
+  onTextChange: (text: string) => void
   /** Opens the matching sheet, filled in; the user still confirms there. */
   onDraft: (draft: QuickAddDraft) => void
 }
 
 /** One line ("Gym 6pm Mon-Fri") that opens a filled-in to-do or schedule sheet. */
-export function QuickAdd({ today, onDraft }: QuickAddProps) {
+export function QuickAdd({ today, text, onTextChange, onDraft }: QuickAddProps) {
   const { t } = useTranslation()
   const planDetails = usePlanDetails()
   const previewId = useId()
-  const [text, setText] = useState('')
   const [error, setError] = useState<string>()
   const draft = parseQuickAdd(text, today)
 
@@ -27,7 +29,6 @@ export function QuickAdd({ today, onDraft }: QuickAddProps) {
       return
     }
     onDraft(draft)
-    setText('')
   }
 
   return (
@@ -42,7 +43,7 @@ export function QuickAdd({ today, onDraft }: QuickAddProps) {
           aria-describedby={previewId}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {
-            setText(event.target.value)
+            onTextChange(event.target.value)
             setError(undefined)
           }}
         />

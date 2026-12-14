@@ -63,6 +63,7 @@ export function TodayPage() {
     instance: number
     generation: number
   }>({ open: false, target: { type: 'create' }, instance: 0, generation })
+  const [quickText, setQuickText] = useState('')
   const [panel, setPanel] = useState<(SchedulePanel & { generation: number }) | null>(null)
   const schedulePanel = panel?.generation === generation ? panel : null
   useEffect(() => runWhenIdle(preloadSheets), [])
@@ -93,6 +94,7 @@ export function TodayPage() {
   }
   const addTodo = () => openSheet({ type: 'create' })
   const openSchedule = (next: SchedulePanel) => setPanel({ ...next, generation })
+  const clearQuickText = () => setQuickText('')
   function openDraft(draft: QuickAddDraft) {
     if (draft.kind === 'todo') {
       openSheet({
@@ -150,7 +152,12 @@ export function TodayPage() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
-          <QuickAdd today={today} onDraft={openDraft} />
+          <QuickAdd
+            today={today}
+            text={quickText}
+            onTextChange={setQuickText}
+            onDraft={openDraft}
+          />
           {todos.isPending ? (
             <LoadingState />
           ) : todos.isError ? (
@@ -234,6 +241,7 @@ export function TodayPage() {
             key={`schedule-${generation}`}
             open
             onClose={closeSchedule}
+            onSaved={fromQuickAdd(schedulePanel.target) ? clearQuickText : undefined}
             target={schedulePanel.target}
             onDelete={scheduleDelete.request}
           />
@@ -250,6 +258,7 @@ export function TodayPage() {
                 current.instance === sheet.instance ? { ...current, open: false } : current,
               )
             }
+            onSaved={fromQuickAdd(sheet.target) ? clearQuickText : undefined}
             today={today}
             target={sheet.target}
           />
@@ -264,4 +273,9 @@ export function TodayPage() {
       />
     </div>
   )
+}
+
+/** On Today, only Quick add opens a sheet with a draft. */
+function fromQuickAdd(target: TodoSheetTarget | ScheduleTarget): boolean {
+  return target.type === 'create' && target.draft !== undefined
 }

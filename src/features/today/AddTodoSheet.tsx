@@ -55,11 +55,13 @@ export interface TodoDraft {
 interface AddTodoSheetProps {
   open: boolean
   onClose: () => void
+  /** Called once a save goes through, before the sheet closes. */
+  onSaved?: (() => void) | undefined
   today: LocalDate
   target: TodoSheetTarget
 }
 
-export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps) {
+export function AddTodoSheet({ open, onClose, onSaved, today, target }: AddTodoSheetProps) {
   const { t } = useTranslation()
   const { values: preferences } = useTimePreferences()
   const titleRef = useRef<HTMLInputElement>(null)
@@ -198,12 +200,14 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
     if (signedIn && onlineManager.isOnline()) {
       if (existing) update.mutate({ id: existing.id, patch: fields })
       else create.mutate(input)
+      onSaved?.()
       onClose()
       return
     }
     try {
       if (existing) await update.mutateAsync({ id: existing.id, patch: fields })
       else await create.mutateAsync(input)
+      onSaved?.()
       onClose()
     } catch (error) {
       if (error instanceof ValidationError && error.field === 'title') {

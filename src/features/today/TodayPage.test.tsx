@@ -402,7 +402,24 @@ describe('quick add', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Add to my schedule' })
     expect(within(dialog).getByLabelText('Title')).toHaveValue('Gym')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(field).toHaveValue('')
+  })
+
+  it('keeps the typed line when the sheet is closed without saving', async () => {
+    await openToday()
+    const field = screen.getByLabelText('Quick add')
+    await userEvent.type(field, 'Call mom tomorrow{Enter}')
+    await screen.findByRole('dialog', { name: 'Add a to-do' })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(field).toHaveValue('Call mom tomorrow')
+
+    await userEvent.type(field, '{Enter}')
+    const dialog = await screen.findByRole('dialog', { name: 'Add a to-do' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(field).toHaveValue(''))
   })
 
   it('opens the to-do sheet filled in, and saves only on confirm', async () => {
