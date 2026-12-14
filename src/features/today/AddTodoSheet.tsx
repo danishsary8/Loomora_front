@@ -19,7 +19,7 @@ import { localReminderValue, reminderInstant } from '@/features/reminders/remind
 import { useSession } from '@/lib/api'
 import { DayToggle } from '@/features/schedule/DayToggle'
 import type { Weekday } from '@/features/schedule/types'
-import { parseWallTime, WEEKDAYS } from '@/lib/time/time'
+import { orderedWeekdays, parseWallTime, WEEKDAYS } from '@/lib/time/time'
 import { useTimePreferences } from '@/lib/time/useTimePreferences'
 import { Field } from '@/components/ui/Field'
 import { fieldClasses } from '@/components/ui/fieldClasses'
@@ -457,7 +457,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                             {t('todoForm.repeatDays')}
                           </legend>
                           <div className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3">
-                            {WEEKDAYS.map((day) => {
+                            {orderedWeekdays(preferences.week_starts_on).map((day) => {
                               const label = t(`weekdays.long.${day}`)
                               return (
                                 <DayToggle

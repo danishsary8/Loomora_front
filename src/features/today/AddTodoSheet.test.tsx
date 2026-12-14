@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { AppProviders } from '@/app/AppProviders'
+import { useSession } from '@/lib/api'
+import { makeTokenResponse, makeUser } from '@/test/apiMocks'
 import { createQueryClient } from '@/app/queryClient'
 import { GuestDatabase } from '@/lib/storage/db'
 import { GuestTodoRepository } from '@/lib/storage'
@@ -147,4 +149,25 @@ describe('AddTodoSheet reminder with only a time', () => {
     const [todo] = await repo.listAll()
     expect(todo?.remind_at).toBe(reminderInstant(`${TODAY}T20:30`, deviceTimeZone()))
   })
+})
+
+it('lists repeat days from the weekday the user starts their week on', async () => {
+  const user = makeUser({ time_format: '24h', week_starts_on: 7, survey_done: true })
+  useSession.getState().signIn(makeTokenResponse(user))
+  renderSheet({ type: 'create' })
+  const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'More options' }))
+  await userEvent.selectOptions(dialog.getByRole('combobox', { name: 'Repeat' }), 'weekly')
+  const days = within(dialog.getByRole('group', { name: 'Repeat on' })).getAllByRole('button')
+
+  expect(days.map((day) => day.textContent)).toEqual([
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ])
 })
