@@ -402,7 +402,8 @@
     "undo": "Undo",
     "saveError": "Could not save. Please try again.",
     "progressTitle": "Today's progress",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "savedForLater": "“{{title}}” saved for {{day}}. It will show on Today that day."
   },
   "pushNotifications": {
     "group": "Reminders",

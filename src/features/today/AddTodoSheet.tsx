@@ -59,9 +59,18 @@ interface AddTodoSheetProps {
   onSaved?: (() => void) | undefined
   today: LocalDate
   target: TodoSheetTarget
+  /** Called with a new top-level to-do's title and due date once it is saved. */
+  onCreated?: ((todo: { title: string; due_date: LocalDate | null }) => void) | undefined
 }
 
-export function AddTodoSheet({ open, onClose, onSaved, today, target }: AddTodoSheetProps) {
+export function AddTodoSheet({
+  open,
+  onClose,
+  onSaved,
+  today,
+  target,
+  onCreated,
+}: AddTodoSheetProps) {
   const { t } = useTranslation()
   const { values: preferences } = useTimePreferences()
   const titleRef = useRef<HTMLInputElement>(null)
@@ -199,10 +208,14 @@ export function AddTodoSheet({ open, onClose, onSaved, today, target }: AddTodoS
     }
     // Online accounts: the list updates at once and the save finishes in the background.
     // Offline, the sheet keeps the draft, since nothing reaches the account until reconnect.
+    const announceCreated = () => {
+      if (target.type === 'create') onCreated?.({ title: title.trim(), due_date: dueDate || null })
+    }
     if (signedIn && onlineManager.isOnline()) {
       if (existing) update.mutate({ id: existing.id, patch: fields })
       else create.mutate(input)
       onSaved?.()
+      announceCreated()
       onClose()
       return
     }
@@ -210,6 +223,7 @@ export function AddTodoSheet({ open, onClose, onSaved, today, target }: AddTodoS
       if (existing) await update.mutateAsync({ id: existing.id, patch: fields })
       else await create.mutateAsync(input)
       onSaved?.()
+      announceCreated()
       onClose()
     } catch (error) {
       if (error instanceof ValidationError && error.field === 'title') {

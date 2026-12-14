@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { localDateIn, toLocalDate } from '@/lib/date'
+import { addDaysLocalDate, localDateIn, toLocalDate } from '@/lib/date'
 import { GuestTodoRepository } from '@/lib/storage'
 import { createTestRepository, renderRoute } from '@/test/renderRoute'
 
@@ -106,6 +106,38 @@ describe('Today screen', () => {
 
       const [saved] = await repo.listForDate(today)
       expect(saved).toMatchObject({ title: 'Gym', due_date: today, category: 'health' })
+    })
+
+    it('says when a to-do saved for a later day will show, since Today hides it until then', async () => {
+      const tomorrow = addDaysLocalDate(today, 1)
+      await openToday()
+      await userEvent.click(await screen.findByRole('button', { name: 'Add a to-do' }))
+      const dialog = within(screen.getByRole('dialog'))
+      await userEvent.type(dialog.getByLabelText('Title'), 'Call dentist')
+      fireEvent.change(dialog.getByLabelText('Due date (optional)'), {
+        target: { value: tomorrow },
+      })
+      await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
+
+      const day = new Intl.DateTimeFormat('en', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }).format(new Date(`${tomorrow}T00:00:00`))
+      expect(
+        await screen.findByText(`“Call dentist” saved for ${day}. It will show on Today that day.`),
+      ).toBeInTheDocument()
+      expect(screen.queryByText('Call dentist')).not.toBeInTheDocument()
+    })
+
+    it('adds a to-do due today without a saved-for-later note', async () => {
+      await openToday()
+      await userEvent.click(await screen.findByRole('button', { name: 'Add a to-do' }))
+      const dialog = within(screen.getByRole('dialog'))
+      await userEvent.type(dialog.getByLabelText('Title'), 'Read')
+      await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
+      await screen.findByText('Read')
+      expect(screen.queryByText(/It will show on Today that day/)).not.toBeInTheDocument()
     })
 
     it('defaults Repeat to None and requires an accessible due date when repeating', async () => {
