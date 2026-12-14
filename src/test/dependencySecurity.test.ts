@@ -83,4 +83,25 @@ describe('frontend dependency security constraints (QA-014)', () => {
       ).toBeGreaterThanOrEqual(0)
     }
   })
+
+  it('enforces patched versions for the router and the build toolchain', () => {
+    expect(
+      compareVersions(packageJson.dependencies['react-router-dom'], '7.18.7'),
+    ).toBeGreaterThanOrEqual(0)
+
+    const patchedMinimums: Array<[string, string]> = [
+      ['node_modules/react-router', '7.18.7'],
+      ['node_modules/react-router-dom', '7.18.7'],
+      ['node_modules/cross-spawn', '7.1.1'],
+      ['node_modules/terser', '5.51.3'],
+    ]
+
+    for (const [lockPath, minVersion] of patchedMinimums) {
+      const version = lockfile.packages[lockPath]?.version ?? '0.0.0'
+      expect(
+        compareVersions(version, minVersion),
+        `${lockPath} ${version} is below ${minVersion}`,
+      ).toBeGreaterThanOrEqual(0)
+    }
+  })
 })
