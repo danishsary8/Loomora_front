@@ -1,23 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-
-/** How many to-dos are saved as done in the guest database. */
-function countDoneTodos(page: Page): Promise<number> {
-  return page.evaluate(
-    () =>
-      new Promise<number>((resolve, reject) => {
-        const open = indexedDB.open('loomora-guest')
-        open.onerror = () => reject(open.error)
-        open.onsuccess = () => {
-          const read = open.result.transaction('todos').objectStore('todos').getAll()
-          read.onerror = () => reject(read.error)
-          read.onsuccess = () => {
-            open.result.close()
-            resolve((read.result as { done_at: string | null }[]).filter((t) => t.done_at).length)
-          }
-        }
-      }),
-  )
-}
+import { expect, test } from '@playwright/test'
+import { countDoneTodos } from './guestDb'
 
 // F-006 done-when: add a to-do, check it off, reload, it is still there (guest, IndexedDB).
 test('guest adds a to-do, checks it off, and it survives a reload', async ({ page }) => {
