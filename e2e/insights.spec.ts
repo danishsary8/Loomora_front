@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { setTextScale } from './textScale'
-
 import { countDoneTodos } from './guestDb'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'UTC' })
