@@ -129,6 +129,30 @@ describe('NotesPage (F-R4-02)', () => {
     expect(screen.queryByText('API ideas')).not.toBeInTheDocument()
   })
 
+  it('lists schedule blocks by title and time, telling same-named ones apart by days and times', async () => {
+    const { db, repo } = createTestRepository()
+    const schedule = new GuestScheduleRepository({ db })
+    await schedule.create({ title: 'Gym', start_time: '07:00', end_time: '08:00', days: [0, 2] })
+    await schedule.create({ title: 'Gym', start_time: '18:00', end_time: '19:30', days: [5] })
+    await schedule.create({ title: 'Art', start_time: '12:00', end_time: '13:00', days: [3] })
+
+    renderRoute('/notes', repo, schedule, db)
+    await userEvent.click(await screen.findByRole('button', { name: 'New note' }))
+    const sheet = await screen.findByRole('dialog', { name: 'New note' })
+    const picker = within(sheet).getByLabelText('Attach to schedule block')
+
+    expect(
+      within(picker)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual([
+      'Standalone (not attached)',
+      'Art (Thu · 12:00 to 13:00)',
+      'Gym (Mon, Wed · 07:00 to 08:00)',
+      'Gym (Sat · 18:00 to 19:30)',
+    ])
+  })
+
   it('refuses a sixth tag in the note sheet', async () => {
     const { db, repo } = createTestRepository()
     renderRoute('/notes', repo, new GuestScheduleRepository({ db }), db)

@@ -1042,6 +1042,7 @@
       "bodyPlaceholder": "Write your note here…",
       "attachmentLabel": "Attach to schedule block",
       "standaloneOption": "Standalone (not attached)",
+      "blockOption": "{{title}} ({{days}} · {{start}} to {{end}})",
       "removedBlockOption": "Removed schedule block (keep link)",
       "dateLabel": "Occurrence date (optional)",
       "save": "Save note",
