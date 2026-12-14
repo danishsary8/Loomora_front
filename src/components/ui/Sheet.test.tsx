@@ -3,12 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { useRef, useState } from 'react'
 import { Sheet } from './Sheet'
 
-function Harness() {
+function Harness({ keepOpenOnBackdrop = false }: { keepOpenOnBackdrop?: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <>
       <button onClick={() => setOpen(true)}>Open</button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Add a to-do">
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Add a to-do"
+        keepOpenOnBackdrop={keepOpenOnBackdrop}
+      >
         <input aria-label="Title" />
       </Sheet>
     </>
@@ -57,6 +62,15 @@ describe('Sheet', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Open' }))
     await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('ignores the backdrop when asked to keep open, but still closes on Escape', async () => {
+    render(<Harness keepOpenOnBackdrop />)
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    expect(screen.getByRole('dialog', { name: 'Add a to-do' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
