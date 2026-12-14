@@ -60,7 +60,7 @@ export function FocusAttachment({
       </label>
       <select
         id={id}
-        className={fieldClasses() + ' min-h-touch'}
+        className={fieldClasses()}
         name="attachment"
         value={selected}
         onChange={(event) => setSelected(event.target.value)}

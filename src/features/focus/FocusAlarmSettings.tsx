@@ -28,7 +28,7 @@ export function FocusAlarmSettings() {
     volume: volumeText,
     mode: t(`focus.alarm.modes.${mode}`),
   })
-  const selectClasses = fieldClasses() + ' min-h-touch'
+  const selectClasses = fieldClasses()
 
   return (
     <Card compact className="min-w-0 px-[min(1rem,3vw)]">

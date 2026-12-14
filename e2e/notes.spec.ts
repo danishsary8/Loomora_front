@@ -56,3 +56,18 @@ test('creates, edits, filters, deletes, and restores guest notes offline with ze
   )
   expect(overflow200, 'overflow at 320px 200% text').toBe(0)
 })
+
+test('the notes search box is a full-size tap target on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/notes')
+  await page.getByRole('button', { name: 'New note' }).click()
+  const dialog = page.getByRole('dialog', { name: 'New note' })
+  await dialog.getByLabel('Title (optional)').fill('Study plan')
+  await dialog.getByRole('button', { name: 'Save note' }).click()
+  await expect(dialog).toBeHidden()
+
+  const search = page.getByRole('searchbox', { name: 'Search notes' })
+  const box = await search.boundingBox()
+  if (!box) throw new Error('search box is not on screen')
+  expect(box.height).toBeGreaterThanOrEqual(44)
+})

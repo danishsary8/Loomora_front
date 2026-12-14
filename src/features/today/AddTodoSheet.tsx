@@ -244,7 +244,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
               {...field}
               value={priority}
               onChange={(event) => setPriority(event.target.value as Priority)}
-              className={cn('min-h-touch motion-reduce:transition-none', fieldClasses())}
+              className={cn('motion-reduce:transition-none', fieldClasses())}
             >
               {PRIORITIES.map((value) => (
                 <option key={value} value={value}>
@@ -439,7 +439,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                               if (mode === 'none') setDueDateError(false)
                             }}
                             className={cn(
-                              'min-h-touch motion-reduce:transition-none',
+                              'motion-reduce:transition-none',
                               fieldClasses(repeatErrorMessage),
                             )}
                           >
