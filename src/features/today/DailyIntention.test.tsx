@@ -570,7 +570,8 @@ describe('several intentions', () => {
     for (const text of ['One', 'Two', 'Three', 'Four', 'Five']) pin(text)
     await waitFor(saved)
     expect(screen.queryByRole('textbox', { name: label })).toBeNull()
-    expect(screen.getByText(/That's 5/)).toBeInTheDocument()
+    // Intentions have Edit and Remove only (B-060), so the hint must not suggest finishing one.
+    expect(screen.getByText("That's 5. Remove one to add another.")).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Remove “Three”' }))
     expect(await screen.findByRole('textbox', { name: label })).toBeEnabled()
   })
