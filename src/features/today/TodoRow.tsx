@@ -75,7 +75,8 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
           )}
         />
       )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+      {/* A size container: the row's own width, not the screen's, places the category chip. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 [container-type:inline-size]">
         <Checkbox
           shape="circle"
           checked={done}
@@ -106,7 +107,10 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
               {hasMeta && (
                 <span className="flex flex-wrap items-center gap-1.5 text-xs">
                   {!child && (
-                    <Chip category={todo.category} className="min-h-6 px-2.5 text-xs sm:hidden" />
+                    <Chip
+                      category={todo.category}
+                      className="min-h-6 px-2.5 text-xs [@container(min-width:30rem)]:hidden"
+                    />
                   )}
                   {todo.priority !== 'normal' && (
                     <span
@@ -154,7 +158,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
             {!child && (
               <Chip
                 category={todo.category}
-                className="hidden min-h-6 px-2.5 text-xs sm:inline-flex"
+                className="hidden min-h-6 px-2.5 text-xs [@container(min-width:30rem)]:inline-flex"
               />
             )}
             <div className="-mr-1.5 flex shrink-0 items-center text-muted">

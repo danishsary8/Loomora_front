@@ -189,3 +189,30 @@ test('the end of the page scrolls clear of the floating +', async ({ page }) => 
   if (!signIn || !fab) throw new Error('Sign in or floating + not rendered')
   expect(signIn.y + signIn.height).toBeLessThanOrEqual(fab.y)
 })
+
+// A to-do title stays readable in the narrow Today column of a landscape tablet.
+for (const viewport of [
+  { width: 1024, height: 768 },
+  { width: 1024, height: 1366 },
+  { width: 360, height: 640 },
+]) {
+  test(`to-do titles keep room to read at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/today')
+    await page.getByRole('button', { name: 'Add a to-do' }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'Add a to-do' })
+    await sheet.getByLabel('Title').fill('Read chapter 4 of Biology')
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(sheet).toBeHidden()
+
+    // The column the title wraps in, not the wrapped text itself.
+    const column = await page
+      .getByText('Read chapter 4 of Biology')
+      .locator('xpath=..')
+      .boundingBox()
+    if (!column) throw new Error('to-do title is not on screen')
+    expect(column.width).toBeGreaterThanOrEqual(100)
+  })
+}
