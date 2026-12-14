@@ -328,7 +328,9 @@
     "emptyTitle": "Nothing here yet",
     "emptyMessage": "This screen fills up as you use Loomora.",
     "errorTitle": "Something went wrong",
-    "errorMessage": "Please try again."
+    "errorMessage": "Please try again.",
+    "offlineTitle": "You are offline",
+    "offlineMessage": "Reconnect, then try again."
   },
   "intention": {
     "label": "Add an intention",
