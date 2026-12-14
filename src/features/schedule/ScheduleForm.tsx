@@ -8,7 +8,7 @@ import { CATEGORIES, type Category } from '@/styles/tokens'
 import { DayToggle } from './DayToggle'
 import type { TimeOfDay, Weekday } from './types'
 
-import { orderedWeekdays, parseWallTime } from '@/lib/time/time'
+import { formatWallTime, orderedWeekdays, parseWallTime } from '@/lib/time/time'
 import { useTimePreferences } from '@/lib/time/useTimePreferences'
 
 export interface ScheduleFormValues {
@@ -41,7 +41,7 @@ export function ScheduleForm({
   onDelete,
   titleRef: externalTitleRef,
 }: ScheduleFormProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { values: preferences } = useTimePreferences()
   const internalTitleRef = useRef<HTMLInputElement>(null)
   const titleRef = externalTitleRef ?? internalTitleRef
@@ -65,9 +65,29 @@ export function ScheduleForm({
     change({ days }, 'days')
   }
 
+  const effectiveTime = (field: 'start_time' | 'end_time') => {
+    const draft = timeDraft[field]
+    return draft === undefined ? values[field] || null : parseWallTime(draft)
+  }
+
   function changeTime(field: 'start_time' | 'end_time', time: string) {
-    setTimeDraft((current) => ({ ...current, [field]: time }))
+    const end = field === 'start_time' ? endKeepingLength(time) : null
+    setTimeDraft((current) => ({
+      ...current,
+      [field]: time,
+      ...(end ? { end_time: formatWallTime(end, preferences.time_format, i18n.language) } : {}),
+    }))
     setErrors((current) => ({ ...current, time: undefined }))
+  }
+
+  /** A new start moves the end by the same amount, as calendars do, if it stays within the day. */
+  function endKeepingLength(startDraft: string): TimeOfDay | null {
+    const start = parseWallTime(startDraft)
+    const oldStart = effectiveTime('start_time')
+    const oldEnd = effectiveTime('end_time')
+    if (!start || !oldStart || !oldEnd || oldStart >= oldEnd) return null
+    const end = toMinutes(start) + toMinutes(oldEnd) - toMinutes(oldStart)
+    return end < 24 * 60 ? fromMinutes(end) : null
   }
 
   function validate(values: ScheduleFormValues): Errors {
@@ -215,3 +235,7 @@ function toErrors(error: unknown, t: TFunction): Errors {
   }
   return { form: t('scheduleForm.saveError') }
 }
+
+const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+const fromMinutes = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
