@@ -240,7 +240,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
         label={t('todoForm.priority')}
         className="py-3 first:pt-0 last:pb-0"
       >
-        <Field label={t('todoForm.priority')}>
+        <Field label={t('todoForm.priority')} labelHidden>
           {(field) => (
             <select
               {...field}
@@ -265,6 +265,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
         <Textarea
           ref={notesRef}
           label={t('todoForm.notes')}
+          labelHidden
           placeholder={t('todoForm.notesPlaceholder')}
           hint={notesError ? undefined : notesLimit}
           error={notesError}
@@ -428,7 +429,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                       label={t('todoForm.repeat')}
                       className="gap-2.5 py-3"
                     >
-                      <Field label={t('todoForm.repeat')} error={repeatErrorMessage}>
+                      <Field label={t('todoForm.repeat')} labelHidden error={repeatErrorMessage}>
                         {(field) => (
                           <select
                             ref={repeatRef}
