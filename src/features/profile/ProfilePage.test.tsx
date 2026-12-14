@@ -98,6 +98,31 @@ describe('Feedback (S12)', () => {
     expect(body).toEqual({ message: 'Great app' })
   })
 
+  it('keeps an unsent message when the sheet is closed by mistake, and clears it once sent', async () => {
+    server.use(
+      http.post(`${API}/feedback`, () => HttpResponse.json({ message: 'Thanks' }, { status: 201 })),
+    )
+    await openProfile()
+    const open = async () => {
+      await userEvent.click(screen.getByRole('button', { name: 'Send feedback' }))
+      return screen.findByRole('dialog', { name: 'Send feedback' })
+    }
+    let sheet = await open()
+    await userEvent.type(within(sheet).getByLabelText('Your message'), 'A long idea')
+    await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    sheet = await open()
+    expect(within(sheet).getByLabelText('Your message')).toHaveValue('A long idea')
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Send' }))
+    await within(sheet).findByText('Thank you. We read every message.')
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    sheet = await open()
+    expect(within(sheet).getByLabelText('Your message')).toHaveValue('')
+  })
+
   it('links the message to the account by sending the token', async () => {
     let auth: string | null = null
     useSession.getState().signIn(makeTokenResponse(makeUser({ survey_done: true })))
