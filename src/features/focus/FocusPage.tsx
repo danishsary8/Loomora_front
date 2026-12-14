@@ -16,6 +16,7 @@ import { AppPageHeader } from '@/components/page'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
 import { ArrowUpRightIcon, CheckIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
+import { cn } from '@/lib/cn'
 import { ExpandedFocus } from './ExpandedFocus'
 import { FocusAlarmSettings } from './FocusAlarmSettings'
 import { FocusAttachment } from './FocusAttachment'
@@ -369,7 +370,13 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
           {t('focus.alarm.stop')}
         </Button>
       )}
-      <div className="flex min-w-0 flex-col gap-2.5">
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-2.5',
+          // On phones the controls stay in reach above the bottom nav while the card is on screen.
+          !expanded && 'sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 md:bottom-4',
+        )}
+      >
         <div className="flex min-w-0 flex-wrap gap-2.5 [&>button]:min-w-[min(100%,120px)] [&>button]:max-w-full [&>button]:flex-1 [&>button]:px-3">
           <Button
             ref={primaryButton}
