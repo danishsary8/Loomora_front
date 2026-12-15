@@ -26,9 +26,11 @@ import { useOnlineStatus } from '@/lib/useOnlineStatus'
 import { CountUp } from '@/components/reactbits/CountUp'
 import { progressDrawTransition } from '@/styles/motion'
 import { CompletionRhythmCard } from './CompletionRhythmCard'
+import { formatCalendarDate } from './formatCalendarDate'
 import { dayActivityScore } from './completionRhythm'
 import { isEmptyStatsSummary, weekBoundsForDate } from './computeStatsSummary'
 import { StreakHistoryCard } from './StreakHistoryCard'
+import { TrackersHistoryCard } from './TrackersHistoryCard'
 import { useStatsSummary } from './useStatsSummary'
 
 type RangePreset = 'week' | 'last7' | 'last30' | 'last90'
@@ -49,16 +51,6 @@ function formatDurationMs(ms: number, locale: string): string {
 
 function formatMinutes(minutes: number, locale: string): string {
   return formatDurationMs(minutes * 60_000, locale)
-}
-
-function formatCalendarDate(date: LocalDate, locale: string, withYear = false): string {
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: 'UTC',
-    month: 'short',
-    day: 'numeric',
-    ...(withYear ? { year: 'numeric' } : {}),
-  }).format(new Date(Date.UTC(y, m - 1, d)))
 }
 
 function formatWeekdayShort(date: LocalDate, locale: string): string {
@@ -210,6 +202,7 @@ export function InsightsPage() {
           <DailyTrendsCard summary={stats.data} locale={locale} />
         </div>
       )}
+      <TrackersHistoryCard from={range.from} to={range.to} today={today} locale={locale} />
       {stats.isSuccess && <StreakHistoryCard summary={stats.data} today={today} locale={locale} />}
       <ExploreLinks />
     </div>

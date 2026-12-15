@@ -1,8 +1,8 @@
 import type { LocalDate } from '@/features/todos/types'
-import type { DayLog, Habit, HabitInput } from '@/features/trackers/types'
+import type { DayLog, Habit, HabitInput, TrackerStats } from '@/features/trackers/types'
 import type { ApiClient } from './client'
 
-/** The day log and habits endpoints of docs/openapi.yaml (B-062). */
+/** The day log, habits (B-062) and tracker stats (B-064) endpoints of docs/openapi.yaml. */
 export function createTrackersApi({ request }: ApiClient) {
   return {
     getLog: (date: LocalDate, signal?: AbortSignal) =>
@@ -21,6 +21,11 @@ export function createTrackersApi({ request }: ApiClient) {
       request<undefined>(done ? 'PUT' : 'DELETE', `/habits/${id}/checks/${date}`, {
         expectedStatus: 204,
       }),
+    getStats: (from: LocalDate, to: LocalDate, signal?: AbortSignal) =>
+      request<{ data: TrackerStats }>('GET', '/stats/trackers', {
+        query: { from, to },
+        signal,
+      }).then((r) => r.data),
   }
 }
 

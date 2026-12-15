@@ -1944,3 +1944,12 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **What changed:** 21 tasks moved from `review` to `done` (UX-020 to UX-030, UX-034 to UX-041, F-062, F-063). Each is merged into `v2-rebuild` with every "Done when" box ticked.
 - **Still in review:** UX-044 (Web Push). Its rollout needs VAPID and the scheduler configured on Render, then live delivery checks on Android, desktop Chrome and an installed iPhone.
 - **How it was verified:** CI on `v2-rebuild` head `1fa37bd` is green (lint, typecheck, test, build; e2e 375 px).
+
+### 2026-12-15 F-064: trackers history on Insights (branch `claude/trackers-chart`)
+
+- **What changed:** Insights has a Trackers card for the chosen range: water per day as bars against a dashed goal line (8), with a tooltip per bar; tiles for the water average and days at the goal, the energy average, the most common mood and habits done of possible; and a "Show as a table" view. It shows even when the range has no to-dos, and stays hidden until something is tracked. The chart keeps a slot for every day in the range so the axis stays the same; days still ahead stay empty and have no tooltip. Guests read Dexie; accounts read the new `GET /stats/trackers` (B-064). `docs/openapi.yaml` copied from the backend.
+- **Bugs found while testing:** (1) a guest offline could not save trackers, since the queries waited for the network; guest tracker queries and saves now run offline (`networkMode: 'always'`). (2) Opening Insights right after a save could keep showing the old day; every tracker save now refreshes the Insights numbers. (3) Before this change: on Week, a block happening now read "LectureNow" to assistive tech while its label said "Lecture, now", so axe failed `a11y.spec` whenever a seeded block was live (time-of-day flake, also on `v2-rebuild`). A space now keeps the badge apart. Each bug has a test that failed before the fix.
+- **How it was verified:** lint, knip, format, typecheck, build; `npm test` 1152 passed. Playwright `phone-375`: `trackers`, `insights`, `a11y` pass. Chromium screenshots of the card at 320, 375, 768, 1280 and 1440 px: no sideways scrolling, the tooltip and the goal label do not overlap. The bar color `#2563A6` passes the dataviz palette check on `#FCFBF8`.
+- **Not yet verified:** the account path against the deployed API (unit-covered with a mocked `GET /stats/trackers`).
+- **Problems / Questions:** none. Owner steps are collected in `docs/OWNER-STEPS.md`.
+

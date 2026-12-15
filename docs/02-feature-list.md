@@ -94,5 +94,6 @@ Multiple themes (one Elemental Edition identity; see `docs/DECISIONS.md` DEC-003
 |---|---|---|
 | Trackers card on Today: water glasses (goal 8, up to 20) with − and +, mood (Heavy, Low, Okay, Good, Bright) and energy (1 to 5); a second tap clears a pick; saved per day for guests and accounts (backend B-062) | Should | Current (v2) |
 | Habits card on Today: up to 10 daily habits, ticked per day, with an edit mode to add and remove them | Should | Current (v2) |
+| Trackers history on Insights (owner request 2026-12-15): water per day as a bar chart against the goal of 8, the range's water and energy averages, its most common mood and habits done of possible, with a table view; shown even with no to-dos, hidden until something is tracked (backend B-064) | Should | Current (v2) |
 
 The owner chose these from a "whole life in one place" dashboard reference. Its skin-care routine was left out on purpose, because the app is for every person. Groceries, money and a month calendar are not included.

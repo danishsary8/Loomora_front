@@ -329,6 +329,7 @@ function ItemCard({ item, formatTime, isNow, titleLines, onOpen }: ItemCardProps
           >
             {item.title}
           </span>
+          {isNow && ' '}
           {isNow && (
             <span className="shrink-0 rounded-full bg-primary px-2 text-[0.6875rem] font-bold leading-5 text-white">
               {t('week.now')}

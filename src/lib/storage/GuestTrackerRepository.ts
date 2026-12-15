@@ -1,5 +1,12 @@
 import type { LocalDate } from '@/features/todos/types'
-import type { DayLog, Habit, HabitInput, TrackerRepository } from '@/features/trackers/types'
+import type {
+  DayLog,
+  Habit,
+  HabitInput,
+  TrackerRepository,
+  TrackerStats,
+} from '@/features/trackers/types'
+import { addDaysLocalDate } from '@/lib/date'
 import { EMPTY_DAY_LOG } from '@/features/trackers/types'
 import { checkDayLog, checkHabits } from '@/features/trackers/validation'
 import type { GuestDatabase, StoredDayLog, StoredHabitCheck } from './db'
@@ -64,6 +71,34 @@ export class GuestTrackerRepository implements TrackerRepository {
     const db = await this.open()
     if (done) await db.habitChecks.put({ habitId: id, date })
     else await db.habitChecks.delete([id, date])
+  }
+
+  /** Every day in `[from, to]`, like `GET /stats/trackers`; ticks count for current habits only. */
+  async getStats(from: LocalDate, to: LocalDate): Promise<TrackerStats> {
+    const db = await this.open()
+    const [logs, habits, checks] = await Promise.all([
+      db.dayLogs.where('date').between(from, to, true, true).toArray(),
+      db.habits.toArray(),
+      db.habitChecks.where('date').between(from, to, true, true).toArray(),
+    ])
+    const logByDate = new Map(logs.map((log) => [log.date, log]))
+    const habitIds = new Set(habits.map(({ id }) => id))
+    const doneByDate = new Map<LocalDate, number>()
+    for (const { habitId, date } of checks) {
+      if (habitIds.has(habitId)) doneByDate.set(date, (doneByDate.get(date) ?? 0) + 1)
+    }
+    const days = []
+    for (let date = from; date <= to; date = addDaysLocalDate(date, 1)) {
+      const log = logByDate.get(date) ?? EMPTY_DAY_LOG
+      days.push({
+        date,
+        water_glasses: log.water_glasses,
+        mood: log.mood,
+        energy: log.energy,
+        habits_done: doneByDate.get(date) ?? 0,
+      })
+    }
+    return { from, to, habits_total: habits.length, days }
   }
 
   /** Everything tracked on this device, for the guest import (B-063). */

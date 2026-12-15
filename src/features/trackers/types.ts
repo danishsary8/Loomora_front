@@ -30,6 +30,20 @@ export interface Habit extends HabitInput {
 }
 
 /** Guest (IndexedDB) or account (API) storage for the Today trackers. */
+/** One day of trackers for Insights (`GET /stats/trackers`). */
+export interface TrackerDay extends DayLog {
+  date: LocalDate
+  habits_done: number
+}
+
+export interface TrackerStats {
+  from: LocalDate
+  to: LocalDate
+  /** How many habits the user has now; past lists are not kept. */
+  habits_total: number
+  days: TrackerDay[]
+}
+
 export interface TrackerRepository {
   getLog(date: LocalDate, signal?: AbortSignal): Promise<DayLog>
   saveLog(date: LocalDate, log: DayLog): Promise<DayLog>
@@ -37,4 +51,5 @@ export interface TrackerRepository {
   /** Replaces the whole list; the answer shows `done` for `date`. */
   saveHabits(items: HabitInput[], date: LocalDate): Promise<Habit[]>
   setHabitDone(id: string, date: LocalDate, done: boolean): Promise<void>
+  getStats(from: LocalDate, to: LocalDate, signal?: AbortSignal): Promise<TrackerStats>
 }

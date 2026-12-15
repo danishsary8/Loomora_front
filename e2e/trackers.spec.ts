@@ -34,3 +34,27 @@ test('guest logs water, mood, energy and a habit, and they survive a reload', as
   await expect(habits.getByRole('checkbox', { name: 'Walk 10 minutes' })).toBeChecked()
   expect(problems).toEqual([])
 })
+
+// Trackers history (F-064): what the guest logged today shows on Insights as a chart and in numbers.
+test('guest sees the logged day on the Insights trackers card', async ({ page }) => {
+  await page.goto('/today')
+  const today = page.getByRole('region', { name: 'Trackers' })
+  for (let glass = 0; glass < 8; glass++) {
+    await today.getByRole('button', { name: 'Add a glass of water' }).click()
+  }
+  await expect(today.getByText('8 of 8 glasses')).toBeVisible()
+  await today.getByRole('button', { name: 'Good', exact: true }).click()
+  await expect(today.getByRole('button', { name: 'Good', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await page.goto('/insights')
+  const card = page.getByRole('region', { name: 'Trackers' })
+  await expect(card.getByRole('img', { name: /Water per day/ })).toBeVisible()
+  await expect(card.getByText('8 glasses a day')).toBeVisible()
+  await expect(card.getByText('1 day at the goal of 8')).toBeVisible()
+  await expect(card.getByText('Mostly Good')).toBeVisible()
+  const width = await page.evaluate(() => document.documentElement.scrollWidth)
+  expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? width)
+})

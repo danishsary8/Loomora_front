@@ -7,8 +7,16 @@ import {
 } from '@tanstack/react-query'
 import type { LocalDate } from '@/features/todos/types'
 import { useSession } from '@/lib/api'
+import { GuestTrackerRepository } from '@/lib/storage/GuestTrackerRepository'
 import { useTrackerRepository } from '@/lib/storage/trackerContext'
 import { type DayLog, EMPTY_DAY_LOG, type Habit, type HabitInput } from './types'
+
+/** A guest's trackers live on the device, so they load and save offline too. */
+function useTrackerStorage() {
+  const repo = useTrackerRepository()
+  const networkMode = repo instanceof GuestTrackerRepository ? 'always' : 'online'
+  return { repo, networkMode } as const
+}
 
 function useKeys(date: LocalDate) {
   const generation = useSession((state) => state.generation)
@@ -17,6 +25,13 @@ function useKeys(date: LocalDate) {
     habits: ['habits', generation, date] as const,
     allHabits: ['habits', generation] as const,
   }
+}
+
+/** Insights reads these numbers; any tracker save makes them old. */
+function useRefreshStats() {
+  const client = useQueryClient()
+  const generation = useSession((state) => state.generation)
+  return () => client.invalidateQueries({ queryKey: ['tracker-stats', generation] })
 }
 
 /**
@@ -59,18 +74,25 @@ function useOptimistic<T, V>(key: QueryKey, toData: (vars: V, current: T | undef
 }
 
 export function useDayLog(date: LocalDate) {
-  const repo = useTrackerRepository()
+  const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
-  return useQuery({ queryKey: keys.log, queryFn: ({ signal }) => repo.getLog(date, signal) })
+  return useQuery({
+    networkMode,
+    queryKey: keys.log,
+    queryFn: ({ signal }) => repo.getLog(date, signal),
+  })
 }
 
 /** Saves one change on top of the latest log. */
 export function useSaveDayLog(date: LocalDate) {
-  const repo = useTrackerRepository()
+  const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
   const client = useQueryClient()
+  const refreshStats = useRefreshStats()
   return useMutation({
+    networkMode,
     scope: { id: keys.log.join(':') },
+    onSettled: refreshStats,
     mutationFn: (change: (log: DayLog) => Partial<DayLog>) =>
       saveFromLatest<DayLog, DayLog>(
         client,
@@ -81,16 +103,35 @@ export function useSaveDayLog(date: LocalDate) {
   })
 }
 
+/** Trackers for `[from, to]` on Insights. Always refetched on visit, since Today edits them. */
+export function useTrackerStats(from: LocalDate, to: LocalDate) {
+  const { repo, networkMode } = useTrackerStorage()
+  const generation = useSession((state) => state.generation)
+  return useQuery({
+    networkMode,
+    queryKey: ['tracker-stats', generation, from, to],
+    staleTime: 0,
+    queryFn: ({ signal }) => repo.getStats(from, to, signal),
+  })
+}
+
 export function useHabits(date: LocalDate) {
-  const repo = useTrackerRepository()
+  const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
-  return useQuery({ queryKey: keys.habits, queryFn: ({ signal }) => repo.listHabits(date, signal) })
+  return useQuery({
+    networkMode,
+    queryKey: keys.habits,
+    queryFn: ({ signal }) => repo.listHabits(date, signal),
+  })
 }
 
 export function useSetHabitDone(date: LocalDate) {
-  const repo = useTrackerRepository()
+  const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
+  const refreshStats = useRefreshStats()
   return useMutation({
+    networkMode,
+    onSettled: refreshStats,
     mutationFn: ({ id, done }: { id: string; done: boolean }) => repo.setHabitDone(id, date, done),
     ...useOptimistic<Habit[], { id: string; done: boolean }>(keys.habits, ({ id, done }, current) =>
       (current ?? []).map((habit) => (habit.id === id ? { ...habit, done } : habit)),
@@ -105,11 +146,14 @@ type HabitListUpdate = (items: HabitInput[]) => HabitInput[]
  * edits never drop each other. Other days' cached lists refresh.
  */
 export function useSaveHabits(date: LocalDate) {
-  const repo = useTrackerRepository()
+  const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
   const client = useQueryClient()
+  const refreshStats = useRefreshStats()
   return useMutation({
+    networkMode,
     scope: { id: keys.allHabits.join(':') },
+    onSettled: refreshStats,
     mutationFn: (update: HabitListUpdate) =>
       saveFromLatest<Habit[], Habit[]>(
         client,

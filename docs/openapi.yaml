@@ -5,7 +5,7 @@ info:
   description: |
     Backend API for Loomora (docs/09-api-design.md is the design; this file is the contract).
 
-    - JSON only. Dates are `YYYY-MM-DD`, timestamps ISO 8601 UTC (`2026-10-24T03:00:00Z`).
+    - JSON only. Dates are `YYYY-MM-DD` from year 1 on (`0000-01-01` is a 422), timestamps ISO 8601 UTC (`2026-10-24T03:00:00Z`).
     - Auth: Sanctum **bearer tokens** (`Authorization: Bearer <token>`), valid 30 days.
     - The user's local "today" is sent by the client as `?date=YYYY-MM-DD`.
     - Rate limits: `/auth/*` public routes 10 per minute per IP; signed-in routes 120 per minute per user.
@@ -40,7 +40,7 @@ tags:
   - name: Import
     description: Moving guest data into an account.
   - name: Days
-    description: Things the user sets for a single day.
+    description: Things the user sets for a single day, and the daily habits checklist.
   - name: Analytics
     description: Daily Focus, to-do and schedule metrics.
   - name: Streak
@@ -147,6 +147,10 @@ paths:
       tags: [Auth]
       operationId: login
       summary: Sign in with email and password
+      description: |
+        After 5 wrong passwords for one email (from any IP) that email is locked for 15 minutes:
+        every login for it returns 429 with `Retry-After`, even with the right password.
+        A successful login clears the count.
       security: []
       requestBody:
         required: true
@@ -405,6 +409,7 @@ paths:
                 password:
                   type: string
                   minLength: 8
+                  description: At most 72 bytes in UTF-8 (bcrypt reads no further), so fewer characters for Khmer.
             example:
               token: 5f2b1c...
               email: sokha@example.com
@@ -978,8 +983,8 @@ paths:
         For a repeating to-do, the first check-off also creates the next one in the same transaction and returns
         its id in `next_todo_id`: same title, category, priority, notes and rule, plus undone copies of the
         subtasks. Its `due_date` is the next date matching the rule after the later of the old due date and
-        today in the user's time zone. Its `remind_at` moves by the same number of days as the due date, so the
-        reminder keeps its distance from the due date; it is null when the checked-off to-do had none, and a
+        today in the user's time zone. Its `remind_at` moves by the same number of days as the due date on the user's local clock, so the
+        reminder keeps its distance from the due date and its local time across a daylight-saving change; it is null when the checked-off to-do had none, and a
         dismissed reminder is not carried over. Unchecking and checking off again does not create another.
       responses:
         '200':
@@ -1591,7 +1596,7 @@ paths:
       tags: [Schedule]
       operationId: checkInScheduleOccurrence
       summary: Mark an occurrence done
-      description: The item must occur on `date` and not be skipped. `201` the first time, `200` if already done.
+      description: The item must occur on `date`, not be skipped, and `date` must be at most one day after the user's local today. `201` the first time, `200` if already done.
       responses:
         '200':
           $ref: '#/components/responses/CheckinResponse'
@@ -1712,6 +1717,132 @@ paths:
           $ref: '#/components/responses/IntentionsResponse'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /days/{date}/log:
+    parameters:
+      - $ref: '#/components/parameters/DatePath'
+    get:
+      tags: [Days]
+      operationId: getDayLog
+      summary: The day's water, mood and energy
+      description: |
+        A day with nothing saved returns `water_glasses: 0` and null `mood` and `energy`. Same date rules as
+        `/days/{date}/intention` (within 366 days of the user's today).
+      responses:
+        '200':
+          $ref: '#/components/responses/DayLogResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    put:
+      tags: [Days]
+      operationId: putDayLog
+      summary: Save the day's water, mood and energy
+      description: |
+        Send every field. `water_glasses` is 0 to 20 (the Today card's goal is 8). `mood` is one of heavy, low,
+        okay, good, bright, or null. `energy` is 1 to 5, or null. Saving the empty log clears the day.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayLogFields'
+            example:
+              water_glasses: 3
+              mood: okay
+              energy: 2
+      responses:
+        '200':
+          $ref: '#/components/responses/DayLogResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /habits:
+    get:
+      tags: [Days]
+      operationId: listHabits
+      summary: The habits checklist, with whether each was done on a day
+      parameters:
+        - $ref: '#/components/parameters/DateQuery'
+      responses:
+        '200':
+          $ref: '#/components/responses/HabitsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    put:
+      tags: [Days]
+      operationId: putHabits
+      summary: Replace the habits checklist
+      description: |
+        `items` becomes the whole list, in order (at most 10). Ids are client UUIDs; a habit that stays keeps its
+        ticks, and a habit left out is removed with its ticks. Titles are trimmed, 1 to 120 characters. An id that
+        belongs to another account is a 422 on that item. The answer shows `done` for the user's today.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: object
+                    required: [id, title]
+                    properties:
+                      id: { type: string, format: uuid }
+                      title: { type: string, minLength: 1, maxLength: 120 }
+            example:
+              items:
+                - { id: 7f0c2a1e-3b4d-4c5e-8f9a-0b1c2d3e4f5a, title: Up at 6:00 }
+      responses:
+        '200':
+          $ref: '#/components/responses/HabitsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /habits/{habit}/checks/{date}:
+    parameters:
+      - name: habit
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - $ref: '#/components/parameters/DatePath'
+    put:
+      tags: [Days]
+      operationId: checkHabit
+      summary: Mark a habit done for a day (idempotent)
+      responses:
+        '204':
+          description: The habit is done that day.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      tags: [Days]
+      operationId: uncheckHabit
+      summary: Mark a habit not done for a day (idempotent)
+      responses:
+        '204':
+          description: The habit is not done that day.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationError'
 
@@ -2182,6 +2313,69 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /stats/trackers:
+    get:
+      tags: [Analytics]
+      operationId: getTrackerStats
+      summary: Daily trackers and habits over a range
+      description: |
+        One row per date in the range, including days with nothing logged (water 0, mood and energy null).
+        `habits_done` counts the ticks of the habits the user has now, and `habits_total` is that list's
+        length; earlier habit lists are not kept. Same range rules as `/stats/summary`.
+      parameters:
+        - in: query
+          name: from
+          required: true
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          required: true
+          description: Must be on or after from and at most 91 days later.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The range's trackers, day by day.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [from, to, habits_total, days]
+                    properties:
+                      from: { type: string, format: date }
+                      to: { type: string, format: date }
+                      habits_total: { type: integer, minimum: 0, maximum: 10 }
+                      days:
+                        type: array
+                        minItems: 1
+                        maxItems: 92
+                        items:
+                          type: object
+                          required: [date, water_glasses, mood, energy, habits_done]
+                          properties:
+                            date: { type: string, format: date }
+                            water_glasses: { type: integer, minimum: 0, maximum: 20 }
+                            mood: { type: [string, 'null'], enum: [heavy, low, okay, good, bright, null] }
+                            energy: { type: [integer, 'null'], minimum: 1, maximum: 5 }
+                            habits_done: { type: integer, minimum: 0, maximum: 10 }
+              example:
+                data:
+                  from: '2026-12-14'
+                  to: '2026-12-15'
+                  habits_total: 2
+                  days:
+                    - { date: '2026-12-14', water_glasses: 8, mood: good, energy: 4, habits_done: 2 }
+                    - { date: '2026-12-15', water_glasses: 0, mood: null, energy: null, habits_done: 0 }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /streak:
     get:
       tags: [Streak]
@@ -2342,6 +2536,38 @@ paths:
                     properties:
                       date: {type: string, format: date}
                       text: {type: string, minLength: 1, maxLength: 200}
+                day_logs:
+                  type: array
+                  maxItems: 1000
+                  description: One row per day. A day the user already logged is skipped (the server copy wins).
+                  items:
+                    type: object
+                    required: [date, water_glasses, mood, energy]
+                    properties:
+                      date: {type: string, format: date}
+                      water_glasses: {type: integer, minimum: 0, maximum: 20}
+                      mood: {type: [string, 'null'], enum: [heavy, low, okay, good, bright, null]}
+                      energy: {type: [integer, 'null'], minimum: 1, maximum: 5}
+                habits:
+                  type: array
+                  maxItems: 10
+                  description: New habits go after the user's own, in the order sent. A habit the user has (same id) is skipped. At most 10 habits per user in total (reported on `habits`); an id another account owns is a 422.
+                  items:
+                    type: object
+                    required: [id, title]
+                    properties:
+                      id: {type: string, format: uuid}
+                      title: {type: string, minLength: 1, maxLength: 120}
+                habit_checks:
+                  type: array
+                  maxItems: 10000
+                  description: Days a habit was done. Each must point at a habit in the payload or one the user has, once per habit and day. A tick the user already has is skipped.
+                  items:
+                    type: object
+                    required: [habit_id, date]
+                    properties:
+                      habit_id: {type: string, format: uuid}
+                      date: {type: string, format: date}
             example:
               todos:
                 - id: 3b9a6c1e-2d4f-4a8b-9c0d-1e2f3a4b5c6d
@@ -2378,6 +2604,9 @@ paths:
                       notes:
                         $ref: '#/components/schemas/NoteImportResult'
                       daily_intentions: {type: object, required: [created, skipped], properties: {created: {type: integer}, skipped: {type: integer}}}
+                      day_logs: {type: object, description: Returned when the request includes day_logs., required: [created, skipped], properties: {created: {type: integer}, skipped: {type: integer}}}
+                      habits: {type: object, description: Returned when the request includes habits., required: [created, skipped], properties: {created: {type: integer}, skipped: {type: integer}}}
+                      habit_checks: {type: object, description: Returned when the request includes habit_checks., required: [created, skipped], properties: {created: {type: integer}, skipped: {type: integer}}}
               examples:
                 planner:
                   summary: A request without notes
@@ -2540,6 +2769,15 @@ components:
         format: uuid
 
   schemas:
+    DayLogFields:
+      type: object
+      required: [water_glasses, mood, energy]
+      properties:
+        water_glasses: { type: integer, minimum: 0, maximum: 20 }
+        mood:
+          type: [string, 'null']
+          enum: [heavy, low, okay, good, bright, null]
+        energy: { type: [integer, 'null'], minimum: 1, maximum: 5 }
     PushEndpoint:
       type: string
       format: uri
@@ -2849,6 +3087,7 @@ components:
         password:
           type: string
           minLength: 8
+          description: At most 72 bytes in UTF-8 (bcrypt reads no further), so fewer characters for Khmer.
         timezone:
           type: string
           description: IANA time zone name.
@@ -3269,6 +3508,44 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             message: If an account exists for that email, we sent a reset link.
+    DayLogResponse:
+      description: The day's log, wrapped in `data`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                allOf:
+                  - type: object
+                    required: [date]
+                    properties:
+                      date: { type: string, format: date }
+                  - $ref: '#/components/schemas/DayLogFields'
+          example:
+            data: { date: '2026-10-24', water_glasses: 3, mood: okay, energy: 2 }
+    HabitsResponse:
+      description: The habits in order, each with `done` for the day, wrapped in `data`.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: array
+                maxItems: 10
+                items:
+                  type: object
+                  required: [id, title, done]
+                  properties:
+                    id: { type: string, format: uuid }
+                    title: { type: string, maxLength: 120 }
+                    done: { type: boolean }
+          example:
+            data:
+              - { id: 7f0c2a1e-3b4d-4c5e-8f9a-0b1c2d3e4f5a, title: Up at 6:00, done: true }
     IntentionsResponse:
       description: The day's intentions in order, wrapped in `data`.
       content:

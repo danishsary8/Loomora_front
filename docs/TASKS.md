@@ -1585,3 +1585,15 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 - **Done when:**
   - [x] `trackerImport.test.ts` (6) passes; checked live against the local backend through "Save your plan" → Sign up.
 - **Files:** `src/lib/storage/{saveGuestPlan,GuestTrackerRepository,db}.ts`, `src/lib/api/{types,account}.ts`, `src/app/AppProviders.tsx`, `src/test/importBackend.ts`
+
+### F-064: Trackers history on Insights
+
+- **Status:** review
+- **Owner:** claude
+- **Source:** owner request 2026-12-15 ("go with the trackers chart"); backend B-064.
+- **Plan:** (1) `TrackerRepository.getStats(from, to)`: Dexie for guests, `GET /stats/trackers` for accounts; (2) `summarizeTrackers` turns the days into averages, goal days, top mood and habits done of possible, counting only days up to today; (3) a Trackers card on Insights: a water bar chart over the whole range with a dashed goal line and a tooltip per bar, four stat tiles and a "Show as a table" view; (4) every tracker save refreshes the Insights numbers.
+- **Done when:**
+  - [x] `trackerSummary.test.ts` (5), `TrackersHistoryCard.test.tsx` (4), `useTrackers.test.tsx` (2) and the new `GuestTrackerRepository.getStats` case pass.
+  - [x] `e2e/trackers.spec.ts` shows the logged day on Insights with no sideways scrolling.
+  - [ ] CI green on the PR, and the account path checked against the deployed API.
+- **Files:** `src/features/insights/{TrackersHistoryCard,formatCalendarDate,InsightsPage}.tsx`, `src/features/trackers/{types,trackerSummary,useTrackers}.ts`, `src/lib/storage/{Guest,Server}TrackerRepository.ts`, `src/lib/api/trackers.ts`, `src/i18n/en.json`, `docs/openapi.yaml`, `e2e/trackers.spec.ts`

@@ -36,6 +36,14 @@ describe('Week screen', () => {
     expect(await screen.findByRole('dialog', { name: 'Add to my schedule' })).toBeInTheDocument()
   })
 
+  // Label in name (WCAG 2.5.3): the visible "Now" badge must read as its own word.
+  it('keeps the live block title and its Now badge apart in the visible text', async () => {
+    await seed('Lecture', [0, 1, 2, 3, 4, 5, 6], '00:00', '23:59')
+    await openWeek()
+    const live = await screen.findByRole('button', { name: /^Edit Lecture, now,/ })
+    expect(live.textContent).toContain('Lecture Now')
+  })
+
   it('lists each item under every day it repeats on, earliest first', async () => {
     await seed('Lecture', [0, 2], '10:00', '11:00')
     await seed('Gym', [0], '07:00', '08:00')

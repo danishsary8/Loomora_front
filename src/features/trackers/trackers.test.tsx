@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { onlineManager } from '@tanstack/react-query'
 import userEvent from '@testing-library/user-event'
 import { toLocalDate } from '@/lib/date'
 import { GuestDatabase } from '@/lib/storage/db'
@@ -59,6 +60,17 @@ describe('Today trackers', () => {
       expect(await repo.getLog(today)).toEqual({ water_glasses: 2, mood: 'low', energy: null }),
     )
     expect(card.getByText('2 of 8 glasses')).toBeInTheDocument()
+  })
+
+  it('works offline for a guest, since their data lives on the device', async () => {
+    onlineManager.setOnline(false)
+    try {
+      const card = within(await openToday())
+      await userEvent.click(card.getByRole('button', { name: 'Add a glass of water' }))
+      await waitFor(async () => expect((await repo.getLog(today)).water_glasses).toBe(1))
+    } finally {
+      onlineManager.setOnline(true)
+    }
   })
 
   it('shows what was saved before', async () => {
