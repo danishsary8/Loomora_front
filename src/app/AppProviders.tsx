@@ -69,6 +69,7 @@ export function AppProviders({
     intentions: new GuestDailyIntentionRepository(guestDatabase),
     focusSessions: guestFocus,
     notes: guestNotes,
+    trackers: guestTrackers,
   }))
   const [guestStreak] = useState(() => new GuestStreakRepository(guest.todos, guest.schedule))
   const [server] = useState(() => ({

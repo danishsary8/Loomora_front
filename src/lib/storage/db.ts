@@ -24,9 +24,9 @@ export type StoredNote = Omit<Note, 'pinned' | 'color' | 'tags'> &
     deleted_at?: string | null
   }
 
-type StoredDayLog = DayLog & { date: LocalDate }
+export type StoredDayLog = DayLog & { date: LocalDate }
 type StoredHabit = HabitInput & { position: number }
-interface StoredHabitCheck {
+export interface StoredHabitCheck {
   habitId: string
   date: LocalDate
 }

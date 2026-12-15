@@ -1932,3 +1932,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** lint, knip, format, typecheck, build; `npm test` 1132 passed; Playwright `phone-375` and `desktop-1280` for `today`, `a11y` (axe) and the new `trackers` spec: all pass. Chromium checks at 320, 375, 768, 1024, 1280 and 1440 px: no sideways scrolling, no console errors.
 - **Not yet verified:** the account path against a running backend (only typed and unit-covered through the shared hooks).
 - **Problems / Questions:** a guest's trackers and habits are not yet copied to the account at sign-up; this needs a change to the backend import endpoint. Left as a follow-up.
+
+### 2026-12-15 F-063: guest trackers and habits move to the account at sign-up (branch `claude/tracker-import`)
+
+- **What changed:** the sign-up import now sends the guest's day logs, habits and ticks (backend B-063), then clears only the rows that did not change while it ran. A guest who used only the trackers now counts as having a plan to save. The reply has to count every list that was sent; if not, nothing is cleared from the device.
+- **How it was verified:** the new `trackerImport.test.ts` cases failed first (5 red, one "nothing sent" case already passing) and pass now; lint, knip, format, typecheck, build; `npm test` 1138 passed. Live: backend on a throwaway local database plus `vite preview`; as a guest logged 3 glasses, mood Good, energy 4, two habits with one ticked, then "Save your plan" → Sign up. The account showed the same values, the database rows matched, the device stores were empty, and no request failed.
+- **Problems / Questions:** the import runs only when the guest asked to save (the banner's Sign up, or the 3-check-off prompt), as before. Signing up from another link, or the banner's Sign in, keeps the plan on the device until Profile offers to send it. That is the existing Flow 3 design, not changed here.
