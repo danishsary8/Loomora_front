@@ -1295,7 +1295,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-020: Motion foundation + skeletons and empty states
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged).
 - **Plan:**
@@ -1313,7 +1313,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-021: Today screen concept v3 alignment
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #106 `UX-020`).
 - **Plan:**
@@ -1330,7 +1330,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-022: Week screen concept v3 alignment
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #107 `UX-021`).
 - **Plan:**
@@ -1346,7 +1346,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-023: Focus screen concept v3 alignment
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #108 `UX-022`).
 - **Plan:**
@@ -1363,7 +1363,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-024: Insights screen concept v3 alignment (with SVG bar chart)
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #109 `UX-023`).
 - **Plan:**
@@ -1380,7 +1380,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-025: Add/Edit task sheet concept v3 alignment
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #110 `UX-024`).
 - **Plan:**
@@ -1395,7 +1395,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-026: Notes screen concept v3 alignment
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #111 `UX-025`).
 - **Plan:**
@@ -1410,7 +1410,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-027: Profile & Preferences concept v3 alignment
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #112 `UX-026`).
 - **Plan:**
@@ -1426,7 +1426,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-028: Final consistency pass (responsive, a11y, reduced motion, contrast, perf)
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 polish plan (`LOOMORA_PREMIUM_EXCLUSIVE_UI_CONCEPT_V3`, DEC-003 tokens unchanged; stacked on PR #113 `UX-027`).
 - **Plan:**
@@ -1442,7 +1442,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-029: Modularity, memoization, edge-case hardening, and unit test coverage
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Post-UX-028 code quality and maintainability pass (stacked on PR #114 `UX-028`).
 - **Plan:**
@@ -1458,7 +1458,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-030: Concept v3 vibrancy, colored category icons, and Profile hero hills
 
-- **Status:** review
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** Concept v3 visual alignment follow-up (stacked on PR #115 `UX-029`).
 - **Plan:**
@@ -1474,7 +1474,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-034: Ask Loomora chat sheet
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Source:** DEC-005; design in `loomora_back/docs/B-058-ai-assistant-design.md` section 8; contract `POST /assistant/messages` in `docs/openapi.yaml` (planned, built against a mocked endpoint until B-059 ships).
 - **Plan:**
@@ -1490,7 +1490,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-035: Privacy page section for Ask Loomora
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Provider:** Google Gemini API free tier (Q-AI-1).
 - **Plan:** Add a privacy section: what is sent (design section 4), that it goes to Google's Gemini API, that on the free tier Google may use it to improve its products and people may review it, that Loomora stores no chat, and that note text and email are never sent. Strings in `legal.privacy.*`.
@@ -1500,7 +1500,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-036: Daily intention as a pinned statement
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Plan:** Enter sets the intention; once saved it shows as a forest card with the text, Edit and Clear. Saving logic unchanged (guest Dexie, account `PUT /days/{date}/intention`).
 - **Done when:**
@@ -1509,7 +1509,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-037: Wheel time picker with AM/PM and quick picks
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Plan:** `TimePicker` (hour, minute and AM/PM wheels, keyboard as spinbuttons, presets 9 AM / 12 PM / 4 PM / 6 PM, Done). Popover beside the field from 640 px, bottom card on phones. `ClockInput` opens it from the field or its clock button; typing still works.
 - **Done when:**
@@ -1518,7 +1518,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-038: Priority color rail on to-dos
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Plan:** `colors.priority` tokens with contrast tests; a 6 px strip on the left edge of each top-level to-do row.
 - **Done when:**
@@ -1527,7 +1527,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-039: Ask Loomora panel: offline App guide and AI planner
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Plan:** (1) guide topics in `guide.*` strings and on-device keyword search; (2) panel variant of `Sheet` (docked right from 768 px, tall sheet on phones) with tabs and a pinned composer; (3) new guide icon and an "Ask" launcher in the top bar on every app screen (removed from the Today header); (4) tests and e2e.
 - **Done when:**
@@ -1536,7 +1536,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-040: Week screen redesign (time grid and timeline)
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Plan:** (1) pure layout helpers in `weekPlan.ts` (grid hours, overlap lanes, week totals); (2) from 1280 px a time grid: hour gutter, blocks sized by duration, short blocks on one line, today tinted with a current-time line and a "Now" ring; (3) below 1280 px a timeline agenda (start time and length beside a category dot), a day strip that marks days with blocks, and a two-column overview from 768 px; (4) week range with block and hour totals. Guidance from the `ui-ux-pro-max` skill (calendar product profile, active state, empty states, no horizontal scroll, label in name).
 - **Done when:**
@@ -1545,7 +1545,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### UX-041: Several daily intentions per day
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Source:** owner request 2026-11-29; backend B-060.
 - **Plan:** (1) `GET`/`PUT /days/{date}/intentions` in `accountDataApi`; a day's list travels as one newline-joined text (`src/lib/intentionItems.ts`), so guest Dexie needs no migration and the tested save engine stays; (2) guest import sends one row per intention and never splits a day across calls; (3) forest card: pinned rows with Edit and Remove, an add field that autosaves while typing and pins on Enter, a count, and a 5-item cap; (4) tests ported to the list API.
@@ -1567,7 +1567,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### F-062: Daily trackers and habits on Today
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Source:** owner request 2026-12-15; backend B-062.
 - **Plan:** (1) `TrackerRepository` with a Dexie guest version (DB v12: `dayLogs`, `habits`, `habitChecks`) and a server version over `/days/{date}/log` and `/habits`; (2) TanStack Query hooks whose saves take turns and build on the latest cached value, so quick taps never drop each other; (3) Trackers and Habits cards in Today's right column (stacked under the plan on phones); (4) the desktop grid gives extra height to its second row, so a tall right column no longer opens a gap above the to-dos.
@@ -1578,7 +1578,7 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### F-063: Send guest trackers and habits at sign-up
 
-- **Status:** review
+- **Status:** done
 - **Owner:** claude
 - **Source:** owner request 2026-12-15; backend B-063.
 - **Plan:** (1) `GuestTrackerRepository.exportAll` and `clearImported` (clears only rows unchanged since the snapshot); (2) the guest plan carries trackers, and a plan with only trackers is not empty; (3) `day_logs`, `habits` and `habit_checks` are sent only when there are rows, habits in the first call; (4) the reply must count every list that was sent, or nothing is cleared.
