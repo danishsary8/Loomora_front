@@ -75,3 +75,27 @@ describe('habits', () => {
     await expect(repo.saveHabits(many, DAY)).rejects.toThrow(ValidationError)
   })
 })
+
+describe('GuestTrackerRepository.getStats', () => {
+  it('fills every day in the range and counts ticks of habits the guest still has', async () => {
+    const walk = { id: crypto.randomUUID(), title: 'Walk' }
+    const gone = { id: crypto.randomUUID(), title: 'Gone' }
+    await repo.saveHabits([walk, gone], DAY)
+    await repo.setHabitDone(walk.id, DAY, true)
+    await repo.setHabitDone(gone.id, DAY, true)
+    await repo.saveHabits([walk], DAY)
+    await repo.saveLog(DAY, { water_glasses: 4, mood: 'okay', energy: 3 })
+    await repo.saveLog('2026-12-20', { water_glasses: 9, mood: null, energy: null })
+
+    expect(await repo.getStats('2026-12-14', NEXT)).toEqual({
+      from: '2026-12-14',
+      to: NEXT,
+      habits_total: 1,
+      days: [
+        { date: '2026-12-14', water_glasses: 0, mood: null, energy: null, habits_done: 0 },
+        { date: DAY, water_glasses: 4, mood: 'okay', energy: 3, habits_done: 1 },
+        { date: NEXT, water_glasses: 0, mood: null, energy: null, habits_done: 0 },
+      ],
+    })
+  })
+})

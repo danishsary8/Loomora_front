@@ -992,7 +992,32 @@
     "openHistory": "Focus history",
     "openHistoryHint": "Every session by day",
     "openNotes": "Notes",
-    "openNotesHint": "Ideas worth keeping"
+    "openNotesHint": "Ideas worth keeping",
+    "trackers": {
+      "title": "Trackers",
+      "water": "Water",
+      "energy": "Energy",
+      "mood": "Mood",
+      "habits": "Habits",
+      "chartLabel_one": "Water per day for {{count}} day; the same numbers are in the table below.",
+      "chartLabel_other": "Water per day for {{count}} days; the same numbers are in the table below.",
+      "goalLine": "Goal {{goal}}",
+      "barTip_one": "{{date}}: {{count}} glass",
+      "barTip_other": "{{date}}: {{count}} glasses",
+      "waterAverage": "{{value}} glasses a day",
+      "goalDays_one": "{{count}} day at the goal of {{goal}}",
+      "goalDays_other": "{{count}} days at the goal of {{goal}}",
+      "energyAverage": "{{value}} of 5 on average",
+      "mostly": "Mostly {{mood}}",
+      "habitsDone": "{{done}} of {{possible}} done",
+      "none": "Not logged yet",
+      "notLogged": "–",
+      "showTable": "Show as a table",
+      "tableLabel": "Trackers by day",
+      "columns": {
+        "date": "Date"
+      }
+    }
   },
   "notes": {
     "subtitle": "Capture standalone notes or attach them to a schedule block.",

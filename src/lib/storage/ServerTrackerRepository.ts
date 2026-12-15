@@ -26,4 +26,8 @@ export class ServerTrackerRepository implements TrackerRepository {
   setHabitDone(id: string, date: LocalDate, done: boolean) {
     return this.api.setHabitDone(id, date, done)
   }
+
+  getStats(from: LocalDate, to: LocalDate, signal?: AbortSignal) {
+    return this.api.getStats(from, to, signal)
+  }
 }
