@@ -54,6 +54,25 @@ describe('Insights trackers card', () => {
     expect(within(row).getByText('2')).toBeInTheDocument()
   })
 
+  it('shows no habit count in the table for someone with no habits', async () => {
+    const guest = renderGuestInsights()
+    await guest.trackers.saveLog(today, { water_glasses: 3, mood: 'good', energy: 2 })
+    guest.render()
+
+    const card = within(await screen.findByRole('region', { name: 'Trackers' }))
+    await userEvent.click(card.getByText('Show as a table'))
+    const table = within(card.getByRole('table', { name: 'Trackers by day' }))
+    const habitsColumn = table
+      .getAllByRole('columnheader')
+      .findIndex((cell) => cell.textContent === 'Habits')
+    const cells = table
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => within(row).getAllByRole('cell')[habitsColumn - 1]?.textContent)
+    expect(cells.length).toBeGreaterThan(0)
+    expect(new Set(cells)).toEqual(new Set(['–']))
+  })
+
   it('stays out of the way when nothing was tracked', async () => {
     renderGuestInsights().render()
     expect(await screen.findByText('No activity in this range yet')).toBeInTheDocument()
