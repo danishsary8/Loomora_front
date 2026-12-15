@@ -2,11 +2,13 @@
   "common": {
     "close": "Close",
     "appName": "Loomora",
+    "pageTitle": "{{page}} · {{app}}",
     "promise": "Plan your day, focus on it, and see how it really went.",
     "skipToContent": "Skip to content",
     "loading": "Loading…",
     "retry": "Try again",
     "clockInputHint": "Tap to choose a time, or type one.",
+    "clockInputHintTouch": "Tap to choose a time.",
     "comingSoon": "Coming soon",
     "cancel": "Cancel",
     "backHome": "Back to Loomora",
@@ -328,7 +330,9 @@
     "emptyTitle": "Nothing here yet",
     "emptyMessage": "This screen fills up as you use Loomora.",
     "errorTitle": "Something went wrong",
-    "errorMessage": "Please try again."
+    "errorMessage": "Please try again.",
+    "offlineTitle": "You are offline",
+    "offlineMessage": "Reconnect, then try again."
   },
   "intention": {
     "label": "Add an intention",
@@ -349,7 +353,7 @@
     "add": "Add intention",
     "listLabel": "Your intentions for today",
     "count": "{{count}} of {{max}}",
-    "full": "That's {{max}}. Finish or remove one to add another.",
+    "full": "That's {{max}}. Remove one to add another.",
     "edit": "Edit “{{text}}”",
     "editLabel": "Edit “{{text}}”",
     "remove": "Remove “{{text}}”"
@@ -384,6 +388,7 @@
     "list": "Your to-dos",
     "seeAll": "See all",
     "repeatsDaily": "Repeats daily",
+    "remindsAt": "Reminder {{time}}",
     "repeatsWeekly": "Repeats weekly: {{days}}",
     "overdue": "Overdue",
     "old": "Old",
@@ -397,7 +402,8 @@
     "undo": "Undo",
     "saveError": "Could not save. Please try again.",
     "progressTitle": "Today's progress",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "savedForLater": "“{{title}}” saved for {{day}}. It will show on Today that day."
   },
   "pushNotifications": {
     "group": "Reminders",
@@ -563,7 +569,8 @@
     "targets": "Copy to",
     "submit": "Copy",
     "copying": "Copying…",
-    "error": "Could not copy. Please try again."
+    "error": "Could not copy. Please try again.",
+    "done": "Copied {{from}} to {{to}}."
   },
   "nowNext": {
     "now": "Now",
@@ -864,9 +871,7 @@
     "resend": {
       "action": "Send the confirmation email again",
       "sending": "Sending…",
-      "sent": "We sent a new confirmation email. Check your inbox.",
-      "wait_one": "Too many tries. Try again in {{count}} minute.",
-      "wait_other": "Too many tries. Try again in {{count}} minutes."
+      "sent": "We sent a new confirmation email. Check your inbox."
     },
     "panel": {
       "title": "Less noise. More meaningful days.",
@@ -878,6 +883,8 @@
     "unauthorized": "Your session ended. Please sign in again.",
     "validation": "Some details need fixing. Check the form and try again.",
     "rateLimited": "Too many tries. Wait a minute and try again.",
+    "rateLimitedFor_one": "Too many tries. Try again in {{count}} minute.",
+    "rateLimitedFor_other": "Too many tries. Try again in {{count}} minutes.",
     "server": "Loomora is having trouble right now. Please try again in a moment.",
     "unexpected": "Something went wrong. Please try again."
   },
@@ -1015,7 +1022,7 @@
     "deleteLabel": "Delete note {{title}}",
     "editLabel": "Edit note {{title}}",
     "confirmDeleteTitle": "Delete this note?",
-    "confirmDeleteBody": "You can undo this deletion for 7 days.",
+    "confirmDeleteBody": "You can undo right after deleting.",
     "confirmDeleteAction": "Delete note",
     "deletedToast": "Note deleted.",
     "undo": "Undo",
@@ -1038,6 +1045,7 @@
       "bodyPlaceholder": "Write your note here…",
       "attachmentLabel": "Attach to schedule block",
       "standaloneOption": "Standalone (not attached)",
+      "blockOption": "{{title}} ({{days}} · {{start}} to {{end}})",
       "removedBlockOption": "Removed schedule block (keep link)",
       "dateLabel": "Occurrence date (optional)",
       "save": "Save note",
@@ -1192,7 +1200,7 @@
         "keywords": "reminder reminders remind alert notify notification time clock am pm alarm picker",
         "answer": [
           "Open More options on a to-do and use Remind me: pick a date, then tap the time field to open the clock.",
-          "Scroll the hour, minute and AM/PM wheels, or tap a quick pick like 9 AM, then tap Done. You can still type a time if you prefer.",
+          "Scroll the hour, minute and AM/PM wheels, or tap a quick pick like 9 AM, then tap Done. With a keyboard, you can also type a time.",
           "Reminders show inside Loomora while it is open, with Done, Snooze and Dismiss. Signed-in users can turn on push reminders in Profile to get them while Loomora is closed."
         ]
       },

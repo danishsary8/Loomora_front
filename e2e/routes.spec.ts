@@ -77,3 +77,32 @@ test('bottom nav does not cover the end of the page on phones', async ({ page },
   if (!nav || !lastCard) throw new Error('bottom nav or last card not rendered')
   expect(lastCard.y + lastCard.height).toBeLessThanOrEqual(nav.y)
 })
+
+test('bottom nav labels stay inside their own tab at 320 px and 200% text', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-375', 'The bottom nav is phone-only')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/today')
+  const nav = page.getByTestId('bottom-nav')
+  await expect(nav).toBeVisible()
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  await page.waitForFunction(
+    () =>
+      getComputedStyle(document.documentElement).fontSize === '32px' &&
+      !document.getAnimations().some((animation) => animation instanceof CSSTransition),
+  )
+
+  const spill = await nav.evaluate((element) =>
+    Array.from(element.querySelectorAll('a')).flatMap((link) => {
+      const tab = link.getBoundingClientRect()
+      const label = link.querySelector('span')?.getBoundingClientRect()
+      return label && (label.left < tab.left - 1 || label.right > tab.right + 1)
+        ? [link.textContent]
+        : []
+    }),
+  )
+  expect(spill, 'labels reaching past their tab').toEqual([])
+})

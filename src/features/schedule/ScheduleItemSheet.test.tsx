@@ -117,6 +117,29 @@ describe('add a schedule item', () => {
     expect(items[0]).toMatchObject({ title: 'Gym', days: [0, 1], category: 'health' })
   })
 
+  it('moves the end with the start, keeping the length, unless it would pass midnight', async () => {
+    await setup()
+    await userEvent.click(screen.getByRole('button', { name: 'open add' }))
+    const dialog = screen.getByRole('dialog', { name: 'Add to my schedule' })
+    const starts = within(dialog).getByLabelText('Starts')
+    const ends = within(dialog).getByLabelText('Ends')
+
+    fireEvent.change(starts, { target: { value: '16:00' } })
+    expect(ends).toHaveValue('17:00')
+    fireEvent.change(ends, { target: { value: '18:30' } })
+    fireEvent.change(starts, { target: { value: '17:00' } })
+    expect(ends).toHaveValue('19:30')
+    fireEvent.change(starts, { target: { value: '23:00' } })
+    expect(ends).toHaveValue('19:30')
+
+    fireEvent.change(starts, { target: { value: '16:00' } })
+    await fillTitle(dialog, 'Study')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Monday' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect((await repo.listItems())[0]).toMatchObject({ start_time: '16:00', end_time: '19:30' })
+  })
+
   it('shows translated messages for a missing title, no days and a bad time range', async () => {
     await setup()
     await userEvent.click(screen.getByRole('button', { name: 'open add' }))

@@ -1918,3 +1918,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 
 - **What changed:** `GuestSaveBanner` shows under the Today header for guests: the plan is only on this device, with Sign up and Sign in links. Closing it hides it until the next day (`loomora.guestBannerDismissedOn` in localStorage). The existing 3-check-off Save plan sheet is unchanged. Owner request, pushed straight to `v2-rebuild`. The quick-add confirm test now waits for the saved row instead of holding an element the list replaces.
 - **How it was verified:** lint, typecheck, knip, format; `npm test` 1072 passed (new banner case); Playwright `phone-375` 134/134. Screenshot at 375 px.
+
+### 2026-12-12 fix: a guest's repeating reminder keeps its local time across daylight saving
+
+- **What changed:** `GuestTodoRepository` moves the next copy's `remind_at` by the due-date distance in whole days in the guest's time zone (new `addDaysInZone` in `src/lib/date.ts`), so a 09:00 reminder stays 09:00 local after a daylight-saving change. Matches the backend branch of the same name and the updated DECISIONS I7.
+- **Decision:** the owner approved this on 2026-12-12; it replaces the earlier "UTC distance" reading (Q22 and the 2026-11 contract note).
+- **How it was verified:** new cases in `date.test.ts` and `GuestTodoRepository.test.ts` failed before the fix and pass; lint, knip, format, typecheck, `npm test` and the build pass.

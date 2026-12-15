@@ -64,11 +64,34 @@ describe('NotesPage (F-R4-02)', () => {
     // Delete and Undo.
     await userEvent.click(screen.getByRole('button', { name: 'Delete note Exam review' }))
     const confirm = await screen.findByRole('dialog', { name: 'Delete this note?' })
+    // Undo lives only in the toast after deleting; there is no list of deleted notes.
+    expect(confirm).toHaveTextContent('You can undo right after deleting.')
     await userEvent.click(within(confirm).getByRole('button', { name: 'Delete note' }))
     await waitFor(() => expect(screen.queryByText('Exam review')).not.toBeInTheDocument())
 
     await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
     expect(await screen.findByText('Exam review')).toBeInTheDocument()
+  })
+
+  it('keeps a note being written open when the backdrop is tapped by mistake', async () => {
+    renderRoute('/notes')
+    await userEvent.click(await screen.findByRole('button', { name: 'New note' }))
+    await screen.findByRole('dialog', { name: 'New note' })
+
+    // Nothing typed yet: a backdrop tap still closes it.
+    await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    await userEvent.click(screen.getByRole('button', { name: 'New note' }))
+    const sheet = await screen.findByRole('dialog', { name: 'New note' })
+    await userEvent.type(within(sheet).getByLabelText('Note (optional)'), 'Past papers on Friday')
+    await userEvent.click(screen.getByTestId('sheet-backdrop'))
+    expect(sheet).toBeInTheDocument()
+    expect(within(sheet).getByLabelText('Note (optional)')).toHaveValue('Past papers on Friday')
+
+    // Escape and the close button are deliberate, so they still close it.
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('pins, colors and tags guest notes, and filters by Pinned and by tag (F-R4-06)', async () => {
@@ -104,6 +127,30 @@ describe('NotesPage (F-R4-02)', () => {
     expect(screen.getByLabelText('Search notes')).toHaveValue('#home')
     expect(screen.getByText('Plain note')).toBeInTheDocument()
     expect(screen.queryByText('API ideas')).not.toBeInTheDocument()
+  })
+
+  it('lists schedule blocks by title and time, telling same-named ones apart by days and times', async () => {
+    const { db, repo } = createTestRepository()
+    const schedule = new GuestScheduleRepository({ db })
+    await schedule.create({ title: 'Gym', start_time: '07:00', end_time: '08:00', days: [0, 2] })
+    await schedule.create({ title: 'Gym', start_time: '18:00', end_time: '19:30', days: [5] })
+    await schedule.create({ title: 'Art', start_time: '12:00', end_time: '13:00', days: [3] })
+
+    renderRoute('/notes', repo, schedule, db)
+    await userEvent.click(await screen.findByRole('button', { name: 'New note' }))
+    const sheet = await screen.findByRole('dialog', { name: 'New note' })
+    const picker = within(sheet).getByLabelText('Attach to schedule block')
+
+    expect(
+      within(picker)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual([
+      'Standalone (not attached)',
+      'Art (Thu · 12:00 to 13:00)',
+      'Gym (Mon, Wed · 07:00 to 08:00)',
+      'Gym (Sat · 18:00 to 19:30)',
+    ])
   })
 
   it('refuses a sixth tag in the note sheet', async () => {
@@ -264,5 +311,25 @@ describe('NotesPage (F-R4-02)', () => {
     } finally {
       onLineSpy.mockRestore()
     }
+  })
+
+  it('narrows by tag as you type after #, without emptying the list first', async () => {
+    const { db, repo } = createTestRepository()
+    const schedule = new GuestScheduleRepository({ db })
+    const notesRepo = new GuestNoteRepository({ db })
+    await notesRepo.create({ id: crypto.randomUUID(), title: 'Revise algebra', tags: ['math'] })
+    await notesRepo.create({ id: crypto.randomUUID(), title: 'Gym plan', tags: ['health'] })
+
+    renderRoute('/notes', repo, schedule, db)
+    expect(await screen.findByText('Revise algebra')).toBeInTheDocument()
+    const search = screen.getByLabelText('Search notes')
+
+    await userEvent.type(search, '#')
+    expect(screen.getByText('Revise algebra')).toBeInTheDocument()
+    expect(screen.getByText('Gym plan')).toBeInTheDocument()
+
+    await userEvent.type(search, 'ma')
+    expect(screen.getByText('Revise algebra')).toBeInTheDocument()
+    expect(screen.queryByText('Gym plan')).not.toBeInTheDocument()
   })
 })

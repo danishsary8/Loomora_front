@@ -63,10 +63,11 @@ test('guest clock format and first weekday apply across pages and reload', async
     .click()
   await expect(sheet.getByLabel('Starts', { exact: true })).toHaveValue('2:30 PM')
   await expect(sheet.getByLabel('Ends', { exact: true })).toHaveValue('3:30 PM')
+  // Moving the start keeps the block's one-hour length.
   await sheet.getByLabel('Starts', { exact: true }).fill('2:45 pm')
   await sheet.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(sheet).toBeHidden()
-  await expect(page.getByText('2:45 PM to 3:30 PM')).toBeVisible()
+  await expect(page.getByText('2:45 PM to 3:45 PM')).toBeVisible()
 
   await page.getByRole('link', { name: 'Profile', exact: true }).click()
   await page.reload()
@@ -76,7 +77,7 @@ test('guest clock format and first weekday apply across pages and reload', async
   await page.getByRole('link', { name: 'Week', exact: true }).click()
   await expect(strip.getByRole('button').first()).toHaveAccessibleName('Sunday')
   await weekday('Sunday').press('Enter')
-  await expect(page.getByText('2:45 PM to 3:30 PM')).toBeVisible()
+  await expect(page.getByText('2:45 PM to 3:45 PM')).toBeVisible()
   expect(await width()).toBe(375)
   expect(errors).toEqual([])
 })

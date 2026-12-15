@@ -41,3 +41,11 @@ describe('searchGuide', () => {
     expect(match?.related.map(({ id }) => id)).not.toContain(match?.topic.id)
   })
 })
+
+describe('guide copy', () => {
+  it('promises typing a time only where a keyboard can type (time fields open no phone keyboard)', () => {
+    const answer = en.guide.topics.reminders.answer.join(' ')
+    expect(answer).not.toMatch(/You can still type a time/)
+    expect(answer).toMatch(/With a keyboard, you can also type a time\./)
+  })
+})

@@ -20,6 +20,8 @@ export type ScheduleTarget =
 export interface ScheduleItemSheetProps {
   open: boolean
   onClose: () => void
+  /** Called once a save goes through, before the sheet closes. */
+  onSaved?: (() => void) | undefined
   target: ScheduleTarget
   /** Called for Delete; the host runs it with `useUndoableDelete`. */
   onDelete?: (request: DeleteRequest) => void
@@ -36,13 +38,25 @@ const NEW_ITEM_DEFAULTS: ScheduleFormValues = {
 }
 
 /** S7 Add / edit a schedule item. From Today it first asks "Only today" or "All repeats". */
-export function ScheduleItemSheet({ open, onClose, target, onDelete }: ScheduleItemSheetProps) {
+export function ScheduleItemSheet({
+  open,
+  onClose,
+  onSaved,
+  target,
+  onDelete,
+}: ScheduleItemSheetProps) {
   const { t } = useTranslation()
   const titleRef = useRef<HTMLInputElement>(null)
   const title = target.type === 'create' ? t('scheduleForm.addTitle') : t('scheduleForm.editTitle')
   return (
     <Sheet open={open} onClose={onClose} title={title} initialFocusRef={titleRef}>
-      <SheetBody target={target} onClose={onClose} onDelete={onDelete} titleRef={titleRef} />
+      <SheetBody
+        target={target}
+        onClose={onClose}
+        onSaved={onSaved}
+        onDelete={onDelete}
+        titleRef={titleRef}
+      />
     </Sheet>
   )
 }
@@ -51,9 +65,10 @@ export function ScheduleItemSheet({ open, onClose, target, onDelete }: ScheduleI
 function SheetBody({
   target,
   onClose,
+  onSaved,
   onDelete,
   titleRef,
-}: Pick<ScheduleItemSheetProps, 'target' | 'onClose' | 'onDelete'> & {
+}: Pick<ScheduleItemSheetProps, 'target' | 'onClose' | 'onSaved' | 'onDelete'> & {
   titleRef: RefObject<HTMLInputElement>
 }) {
   const { t } = useTranslation()
@@ -129,6 +144,7 @@ function SheetBody({
         patch: { title: values.title, ...times, days: values.days, ...category },
       })
     }
+    onSaved?.()
     onClose()
   }
 

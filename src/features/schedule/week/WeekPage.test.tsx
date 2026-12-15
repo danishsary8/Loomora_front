@@ -119,6 +119,19 @@ describe('Week screen', () => {
       expect(within(day('Wednesday')).queryByText('Lecture')).not.toBeInTheDocument()
     })
 
+    it('confirms where the day was copied, in week order, once the sheet closes', async () => {
+      await seed('Lecture', [0])
+      await openWeek()
+      await userEvent.click(await screen.findByRole('button', { name: 'Copy Monday to…' }))
+      const sheet = screen.getByRole('dialog', { name: 'Copy Monday to…' })
+      await userEvent.click(within(sheet).getByRole('button', { name: 'Friday' }))
+      await userEvent.click(within(sheet).getByRole('button', { name: 'Tuesday' }))
+      await userEvent.click(within(sheet).getByRole('button', { name: 'Copy' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      const note = await screen.findByText('Copied Monday to Tuesday and Friday.')
+      expect(note.closest('[role="status"]')).not.toBeNull()
+    })
+
     it('is offered only on days that have items', async () => {
       await seed('Lecture', [0])
       await openWeek()

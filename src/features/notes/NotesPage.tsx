@@ -96,9 +96,10 @@ function NotesPageSession() {
       if (filter === 'pinned' && !note.pinned) return false
       if (filter === 'standalone' && note.schedule_item_id !== null) return false
       if (filter === 'attached' && note.schedule_item_id === null) return false
-      if (!query) return true
-      // "#tag" (from a tag chip) matches that tag exactly; plain text also searches tags.
-      if (query.startsWith('#')) return note.tags.includes(query.slice(1))
+      // "#ta" narrows to tags starting with "ta" as you type; plain text also searches tags.
+      const tagQuery = query.startsWith('#') ? query.slice(1) : null
+      if (!query || tagQuery === '') return true
+      if (tagQuery !== null) return note.tags.some((tag) => tag.startsWith(tagQuery))
       const blockTitle = note.schedule_item_id
         ? (scheduleById.get(note.schedule_item_id)?.title ?? '')
         : ''
@@ -306,10 +307,11 @@ function NotesPageSession() {
                 return (
                   <li key={note.id}>
                     <Card tone={note.color ?? 'paper'}>
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-start justify-between gap-2">
+                      {/* A container, so with large text the title moves under the actions and the icon hides. */}
+                      <div className="flex flex-col gap-2 [container-type:inline-size]">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
                           <NoteIcon color={note.color} />
-                          <h2 className="flex min-w-0 flex-1 items-start justify-between gap-2 self-center font-heading text-base font-semibold text-ink [overflow-wrap:anywhere]">
+                          <h2 className="flex min-w-0 flex-1 items-start justify-between gap-2 self-center font-heading [@container(max-width:13rem)]:order-last [@container(max-width:13rem)]:basis-full text-base font-semibold text-ink [overflow-wrap:anywhere]">
                             <span className="min-w-0">{headingText}</span>
                             {note.pinned && (
                               <PinIcon
@@ -320,7 +322,7 @@ function NotesPageSession() {
                               />
                             )}
                           </h2>
-                          <div className="-mr-1.5 -mt-1 flex shrink-0 items-center">
+                          <div className="-mr-1.5 -mt-1 ml-auto flex shrink-0 items-center">
                             <button
                               type="button"
                               aria-label={t('notes.editLabel', { title: headingText })}
@@ -467,7 +469,7 @@ function NoteIcon({ color }: { color: NoteColor | null }) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-9 shrink-0 place-items-center rounded-md bg-paper/85 shadow-soft-sm',
+        'grid size-9 shrink-0 place-items-center rounded-md bg-paper/85 shadow-soft-sm [@container(max-width:13rem)]:hidden',
         CATEGORY_TONES[color ?? 'other'].icon,
       )}
     >

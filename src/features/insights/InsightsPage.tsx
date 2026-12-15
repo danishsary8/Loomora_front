@@ -580,7 +580,7 @@ function MetricTile({
         {value}
       </p>
       {detail && (
-        <p className="text-[11px] font-medium tabular-nums text-ink/75 [overflow-wrap:anywhere]">
+        <p className="text-[0.6875rem] font-medium tabular-nums text-ink/75 [overflow-wrap:anywhere]">
           {detail}
         </p>
       )}

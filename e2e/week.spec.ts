@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 // The day strip replaces the 7 columns below 768 px (tailwind md).
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768
@@ -139,4 +140,137 @@ test('768 px shows a two-column overview; 1440 px shows the whole week as a time
     await expect(day).toBeVisible()
     await expect(day.getByRole('button', { name: /^Edit Interdisciplinary/ })).toBeVisible()
   }
+})
+
+test('a long title in a one-hour block still leaves its time visible in the desktop grid', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Evening run with the neighbourhood running club')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+
+  const block = page
+    .getByRole('region', { name: 'Monday', exact: true })
+    .getByRole('button', { name: /^Edit Evening run/ })
+  const time = block.getByText(/\d{2}:\d{2} to \d{2}:\d{2}/)
+  const [blockBox, timeBox] = await Promise.all([block.boundingBox(), time.boundingBox()])
+  if (!blockBox || !timeBox) throw new Error('block or time not rendered')
+  expect(timeBox.y + timeBox.height).toBeLessThanOrEqual(blockBox.y + blockBox.height)
+})
+
+// Phones with large text (Android text scaling, browser zoom) reach 200% root text.
+test('a day with a block has no sideways scroll at 320 px and 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Morning class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page
+    .getByRole('group', { name: 'Days of the week' })
+    .getByRole('button', { name: 'Monday', exact: true })
+    .click()
+  await expect(
+    page.getByRole('region', { name: 'Monday' }).getByText('Morning class'),
+  ).toBeVisible()
+
+  await setTextScale(page, 2)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow, 'overflow at 320px 200% text').toBe(0)
+})
+
+test('block titles keep room to read in the 768 px week overview', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Math class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  await page.getByRole('button', { name: 'Week overview' }).click()
+
+  const title = page.getByRole('region', { name: 'Monday' }).getByText('Math class')
+  await expect(title).toBeVisible()
+  // One line: the title column is not squeezed down to a letter or two.
+  const box = await title.boundingBox()
+  if (!box) throw new Error('block title not rendered')
+  const lineHeight = await title.evaluate((element) =>
+    parseFloat(getComputedStyle(element).lineHeight),
+  )
+  expect(box.height, 'Math class fits on one line').toBeLessThan(lineHeight * 1.5)
+})
+
+test('a block title grows with the reader’s text size', async ({ page }) => {
+  await page.goto('/week')
+  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+  await sheet.getByLabel('Title').fill('Morning class')
+  await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
+  await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(sheet).toBeHidden()
+  if (isPhone(page)) {
+    await page
+      .getByRole('group', { name: 'Days of the week' })
+      .getByRole('button', { name: 'Monday', exact: true })
+      .click()
+  }
+  const title = page.getByRole('region', { name: 'Monday' }).getByText('Morning class')
+  const titleSize = () =>
+    title.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
+
+  const normal = await titleSize()
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  await expect.poll(titleSize).toBe(normal * 2)
+})
+
+test('overlapping blocks never stack their titles letter by letter in the desktop grid', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/today')
+  for (const line of [
+    'Mathematics 9am-10am mon',
+    'Physics lab 9am-10am mon',
+    'Chemistry 9:30am-10:30am mon',
+    'Biology review 9am-11am mon',
+  ]) {
+    await page.getByLabel('Quick add').fill(line)
+    await page.getByLabel('Quick add').press('Enter')
+    const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(sheet).toBeHidden()
+  }
+  await page.goto('/week')
+  const monday = page.getByRole('region', { name: 'Monday', exact: true })
+  const cards = monday.getByRole('button', { name: /^Edit / })
+  await expect(cards).toHaveCount(4)
+
+  // Each title keeps to one line: a narrow lane cuts it short instead of breaking every letter.
+  const titleLines = await cards.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const title = button.querySelector('span span span')
+      if (!(title instanceof HTMLElement)) return -1
+      return Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight))
+    }),
+  )
+  expect(titleLines).toEqual([1, 1, 1, 1])
+
+  // Pointing at a narrow block widens it so the whole title can be read.
+  const biology = monday.getByRole('button', { name: /^Edit Biology review/ })
+  await biology.hover()
+  await expect
+    .poll(async () => (await biology.boundingBox())?.width ?? 0)
+    .toBeGreaterThanOrEqual(112)
 })

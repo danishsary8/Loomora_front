@@ -19,7 +19,7 @@ import { localReminderValue, reminderInstant } from '@/features/reminders/remind
 import { useSession } from '@/lib/api'
 import { DayToggle } from '@/features/schedule/DayToggle'
 import type { Weekday } from '@/features/schedule/types'
-import { parseWallTime, WEEKDAYS } from '@/lib/time/time'
+import { orderedWeekdays, parseWallTime, WEEKDAYS } from '@/lib/time/time'
 import { useTimePreferences } from '@/lib/time/useTimePreferences'
 import { Field } from '@/components/ui/Field'
 import { fieldClasses } from '@/components/ui/fieldClasses'
@@ -55,11 +55,22 @@ export interface TodoDraft {
 interface AddTodoSheetProps {
   open: boolean
   onClose: () => void
+  /** Called once a save goes through, before the sheet closes. */
+  onSaved?: (() => void) | undefined
   today: LocalDate
   target: TodoSheetTarget
+  /** Called with a new top-level to-do's title and due date once it is saved. */
+  onCreated?: ((todo: { title: string; due_date: LocalDate | null }) => void) | undefined
 }
 
-export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps) {
+export function AddTodoSheet({
+  open,
+  onClose,
+  onSaved,
+  today,
+  target,
+  onCreated,
+}: AddTodoSheetProps) {
   const { t } = useTranslation()
   const { values: preferences } = useTimePreferences()
   const titleRef = useRef<HTMLInputElement>(null)
@@ -158,14 +169,16 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
     }
     const reminderTime =
       reminderDraft === undefined ? savedLocalReminder.slice(11) : parseWallTime(reminderDraft)
-    const reminder = reminderDate && reminderTime ? `${reminderDate}T${reminderTime}` : ''
+    // A time alone reminds on the due date, or today when there is none.
+    const reminderDay = reminderDate || (reminderTime ? dueDate || today : '')
+    const reminder = reminderDay && reminderTime ? `${reminderDay}T${reminderTime}` : ''
     const remindAt =
       reminder === savedLocalReminder ? savedReminder : reminderInstant(reminder, timeZone)
     const invalidDate = reminderDateRef.current?.validity.badInput
     if (!subtask && (invalidDate || (hasReminder && !remindAt))) {
       setShowAdvanced(true)
       setReminderError(true)
-      const field = invalidDate || !reminderDate ? reminderDateRef : reminderTimeRef
+      const field = invalidDate || !reminderDay ? reminderDateRef : reminderTimeRef
       field.current?.focus()
       return
     }
@@ -195,15 +208,22 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
     }
     // Online accounts: the list updates at once and the save finishes in the background.
     // Offline, the sheet keeps the draft, since nothing reaches the account until reconnect.
+    const announceCreated = () => {
+      if (target.type === 'create') onCreated?.({ title: title.trim(), due_date: dueDate || null })
+    }
     if (signedIn && onlineManager.isOnline()) {
       if (existing) update.mutate({ id: existing.id, patch: fields })
       else create.mutate(input)
+      onSaved?.()
+      announceCreated()
       onClose()
       return
     }
     try {
       if (existing) await update.mutateAsync({ id: existing.id, patch: fields })
       else await create.mutateAsync(input)
+      onSaved?.()
+      announceCreated()
       onClose()
     } catch (error) {
       if (error instanceof ValidationError && error.field === 'title') {
@@ -238,13 +258,13 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
         label={t('todoForm.priority')}
         className="py-3 first:pt-0 last:pb-0"
       >
-        <Field label={t('todoForm.priority')}>
+        <Field label={t('todoForm.priority')} labelHidden>
           {(field) => (
             <select
               {...field}
               value={priority}
               onChange={(event) => setPriority(event.target.value as Priority)}
-              className={cn('min-h-touch motion-reduce:transition-none', fieldClasses())}
+              className={cn('motion-reduce:transition-none', fieldClasses())}
             >
               {PRIORITIES.map((value) => (
                 <option key={value} value={value}>
@@ -263,6 +283,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
         <Textarea
           ref={notesRef}
           label={t('todoForm.notes')}
+          labelHidden
           placeholder={t('todoForm.notesPlaceholder')}
           hint={notesError ? undefined : notesLimit}
           error={notesError}
@@ -426,7 +447,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                       label={t('todoForm.repeat')}
                       className="gap-2.5 py-3"
                     >
-                      <Field label={t('todoForm.repeat')} error={repeatErrorMessage}>
+                      <Field label={t('todoForm.repeat')} labelHidden error={repeatErrorMessage}>
                         {(field) => (
                           <select
                             ref={repeatRef}
@@ -439,7 +460,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                               if (mode === 'none') setDueDateError(false)
                             }}
                             className={cn(
-                              'min-h-touch motion-reduce:transition-none',
+                              'motion-reduce:transition-none',
                               fieldClasses(repeatErrorMessage),
                             )}
                           >
@@ -455,7 +476,7 @@ export function AddTodoSheet({ open, onClose, today, target }: AddTodoSheetProps
                             {t('todoForm.repeatDays')}
                           </legend>
                           <div className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-3">
-                            {WEEKDAYS.map((day) => {
+                            {orderedWeekdays(preferences.week_starts_on).map((day) => {
                               const label = t(`weekdays.long.${day}`)
                               return (
                                 <DayToggle

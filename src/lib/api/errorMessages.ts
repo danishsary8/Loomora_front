@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { ApiError } from './errors'
 
 type ErrorKind = 'network' | 'unauthorized' | 'validation' | 'rateLimited' | 'server' | 'unexpected'
@@ -24,4 +25,18 @@ export function errorKind(error: unknown): ErrorKind {
 
 export function errorMessageKey(error: unknown): (typeof ERROR_MESSAGE_KEYS)[ErrorKind] {
   return ERROR_MESSAGE_KEYS[errorKind(error)]
+}
+
+/** Whole minutes a 429 asks to wait, from its `Retry-After`; undefined when it gives none. */
+export function rateLimitWaitMinutes(error: unknown): number | undefined {
+  if (!(error instanceof ApiError) || !error.isRateLimited || !error.retryAfter) return undefined
+  return Math.ceil(error.retryAfter / 60)
+}
+
+/** The text people see for a failure: the exact wait for a timed 429, else the kind's message. */
+export function errorMessage(t: TFunction, error: unknown): string {
+  const minutes = rateLimitWaitMinutes(error)
+  return minutes === undefined
+    ? t(errorMessageKey(error))
+    : t('errors.rateLimitedFor', { count: minutes })
 }

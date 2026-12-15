@@ -5,22 +5,30 @@ import { fieldClasses } from './fieldClasses'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string
+  labelHidden?: boolean
   hint?: string
   error?: string
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, hint, error, id, className, rows = 4, ...rest },
+  { label, labelHidden, hint, error, id, className, rows = 4, ...rest },
   ref,
 ) {
   return (
-    <Field label={label} hint={hint} error={error} id={id} className={className}>
+    <Field
+      label={label}
+      labelHidden={labelHidden}
+      hint={hint}
+      error={error}
+      id={id}
+      className={className}
+    >
       {(field) => (
         <textarea
           ref={ref}
           rows={rows}
           {...field}
-          className={cn('min-h-touch py-2', fieldClasses(error))}
+          className={cn('py-2', fieldClasses(error))}
           {...rest}
         />
       )}

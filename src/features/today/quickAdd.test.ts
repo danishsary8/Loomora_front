@@ -37,6 +37,39 @@ describe('parseQuickAdd', () => {
     expect(parse('Shift 10pm Fri-Mon')).toMatchObject({ days: [0, 4, 5, 6], end_time: '23:00' })
   })
 
+  it('finds the time after a plain number in the title', () => {
+    expect(parse('Read 2 chapters 8pm weekdays')).toEqual({
+      kind: 'schedule',
+      title: 'Read 2 chapters',
+      start_time: '20:00',
+      end_time: '21:00',
+      days: [0, 1, 2, 3, 4],
+    })
+    expect(parse('Room 4 study 3-4pm wed')).toMatchObject({
+      kind: 'schedule',
+      title: 'Room 4 study',
+      start_time: '15:00',
+      end_time: '16:00',
+    })
+  })
+
+  it('drops joining words that belonged to the time or days', () => {
+    expect(parse('Gym at 6pm mon')).toMatchObject({ kind: 'schedule', title: 'Gym' })
+    expect(parse('Gym 7am every monday')).toMatchObject({ kind: 'schedule', title: 'Gym' })
+    expect(parse('Yoga 7AM weekdays and sat')).toMatchObject({
+      title: 'Yoga',
+      days: [0, 1, 2, 3, 4, 5],
+    })
+    expect(parse('Gym at 6pm with Tom on mon')).toMatchObject({ title: 'Gym with Tom' })
+    expect(parse('Do taxes by fri')).toMatchObject({ kind: 'todo', title: 'Do taxes' })
+    expect(parse('Call mom on tomorrow')).toMatchObject({ kind: 'todo', title: 'Call mom' })
+  })
+
+  it('keeps joining words that are part of the title', () => {
+    expect(parse('Look at the plan tomorrow')).toMatchObject({ title: 'Look at the plan' })
+    expect(parse('Salt and pepper mon')).toMatchObject({ title: 'Salt and pepper' })
+  })
+
   it('caps the default end time at the end of the day', () => {
     expect(parse('Late 11:30pm Sat')).toMatchObject({ start_time: '23:30', end_time: '23:59' })
   })

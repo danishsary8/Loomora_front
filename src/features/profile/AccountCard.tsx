@@ -11,7 +11,6 @@ import { authApi, useSession, type User } from '@/lib/api'
 import type { UpdateMeInput } from '@/lib/api/types'
 import { fieldClasses } from '@/components/ui/fieldClasses'
 import { Field } from '@/components/ui/Field'
-import { cn } from '@/lib/cn'
 import type { TimePreferences } from '@/lib/time/time'
 import { useTimePreferences } from '@/lib/time/useTimePreferences'
 import { PreferenceFields, PreferencesLoadStatus, SavedStatus } from './PreferenceFields'
@@ -108,7 +107,7 @@ export function AccountCard({ user }: { user: User }) {
           {(field) => (
             <select
               {...field}
-              className={cn('min-h-touch', fieldClasses(fieldErrors.timezone))}
+              className={fieldClasses(fieldErrors.timezone)}
               disabled={saving}
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}

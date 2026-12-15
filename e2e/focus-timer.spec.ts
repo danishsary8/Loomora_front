@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test'
 import type { FocusSession, FocusSessionInput } from '../src/features/focus/types'
+import { resizeViewport, setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block' })
 
@@ -64,16 +65,14 @@ test('fits the Elemental layout at six widths with normal and doubled text', asy
   await page.getByRole('radio', { name: 'Custom' }).click()
 
   async function checkWidths() {
-    for (const scale of [100, 200]) {
-      await page.evaluate((scale) => {
-        document.documentElement.style.fontSize = scale + '%'
-      }, scale)
+    for (const scale of [1, 2] as const) {
+      await setTextScale(page, scale)
       for (const width of [320, 375, 390, 768, 1024, 1440]) {
-        await page.setViewportSize({ width, height: 812 })
+        await resizeViewport(page, width, 812)
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - innerWidth,
         )
-        expect(overflow, `${width}px at ${scale}% text size`).toBeLessThanOrEqual(0)
+        expect(overflow, `${width}px at ${scale * 100}% text size`).toBeLessThanOrEqual(0)
         const controls = page.locator('#main form :is(button, select, input)')
         const minimumSizes = await controls.evaluateAll((elements) =>
           elements.map((element) => {
@@ -83,9 +82,9 @@ test('fits the Elemental layout at six widths with normal and doubled text', asy
         )
         expect(
           Math.min(...minimumSizes),
-          `Touch targets at ${width}px and ${scale}%`,
+          `Touch targets at ${width}px and ${scale * 100}%`,
         ).toBeGreaterThanOrEqual(44)
-        if (width >= 768 || scale !== 200) continue
+        if (width >= 768 || scale !== 2) continue
         const primary = page.locator('#main button[type="submit"]')
         const mobileNav = page.getByRole('navigation').filter({ visible: true })
         await primary.focus()
@@ -101,7 +100,7 @@ test('fits the Elemental layout at six widths with normal and doubled text', asy
                 throw new Error('The primary control and mobile navigation must be visible')
               return Math.min(box.y, nav.y - box.y - box.height)
             },
-            { message: `Primary control at ${width}px and ${scale}% text size` },
+            { message: `Primary control at ${width}px and ${scale * 100}% text size` },
           )
           .toBeGreaterThanOrEqual(0)
         await primary.blur()
@@ -713,4 +712,54 @@ test('plays a countdown chime once, honors keyboard mute, and stays silent after
   await page.getByRole('button', { name: 'End early' }).click()
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
   expect(await audio()).toEqual({ contexts: 1, tones: 0 })
+})
+
+for (const viewport of [
+  { width: 360, height: 640 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 1024, height: 768 },
+  { width: 1366, height: 1024 },
+]) {
+  test(`Start is in reach without scrolling at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/focus')
+    const start = await page.getByRole('button', { name: 'Start', exact: true }).boundingBox()
+    if (!start) throw new Error('Start button is not on screen')
+    // Phones have a bottom nav to clear; wider screens put the nav in a sidebar.
+    const bottomNav = page.getByRole('navigation', { name: 'Main' }).last()
+    const nav = await bottomNav.boundingBox()
+    const reach = nav && nav.y > viewport.height / 2 ? nav.y : viewport.height
+
+    expect(start.y).toBeGreaterThanOrEqual(0)
+    expect(start.y + start.height).toBeLessThanOrEqual(reach)
+  })
+}
+
+test('Focus choices keep whole words at 320 px and 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 })
+  await page.goto('/focus')
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible()
+  await setTextScale(page, 2)
+
+  const lineCount = (name: string) =>
+    page.evaluate((label) => {
+      const main = document.querySelector('#main')
+      if (!main) return -1
+      const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        if (node.textContent?.trim() !== label) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return new Set(Array.from(range.getClientRects()).map((rect) => Math.round(rect.top))).size
+      }
+      return -1
+    }, name)
+
+  for (const label of ['Countdown', 'Stopwatch', 'Custom']) {
+    expect(await lineCount(label), `${label} on one line`).toBe(1)
+  }
 })

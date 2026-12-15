@@ -1,12 +1,16 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { AppProviders } from '@/app/AppProviders'
+import { useSession } from '@/lib/api'
+import { makeTokenResponse, makeUser } from '@/test/apiMocks'
 import { createQueryClient } from '@/app/queryClient'
 import { GuestDatabase } from '@/lib/storage/db'
 import { GuestTodoRepository } from '@/lib/storage'
 import type { Todo } from '@/features/todos/types'
+import { deviceTimeZone } from '@/features/auth/timezone'
+import { reminderInstant } from '@/features/reminders/reminderTime'
 import { AddTodoSheet, type TodoSheetTarget } from './AddTodoSheet'
 
 const TODAY = '2026-10-26'
@@ -34,6 +38,18 @@ function renderSheet(target: TodoSheetTarget, onClose = vi.fn()) {
 }
 
 describe('AddTodoSheet progressive disclosure & accessibility', () => {
+  it('names each extra option once on screen, keeping the field label for screen readers', async () => {
+    renderSheet({ type: 'create' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'More options' }))
+
+    for (const name of ['Repeat', 'Priority', 'Notes']) {
+      const shown = dialog.getAllByText(name).filter((element) => !element.closest('.sr-only'))
+      expect(shown, name).toHaveLength(1)
+      expect(dialog.getByLabelText(name)).toBeVisible()
+    }
+  })
+
   it('starts with advanced fields collapsed on quick add and tracks active count', async () => {
     renderSheet({ type: 'create' })
     const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
@@ -112,4 +128,58 @@ describe('AddTodoSheet progressive disclosure & accessibility', () => {
     expect(dialog.getByLabelText('Priority')).toBeVisible()
     expect(dialog.getByLabelText('Notes')).toBeVisible()
   })
+})
+
+describe('AddTodoSheet reminder with only a time', () => {
+  it('reminds on the due date when only a reminder time is chosen', async () => {
+    renderSheet({ type: 'create' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+    const user = userEvent.setup()
+    await user.type(dialog.getByLabelText('Title'), 'Call mom')
+    await user.clear(dialog.getByLabelText('Due date (optional)'))
+    await user.type(dialog.getByLabelText('Due date (optional)'), '2026-10-28')
+    await user.click(dialog.getByRole('button', { name: 'More options' }))
+    fireEvent.change(dialog.getByLabelText('Reminder time'), { target: { value: '20:30' } })
+    await user.click(dialog.getByRole('button', { name: 'Add' }))
+
+    await vi.waitFor(async () => expect(await repo.listAll()).toHaveLength(1))
+    const [todo] = await repo.listAll()
+    expect(todo?.remind_at).toBe(reminderInstant('2026-10-28T20:30', deviceTimeZone()))
+  })
+
+  it('reminds today when only a time is chosen and there is no due date', async () => {
+    renderSheet({ type: 'create' })
+    const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+    const user = userEvent.setup()
+    await user.type(dialog.getByLabelText('Title'), 'Call mom')
+    await user.click(dialog.getByRole('button', { name: 'No due date' }))
+    await user.click(dialog.getByRole('button', { name: 'More options' }))
+    fireEvent.change(dialog.getByLabelText('Reminder time'), { target: { value: '20:30' } })
+    await user.click(dialog.getByRole('button', { name: 'Add' }))
+
+    await vi.waitFor(async () => expect(await repo.listAll()).toHaveLength(1))
+    const [todo] = await repo.listAll()
+    expect(todo?.remind_at).toBe(reminderInstant(`${TODAY}T20:30`, deviceTimeZone()))
+  })
+})
+
+it('lists repeat days from the weekday the user starts their week on', async () => {
+  const user = makeUser({ time_format: '24h', week_starts_on: 7, survey_done: true })
+  useSession.getState().signIn(makeTokenResponse(user))
+  renderSheet({ type: 'create' })
+  const dialog = within(screen.getByRole('dialog', { name: 'Add a to-do' }))
+
+  await userEvent.click(dialog.getByRole('button', { name: 'More options' }))
+  await userEvent.selectOptions(dialog.getByRole('combobox', { name: 'Repeat' }), 'weekly')
+  const days = within(dialog.getByRole('group', { name: 'Repeat on' })).getAllByRole('button')
+
+  expect(days.map((day) => day.textContent)).toEqual([
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ])
 })

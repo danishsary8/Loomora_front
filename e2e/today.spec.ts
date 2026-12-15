@@ -1,23 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-
-/** How many to-dos are saved as done in the guest database. */
-function countDoneTodos(page: Page): Promise<number> {
-  return page.evaluate(
-    () =>
-      new Promise<number>((resolve, reject) => {
-        const open = indexedDB.open('loomora-guest')
-        open.onerror = () => reject(open.error)
-        open.onsuccess = () => {
-          const read = open.result.transaction('todos').objectStore('todos').getAll()
-          read.onerror = () => reject(read.error)
-          read.onsuccess = () => {
-            open.result.close()
-            resolve((read.result as { done_at: string | null }[]).filter((t) => t.done_at).length)
-          }
-        }
-      }),
-  )
-}
+import { countDoneTodos } from './guestDb'
 
 // F-006 done-when: add a to-do, check it off, reload, it is still there (guest, IndexedDB).
 test('guest adds a to-do, checks it off, and it survives a reload', async ({ page }) => {
@@ -143,3 +125,76 @@ test('guest deletes a to-do, undo restores it, and delete without undo keeps it 
   await page.reload()
   await expect(checkbox).toBeHidden()
 })
+
+/** True when the element is fully on screen above the phone bottom nav. */
+async function isInReach(page: Page, name: string, role: 'button' | 'checkbox'): Promise<boolean> {
+  const box = await page.getByRole(role, { name }).first().boundingBox()
+  const nav = await page.getByTestId('bottom-nav').boundingBox()
+  if (!box || !nav) throw new Error(`${name} or the bottom nav is not rendered`)
+  return box.y >= 0 && box.y + box.height <= nav.y
+}
+
+test('a first-time guest on a small phone sees both first actions without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/today')
+  await expect(page.getByRole('button', { name: 'Add to my schedule' })).toBeVisible()
+
+  expect(await isInReach(page, 'Add a to-do', 'button')).toBe(true)
+  expect(await isInReach(page, 'Add to my schedule', 'button')).toBe(true)
+})
+
+test('a guest with to-dos sees the first one without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/today')
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  await page.getByRole('dialog').getByLabel('Title').fill('Buy rice')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, 0))
+
+  expect(await isInReach(page, 'Buy rice', 'checkbox')).toBe(true)
+})
+
+test('the end of the page scrolls clear of the floating +', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/today')
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  await page.getByRole('dialog').getByLabel('Title').fill('Buy rice')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+
+  const signIn = await page.getByRole('link', { name: 'Sign in' }).boundingBox()
+  const fab = await page.getByRole('button', { name: 'Add a to-do' }).boundingBox()
+  if (!signIn || !fab) throw new Error('Sign in or floating + not rendered')
+  expect(signIn.y + signIn.height).toBeLessThanOrEqual(fab.y)
+})
+
+// A to-do title stays readable in the narrow Today column of a landscape tablet.
+for (const viewport of [
+  { width: 1024, height: 768 },
+  { width: 1024, height: 1366 },
+  { width: 360, height: 640 },
+]) {
+  test(`to-do titles keep room to read at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/today')
+    await page.getByRole('button', { name: 'Add a to-do' }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'Add a to-do' })
+    await sheet.getByLabel('Title').fill('Read chapter 4 of Biology')
+    await sheet.getByRole('button', { name: 'Add', exact: true }).click()
+    await expect(sheet).toBeHidden()
+
+    // The column the title wraps in, not the wrapped text itself.
+    const column = await page
+      .getByText('Read chapter 4 of Biology')
+      .locator('xpath=..')
+      .boundingBox()
+    if (!column) throw new Error('to-do title is not on screen')
+    expect(column.width).toBeGreaterThanOrEqual(100)
+  })
+}

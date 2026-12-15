@@ -65,7 +65,7 @@ export function LandingPage() {
               <p className="max-w-md text-lg font-medium leading-relaxed text-ink/90">
                 {t('common.promise')}
               </p>
-              <p className="max-w-md text-[15px] leading-relaxed text-muted">
+              <p className="max-w-md text-[0.9375rem] leading-relaxed text-muted">
                 {t('landing.heroBody')}
               </p>
             </div>
@@ -121,7 +121,7 @@ export function LandingPage() {
                     <h3 className="text-lg font-semibold leading-snug tracking-tight text-ink">
                       {t(`landing.highlights.${id}.title`)}
                     </h3>
-                    <p className="text-[15px] leading-relaxed text-ink/80">
+                    <p className="text-[0.9375rem] leading-relaxed text-ink/80">
                       {t(`landing.highlights.${id}.body`)}
                     </p>
                   </div>

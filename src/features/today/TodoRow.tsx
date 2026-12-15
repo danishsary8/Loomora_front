@@ -3,10 +3,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClickSpark } from '@/components/reactbits/ClickSpark'
 import { Checkbox, Chip, iconActionClass } from '@/components/ui'
-import { PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/icons'
+import { BellIcon, PencilIcon, PlusIcon, RepeatIcon, TrashIcon } from '@/components/ui/icons'
+import { useClockDisplay } from '@/lib/time/useTimePreferences'
 import { isPendingTodo } from '@/features/todos/optimisticTodo'
 import type { Priority, TodayTodo } from '@/features/todos/types'
 import { cn } from '@/lib/cn'
+import { focusNeighbourRow } from '@/lib/focusNeighbourRow'
 import { listStaggerItem } from '@/styles/motion'
 import { colors } from '@/styles/tokens'
 import { DoneStamp } from './DoneStamp'
@@ -48,6 +50,9 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
         : null
   const total = todo.subtasks.length
   const completed = todo.subtasks.filter(({ done_at }) => done_at !== null).length
+  const { instant } = useClockDisplay()
+  // A pending reminder, so the row confirms one was set. Done or dismissed ones no longer fire.
+  const reminder = !done && todo.remind_at && !todo.remind_dismissed_at ? todo.remind_at : null
   const hasMeta = !child || todo.priority !== 'normal' || todo.overdue || todo.old
 
   return (
@@ -75,7 +80,8 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
           )}
         />
       )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+      {/* A size container: the row's own width, not the screen's, places the category chip. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 [container-type:inline-size]">
         <Checkbox
           shape="circle"
           checked={done}
@@ -91,7 +97,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
             <span className="flex min-w-0 flex-col gap-1">
               <span
                 className={cn(
-                  'break-words text-[15px] font-semibold leading-snug text-ink',
+                  'break-words text-[0.9375rem] font-semibold leading-snug text-ink',
                   done && 'text-muted line-through',
                 )}
               >
@@ -103,10 +109,19 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
                   {repeatLabel}
                 </span>
               )}
+              {reminder && (
+                <span className="flex items-center gap-1 text-xs font-medium tabular-nums text-muted">
+                  <BellIcon className="size-3.5 shrink-0" />
+                  {t('today.remindsAt', { time: instant(reminder) })}
+                </span>
+              )}
               {hasMeta && (
                 <span className="flex flex-wrap items-center gap-1.5 text-xs">
                   {!child && (
-                    <Chip category={todo.category} className="min-h-6 px-2.5 text-xs sm:hidden" />
+                    <Chip
+                      category={todo.category}
+                      className="min-h-6 px-2.5 text-xs [@container(min-width:30rem)]:hidden"
+                    />
                   )}
                   {todo.priority !== 'normal' && (
                     <span
@@ -154,7 +169,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
             {!child && (
               <Chip
                 category={todo.category}
-                className="hidden min-h-6 px-2.5 text-xs sm:inline-flex"
+                className="hidden min-h-6 px-2.5 text-xs [@container(min-width:30rem)]:inline-flex"
               />
             )}
             <div className="-mr-1.5 flex shrink-0 items-center text-muted">
@@ -178,7 +193,10 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
               </button>
               <button
                 type="button"
-                onClick={() => actions.onDelete(todo)}
+                onClick={(event) => {
+                  focusNeighbourRow(event.currentTarget)
+                  actions.onDelete(todo)
+                }}
                 aria-label={t('today.deleteTodo', { title: todo.title })}
                 className={iconActionClass}
               >

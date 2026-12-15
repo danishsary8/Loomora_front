@@ -5,6 +5,7 @@ import {
   itemsOnWeekday,
   placeInLanes,
   spanOf,
+  titleLinesFor,
   todayWeekday,
   weekDatesFor,
   weekTotals,
@@ -138,5 +139,13 @@ describe('week grid layout', () => {
     expect(
       weekTotals([item('a', '09:00', [0, 2], '10:30'), item('b', '18:00', [4], '19:00')]),
     ).toEqual({ blocks: 3, minutes: 240 })
+  })
+
+  it('fits as many title lines as the block has room for under its time', () => {
+    expect(titleLinesFor(30)).toBe(0)
+    expect(titleLinesFor(50)).toBe(0)
+    expect(titleLinesFor(60)).toBe(1)
+    expect(titleLinesFor(90)).toBe(2)
+    expect(titleLinesFor(120)).toBe(4)
   })
 })

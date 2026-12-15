@@ -70,6 +70,21 @@ afterEach(async () => {
   await db.delete()
 })
 
+it('shows whole seconds once a duration reaches a minute', async () => {
+  signIn()
+  const long = session({ focus_ms: 30 * 60_000 + 7_406 })
+  server.use(http.get(endpoint, () => HttpResponse.json({ data: [long] })))
+
+  const { history } = openHistory()
+  fireEvent.change(history.getByLabelText('Session date'), { target: { value: date } })
+  const [row] = await history.findAllByRole('listitem')
+  expect(row).toHaveTextContent('30 min, 7 sec')
+  expect(row).not.toHaveTextContent('7.406')
+  expect(history.getByText('Full-day focus total').nextElementSibling).toHaveTextContent(
+    '30 min, 7 sec',
+  )
+})
+
 it('orders distinct saved sessions by instant and totals only their actual focus time', async () => {
   signIn()
   const later = session({ label: 'Reading' })

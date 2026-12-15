@@ -66,7 +66,7 @@ export function IosInstallGuide({ open, onClose }: { open: boolean; onClose: () 
               <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary-soft text-primary">
                 <Icon className="h-icon-md w-icon-md" />
               </span>
-              <span className="text-[15px] font-semibold text-ink">
+              <span className="text-[0.9375rem] font-semibold text-ink">
                 <span className="sr-only">{t('install.stepNumber', { number: index + 1 })} </span>
                 {text}
               </span>

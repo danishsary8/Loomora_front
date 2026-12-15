@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { localDateIn, toLocalDate } from '@/lib/date'
+import { addDaysLocalDate, localDateIn, toLocalDate } from '@/lib/date'
 import { GuestTodoRepository } from '@/lib/storage'
 import { createTestRepository, renderRoute } from '@/test/renderRoute'
 
@@ -106,6 +106,38 @@ describe('Today screen', () => {
 
       const [saved] = await repo.listForDate(today)
       expect(saved).toMatchObject({ title: 'Gym', due_date: today, category: 'health' })
+    })
+
+    it('says when a to-do saved for a later day will show, since Today hides it until then', async () => {
+      const tomorrow = addDaysLocalDate(today, 1)
+      await openToday()
+      await userEvent.click(await screen.findByRole('button', { name: 'Add a to-do' }))
+      const dialog = within(screen.getByRole('dialog'))
+      await userEvent.type(dialog.getByLabelText('Title'), 'Call dentist')
+      fireEvent.change(dialog.getByLabelText('Due date (optional)'), {
+        target: { value: tomorrow },
+      })
+      await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
+
+      const day = new Intl.DateTimeFormat('en', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      }).format(new Date(`${tomorrow}T00:00:00`))
+      expect(
+        await screen.findByText(`“Call dentist” saved for ${day}. It will show on Today that day.`),
+      ).toBeInTheDocument()
+      expect(screen.queryByText('Call dentist')).not.toBeInTheDocument()
+    })
+
+    it('adds a to-do due today without a saved-for-later note', async () => {
+      await openToday()
+      await userEvent.click(await screen.findByRole('button', { name: 'Add a to-do' }))
+      const dialog = within(screen.getByRole('dialog'))
+      await userEvent.type(dialog.getByLabelText('Title'), 'Read')
+      await userEvent.click(dialog.getByRole('button', { name: 'Add' }))
+      await screen.findByText('Read')
+      expect(screen.queryByText(/It will show on Today that day/)).not.toBeInTheDocument()
     })
 
     it('defaults Repeat to None and requires an accessible due date when repeating', async () => {
@@ -315,6 +347,33 @@ describe('Today screen', () => {
   })
 })
 
+describe('reminder on the row', () => {
+  const nineOhFive = () => {
+    const at = new Date()
+    at.setHours(9, 5, 0, 0)
+    return at.toISOString()
+  }
+
+  it('shows when an open to-do will remind you, and hides it once done', async () => {
+    await repo.create({ title: 'Take pills', due_date: today, remind_at: nineOhFive() })
+    await repo.create({ title: 'Water plants', due_date: today })
+    await openToday()
+
+    // Find rows by their checkbox: after 09:05 the reminder banner shows the title too.
+    const rowOf = async (title: string) =>
+      (await screen.findByRole('checkbox', { name: `Mark “${title}” done` })).closest(
+        'li',
+      ) as HTMLElement
+    const row = await rowOf('Take pills')
+    expect(within(row).getByText('Reminder 09:05')).toBeVisible()
+    const other = await rowOf('Water plants')
+    expect(within(other).queryByText(/^Reminder /)).not.toBeInTheDocument()
+
+    await userEvent.click(within(row).getByLabelText('Mark “Take pills” done'))
+    await waitFor(() => expect(within(row).queryByText(/^Reminder /)).not.toBeInTheDocument())
+  })
+})
+
 describe('streak badge', () => {
   it('invites a streak at first, then lights up with 1 on the first check-off of the day', async () => {
     await repo.create({ title: 'Read', due_date: today })
@@ -367,6 +426,39 @@ describe('delete with undo (F-022)', () => {
   })
 })
 
+describe('focus after a delete (WCAG 2.4.3)', () => {
+  const box = (title: string) => screen.getByRole('checkbox', { name: `Mark “${title}” done` })
+
+  it('moves focus to the next to-do, or the one before at the end of the list', async () => {
+    for (const title of ['First', 'Second', 'Third']) await repo.create({ title, due_date: today })
+    await openToday()
+    await screen.findByText('Third')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete “Second”' }))
+    expect(box('Third')).toHaveFocus()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete “Third”' }))
+    expect(box('First')).toHaveFocus()
+  })
+
+  it('moves focus from a deleted subtask to its parent when it was the only one', async () => {
+    const parent = await repo.create({ title: 'Pack bag', due_date: today })
+    await repo.create({ title: 'Books', parent_id: parent.id })
+    await openToday()
+    await screen.findByText('Books')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete “Books”' }))
+    expect(box('Pack bag')).toHaveFocus()
+  })
+
+  it('keeps focus in the page when the last to-do is deleted', async () => {
+    await repo.create({ title: 'Only one', due_date: today })
+    await openToday()
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete “Only one”' }))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+})
+
 describe('Elemental Today accessibility & interactions (UX-007)', () => {
   it('supports keyboard completion, accessible action targets, and Elemental row styling', async () => {
     const user = userEvent.setup()
@@ -402,7 +494,24 @@ describe('quick add', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Add to my schedule' })
     expect(within(dialog).getByLabelText('Title')).toHaveValue('Gym')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(field).toHaveValue('')
+  })
+
+  it('keeps the typed line when the sheet is closed without saving', async () => {
+    await openToday()
+    const field = screen.getByLabelText('Quick add')
+    await userEvent.type(field, 'Call mom tomorrow{Enter}')
+    await screen.findByRole('dialog', { name: 'Add a to-do' })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(field).toHaveValue('Call mom tomorrow')
+
+    await userEvent.type(field, '{Enter}')
+    const dialog = await screen.findByRole('dialog', { name: 'Add a to-do' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(field).toHaveValue(''))
   })
 
   it('opens the to-do sheet filled in, and saves only on confirm', async () => {

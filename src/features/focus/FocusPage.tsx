@@ -16,6 +16,7 @@ import { AppPageHeader } from '@/components/page'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
 import { ArrowUpRightIcon, CheckIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
+import { cn } from '@/lib/cn'
 import { ExpandedFocus } from './ExpandedFocus'
 import { FocusAlarmSettings } from './FocusAlarmSettings'
 import { FocusAttachment } from './FocusAttachment'
@@ -303,7 +304,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
             <p aria-hidden="true" className="mb-2 text-sm font-semibold text-ink">
               {t('focus.setYourPace')}
             </p>
-            <div className="grid grid-cols-2 gap-2 [@container(min-width:24rem)]:grid-cols-4">
+            <div className="grid gap-2 [@container(min-width:12rem)]:grid-cols-2 [@container(min-width:24rem)]:grid-cols-4">
               {[...presets, 'custom'].map((value) => (
                 <label key={value} className="relative min-w-0">
                   <input
@@ -317,7 +318,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
                       setInvalid(false)
                     }}
                   />
-                  <span className="flex h-full min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-full border-control border-border-subtle bg-paper px-2 py-1 text-center text-sm font-semibold shadow-soft-sm transition-colors duration-fast ease-elemental [overflow-wrap:anywhere] peer-hover:bg-subtle peer-checked:border-primary/40 peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
+                  <span className="flex h-full min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-full border-control border-border-subtle bg-paper px-2 py-1 text-center text-sm font-semibold shadow-soft-sm transition-colors duration-fast ease-elemental [overflow-wrap:break-word] peer-hover:bg-subtle peer-checked:border-primary/40 peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
                     {preset === value && <CheckIcon className="size-4 shrink-0" />}
                     {value === 'custom' ? t('focus.custom') : t('focus.preset', { minutes: value })}
                   </span>
@@ -369,7 +370,13 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
           {t('focus.alarm.stop')}
         </Button>
       )}
-      <div className="flex min-w-0 flex-col gap-2.5">
+      <div
+        className={cn(
+          'flex min-w-0 flex-col gap-2.5',
+          // On phones the controls stay in reach above the bottom nav while the card is on screen.
+          !expanded && 'sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 md:bottom-4',
+        )}
+      >
         <div className="flex min-w-0 flex-wrap gap-2.5 [&>button]:min-w-[min(100%,120px)] [&>button]:max-w-full [&>button]:flex-1 [&>button]:px-3">
           <Button
             ref={primaryButton}
@@ -460,7 +467,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
             { value: 'countdown', label: t('focus.countdown') },
             { value: 'stopwatch', label: t('focus.stopwatch') },
           ]}
-          className="flex-wrap gap-2 [&>button]:min-w-0 [&>button]:px-2 [&>button]:[overflow-wrap:anywhere]"
+          className="flex-wrap gap-2 [&>button]:px-2 [&>button]:[overflow-wrap:break-word]"
         />
       )}
       {expanded ? (

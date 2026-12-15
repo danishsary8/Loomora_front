@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'Asia/Phnom_Penh' })
 
@@ -105,14 +106,12 @@ test('fits Focus history at six widths with normal and doubled text', async ({ p
   const { violations } = await new AxeBuilder({ page }).include('#main').analyze()
   expect(violations).toEqual([])
 
-  for (const scale of [100, 200]) {
-    await page.evaluate((scale) => {
-      document.documentElement.style.fontSize = scale + '%'
-    }, scale)
+  for (const scale of [1, 2] as const) {
+    await setTextScale(page, scale)
 
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 })
-      const context = `${width}px at ${scale}% text size`
+      const context = `${width}px at ${scale * 100}% text size`
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
         context,
@@ -332,4 +331,31 @@ test('account deletes a Focus session (204), restores on Undo (200), and handles
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByText('The undo window for this Focus session has expired.')).toBeVisible()
   await expect(history.getByText('No saved Focus sessions for this date.')).toBeVisible()
+})
+
+test('a long session keeps its row readable at 390 px, words unbroken', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.clock.install({ time: new Date('2026-11-23T10:00:00Z') })
+  await page.goto('/focus')
+  await page.getByRole('button', { name: 'Stopwatch' }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Pause' })).toHaveAttribute(
+    'aria-disabled',
+    'false',
+  )
+  await page.clock.fastForward(90 * 60_000 + 7_406)
+  await page.getByRole('button', { name: 'Finish' }).click()
+
+  const row = page.getByRole('region', { name: 'Focus history' }).getByRole('listitem')
+  await expect(row).toContainText('1 hr, 30 min, 7 sec')
+  // Each label stays on one line: a squeezed column used to split "Stopw|atch".
+  for (const text of ['Stopwatch', 'Completed']) {
+    const label = row.getByText(text, { exact: true })
+    const lines = await label.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top))).size
+    })
+    expect(lines, text).toBe(1)
+  }
 })

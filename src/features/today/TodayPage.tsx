@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { AppPageHeader } from '@/components/page'
 import { ErrorState, LoadingState } from '@/components/states'
 import { FloatingAddButton } from '@/components/ui'
+import { cn } from '@/lib/cn'
 import { ArrowRightIcon } from '@/components/ui/icons'
 import { SavePlanPrompt } from '@/features/auth/SavePlanPrompt'
 import { PushReminderAction } from '@/features/reminders/PushReminderAction'
@@ -27,6 +28,7 @@ import { DailyIntention } from './DailyIntention'
 import { NowNextStrip } from './NowNextStrip'
 import { TodayEmpty } from './TodayEmpty'
 import { QuickAdd } from './QuickAdd'
+import { type SavedForLater, SavedForLaterToast } from './SavedForLaterToast'
 import { GuestSaveBanner } from '@/features/auth/GuestSaveBanner'
 import type { QuickAddDraft } from './quickAdd'
 import { TodayProgressCard } from './TodayProgressCard'
@@ -63,6 +65,7 @@ export function TodayPage() {
     instance: number
     generation: number
   }>({ open: false, target: { type: 'create' }, instance: 0, generation })
+  const [quickText, setQuickText] = useState('')
   const [panel, setPanel] = useState<(SchedulePanel & { generation: number }) | null>(null)
   const schedulePanel = panel?.generation === generation ? panel : null
   useEffect(() => runWhenIdle(preloadSheets), [])
@@ -79,6 +82,8 @@ export function TodayPage() {
   const setDone = useSetTodoDone(today)
   const saveFailed = useTodoSaveError((state) => state.failed)
   const del = useUndoableDelete({ date: today })
+  const [savedForLater, setSavedForLater] = useState<SavedForLater | null>(null)
+  const clearSavedForLater = useCallback(() => setSavedForLater(null), [setSavedForLater])
 
   const formatDate = useCallback(
     (date: string, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
@@ -93,6 +98,7 @@ export function TodayPage() {
   }
   const addTodo = () => openSheet({ type: 'create' })
   const openSchedule = (next: SchedulePanel) => setPanel({ ...next, generation })
+  const clearQuickText = () => setQuickText('')
   function openDraft(draft: QuickAddDraft) {
     if (draft.kind === 'todo') {
       openSheet({
@@ -109,8 +115,14 @@ export function TodayPage() {
   }
   const closeSchedule = () => setPanel((current) => (current === panel ? null : current))
 
+  // The first-action card leads an empty day, so both buttons are on screen on small phones.
+  const loaded = !todos.isPending && !todos.isError
+  const isEmpty = loaded && list.length === 0
+  const hasTodos = loaded && list.length > 0
+
   return (
-    <div className="flex flex-col gap-5">
+    // pb-20 with the floating +: room to scroll the end of the page clear of it.
+    <div className={cn('flex flex-col gap-5', hasTodos && 'pb-20')}>
       <PushReminderAction key={generation} today={today} />
       <AppPageHeader
         title={t('pages.today.title')}
@@ -123,47 +135,34 @@ export function TodayPage() {
         subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
         aside={streak && <StreakBadge {...streak} />}
       />
-      <GuestSaveBanner today={today} />
-
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        {!todos.isPending && !todos.isError && list.length > 0 && (
+        {hasTodos && (
           <div className="lg:col-start-1 lg:row-start-1">
             <TodayProgressCard done={doneCount} total={list.length} />
           </div>
         )}
 
-        <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <DailyIntention
-            date={intentionDate}
-            {...(intentionDate !== today && {
-              dateHint: formatDate(intentionDate, { dateStyle: 'full' }),
-            })}
-          />
-
-          {schedule.length > 0 && (
-            <NowNextStrip
-              now={nowItem}
-              next={nextItem}
-              onOpen={() => openSchedule({ type: 'day' })}
-            />
-          )}
-        </div>
-
+        {/* Phones stack the to-dos before the intentions; wide screens place both columns explicitly. */}
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
-          <QuickAdd today={today} onDraft={openDraft} />
-          {todos.isPending ? (
-            <LoadingState />
-          ) : todos.isError ? (
-            <ErrorState onRetry={() => void todos.refetch()} />
-          ) : list.length === 0 ? (
+          {isEmpty && (
             <TodayEmpty
               onAddTodo={addTodo}
               onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
             />
-          ) : (
+          )}
+          <QuickAdd
+            today={today}
+            text={quickText}
+            onTextChange={setQuickText}
+            onDraft={openDraft}
+          />
+          {todos.isPending ? (
+            <LoadingState />
+          ) : todos.isError ? (
+            <ErrorState onRetry={() => void todos.refetch()} />
+          ) : isEmpty ? null : (
             <>
-              {/* pb-20: room to scroll the last row clear of the floating + */}
-              <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3 pb-20">
+              <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <h2 id="todo-list-heading" className="text-base font-bold text-ink">
                     {t('today.list')}
@@ -212,7 +211,26 @@ export function TodayPage() {
             </>
           )}
         </div>
+        <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <DailyIntention
+            date={intentionDate}
+            {...(intentionDate !== today && {
+              dateHint: formatDate(intentionDate, { dateStyle: 'full' }),
+            })}
+          />
+
+          {schedule.length > 0 && (
+            <NowNextStrip
+              now={nowItem}
+              next={nextItem}
+              onOpen={() => openSchedule({ type: 'day' })}
+            />
+          )}
+        </div>
       </div>
+
+      {/* After the plan: the reminder to sign up never pushes the day's own to-dos off screen. */}
+      <GuestSaveBanner today={today} />
 
       {schedulePanel?.type === 'day' && (
         <Suspense fallback={null}>
@@ -234,6 +252,7 @@ export function TodayPage() {
             key={`schedule-${generation}`}
             open
             onClose={closeSchedule}
+            onSaved={fromQuickAdd(schedulePanel.target) ? clearQuickText : undefined}
             target={schedulePanel.target}
             onDelete={scheduleDelete.request}
           />
@@ -250,11 +269,16 @@ export function TodayPage() {
                 current.instance === sheet.instance ? { ...current, open: false } : current,
               )
             }
+            onSaved={fromQuickAdd(sheet.target) ? clearQuickText : undefined}
             today={today}
             target={sheet.target}
+            onCreated={({ title, due_date }) =>
+              setSavedForLater(due_date && due_date > today ? { title, date: due_date } : null)
+            }
           />
         </Suspense>
       )}
+      <SavedForLaterToast saved={savedForLater} onDone={clearSavedForLater} />
       <UndoDeleteToast pending={del.pending} onUndo={() => void del.undo()} error={del.error} />
       <ScheduleUndoToast
         pending={scheduleDelete.pending}
@@ -264,4 +288,9 @@ export function TodayPage() {
       />
     </div>
   )
+}
+
+/** On Today, only Quick add opens a sheet with a draft. */
+function fromQuickAdd(target: TodoSheetTarget | ScheduleTarget): boolean {
+  return target.type === 'create' && target.draft !== undefined
 }

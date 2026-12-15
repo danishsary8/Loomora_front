@@ -47,7 +47,7 @@ export function ChatBubble({
       {!fromUser && <HelperAvatar Icon={Icon} className="mt-0.5" />}
       <div
         className={cn(
-          'min-w-0 max-w-[85%] rounded-[18px] px-3.5 py-2.5 text-[15px] leading-relaxed [overflow-wrap:anywhere]',
+          'min-w-0 max-w-[85%] rounded-[18px] px-3.5 py-2.5 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]',
           fromUser
             ? 'whitespace-pre-line rounded-br-md bg-primary text-white'
             : 'flex flex-1 flex-col gap-2.5 rounded-tl-md bg-subtle text-ink',

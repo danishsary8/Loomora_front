@@ -318,6 +318,21 @@ describe('GuestTodoRepository', () => {
       ).resolves.toMatchObject({ due_date: null, repeat_rule: null })
     })
 
+    it('keeps the reminder at the same local time across a daylight saving change', async () => {
+      // Friday 2026-10-30 in Los Angeles; clocks go back on Sunday 2026-11-01.
+      clock = new Date('2026-10-30T17:00:00Z')
+      repo = new GuestTodoRepository({ db, now: () => clock, timeZone: 'America/Los_Angeles' })
+      const parent = await repo.create({
+        title: 'Weekly review',
+        due_date: '2026-10-30',
+        repeat_rule: { type: 'weekly', days: [4] },
+        remind_at: '2026-10-30T16:00:00Z', // 09:00 PDT
+      })
+      await repo.setDone(parent.id, true)
+      const [next] = await repo.listForDate('2026-11-06')
+      expect(next).toMatchObject({ due_date: '2026-11-06', remind_at: '2026-11-06T17:00:00.000Z' }) // 09:00 PST
+    })
+
     it('completes a repeat at capacity and copies its active subtasks and reminder only once', async () => {
       repo = new GuestTodoRepository({ db, now: () => clock, timeZone: 'Asia/Phnom_Penh' })
       const parent = await repo.create({

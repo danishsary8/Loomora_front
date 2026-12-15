@@ -5,6 +5,7 @@ import { buttonClasses, iconActionClass } from '@/components/ui'
 import { CloseIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
 import type { LocalDate } from '@/features/todos/types'
+import { useSavePlanIntent } from './savePlanIntent'
 
 const KEY = 'loomora.guestBannerDismissedOn'
 
@@ -29,6 +30,7 @@ export function GuestSaveBanner({ today }: { today: LocalDate }) {
   const { t } = useTranslation()
   const isGuest = useSession((state) => state.token === null)
   const [dismissedOn, setDismissedOn] = useState(readDismissedOn)
+  const savePlan = useSavePlanIntent((state) => state.request)
   if (!isGuest || dismissedOn === today) return null
 
   function dismiss() {
@@ -58,7 +60,8 @@ export function GuestSaveBanner({ today }: { today: LocalDate }) {
         </button>
       </div>
       <div className="grid grid-cols-1 gap-2 min-[340px]:grid-cols-2">
-        <Link to="/sign-up" className={buttonClasses({ as: 'link' })}>
+        {/* The banner promises to keep the plan, so signing up from here moves it (docs/04 Flow 3). */}
+        <Link to="/sign-up" onClick={savePlan} className={buttonClasses({ as: 'link' })}>
           {t('guestBanner.signUp')}
         </Link>
         <Link to="/sign-in" className={buttonClasses({ variant: 'secondary', as: 'link' })}>

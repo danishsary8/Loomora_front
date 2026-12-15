@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { setTextScale } from './textScale'
+import { countDoneTodos } from './guestDb'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'UTC' })
 
@@ -20,6 +22,8 @@ test('renders guest Insights, Weekly Recap, and Plan vs Reality offline and acro
     .locator('..')
     .click()
   await expect(page.getByRole('checkbox', { name: /Write summary/ })).toBeChecked()
+  // The box ticks before the local save lands; leaving the page sooner would drop it.
+  await expect.poll(() => countDoneTodos(page)).toBe(1)
 
   // Complete a Focus session on Focus.
   await page.goto('/focus')
@@ -68,9 +72,7 @@ test('renders guest Insights, Weekly Recap, and Plan vs Reality offline and acro
     expect(overflow, `overflow at ${width}px`).toBe(0)
   }
   await page.setViewportSize({ width: 320, height: 812 })
-  await page.evaluate(() => {
-    document.documentElement.style.fontSize = '200%'
-  })
+  await setTextScale(page, 2)
   const overflow200 = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )

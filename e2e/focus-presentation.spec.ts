@@ -1,5 +1,6 @@
 ﻿import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'UTC' })
 
@@ -134,10 +135,8 @@ test('denied fullscreen preserves stopwatch controls and fits the responsive fal
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(
     true,
   )
-  for (const scale of [100, 200]) {
-    await page.evaluate((value) => {
-      document.documentElement.style.fontSize = value + '%'
-    }, scale)
+  for (const scale of [1, 2] as const) {
+    await setTextScale(page, scale)
     for (const width of [320, 375, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 812 })
       const overflow = await dialog.evaluate((element) => ({
@@ -145,7 +144,7 @@ test('denied fullscreen preserves stopwatch controls and fits the responsive fal
         dialog: element.scrollWidth - element.clientWidth,
         content: (element.firstElementChild?.scrollWidth ?? 0) - element.clientWidth,
       }))
-      expect(overflow, `${width}px at ${scale}% text size`).toEqual({
+      expect(overflow, `${width}px at ${scale * 100}% text size`).toEqual({
         page: 0,
         dialog: 0,
         content: 0,

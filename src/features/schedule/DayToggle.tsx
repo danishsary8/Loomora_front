@@ -61,7 +61,8 @@ export function DayToggle({
           <span
             aria-hidden="true"
             className={cn(
-              dayNumber && (selected ? 'text-[11px] text-white/85' : 'text-[11px] text-muted'),
+              dayNumber &&
+                (selected ? 'text-[0.6875rem] text-white/85' : 'text-[0.6875rem] text-muted'),
             )}
           >
             {text}

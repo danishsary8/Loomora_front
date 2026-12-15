@@ -5,7 +5,7 @@ import { CopyIcon, PlusIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { Category } from '@/styles/tokens'
 import type { ScheduleItem, Weekday } from '../types'
-import { placeInLanes, spanOf } from './weekPlan'
+import { HOUR_ROW_REM, placeInLanes, spanOf, titleLinesFor } from './weekPlan'
 
 // Literal classes so Tailwind keeps them.
 const ACCENT_TEXT: Record<Category, string> = {
@@ -40,11 +40,6 @@ const TONE_BG: Record<Category, string> = {
   rest: 'bg-category-rest',
   other: 'bg-category-other',
 }
-
-/** Height of one hour in the desktop grid, in rem. Shared with the hour gutter. */
-export const HOUR_ROW_REM = 3.5
-/** Shorter blocks get a one-line layout in the desktop grid. */
-const SHORT_BLOCK_MINUTES = 50
 
 export interface DayColumnProps {
   day: Weekday
@@ -135,7 +130,7 @@ export function DayColumn({
             )}
           </div>
         </div>
-        <div className="flex items-center gap-1 xl:absolute xl:right-1 xl:top-1">
+        <div className="flex flex-wrap items-center gap-1 xl:absolute xl:right-1 xl:top-1">
           {items.length > 0 && (
             <button
               type="button"
@@ -160,9 +155,10 @@ export function DayColumn({
         </div>
       </header>
 
+      {/* A container below xl, so large text drops the time rail and icon before the title. */}
       <div
         className={cn(
-          'relative xl:week-hour-lines xl:h-[var(--week-height)]',
+          'relative max-xl:[container-type:inline-size] xl:week-hour-lines xl:h-[var(--week-height)]',
           singleDay && items.length > 0 && 'pl-0.5',
         )}
       >
@@ -182,7 +178,12 @@ export function DayColumn({
                 <li
                   key={item.id}
                   style={position}
-                  className="group/item relative flex gap-3 pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px]"
+                  className={cn(
+                    'group/item relative flex gap-3 pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px] xl:[container-type:inline-size]',
+                    // A block squeezed by overlaps widens on hover or focus so its title can be read.
+                    lanes > 1 &&
+                      'xl:hover:z-10 xl:hover:min-w-[8rem] xl:focus-within:z-10 xl:focus-within:min-w-[8rem]',
+                  )}
                 >
                   <TimelineMarker
                     item={item}
@@ -193,7 +194,7 @@ export function DayColumn({
                     item={item}
                     formatTime={formatTime}
                     isNow={nowMinutes !== undefined && start <= nowMinutes && nowMinutes < end}
-                    short={end - start < SHORT_BLOCK_MINUTES}
+                    titleLines={titleLinesFor(end - start)}
                     onOpen={onOpenItem}
                   />
                 </li>
@@ -246,7 +247,10 @@ function TimelineMarker({
   formatTime: (time: string) => string
 }) {
   return (
-    <div aria-hidden="true" className="flex shrink-0 gap-3 xl:hidden">
+    <div
+      aria-hidden="true"
+      className="flex shrink-0 gap-3 xl:hidden [@container(max-width:15rem)]:hidden"
+    >
       <div className="flex w-[4.25rem] flex-col items-end pt-3 tabular-nums">
         <span className="text-sm font-semibold text-ink">{formatTime(item.start_time)}</span>
         <span className="text-xs text-muted">{duration}</span>
@@ -268,12 +272,14 @@ interface ItemCardProps {
   item: ScheduleItem
   formatTime: (time: string) => string
   isNow: boolean
-  short: boolean
+  /** Title lines that fit in the desktop grid; 0 gives the one-line layout. */
+  titleLines: number
   onOpen: (item: ScheduleItem) => void
 }
 
-function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
+function ItemCard({ item, formatTime, isNow, titleLines, onOpen }: ItemCardProps) {
   const { t } = useTranslation()
+  const short = titleLines === 0
   const times = { start: formatTime(item.start_time), end: formatTime(item.end_time) }
   const category = t(`categories.${item.category}`)
   const Icon = CATEGORY_ICONS[item.category]
@@ -290,6 +296,8 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         'flex min-h-touch min-w-0 flex-1 items-center gap-3 rounded-[16px] border-hairline border-ink/10 p-3 text-left text-ink shadow-soft-sm',
         'transition-[box-shadow,transform] duration-fast ease-elemental hover:shadow-soft-md active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100',
         'xl:h-full xl:min-h-0 xl:items-start xl:gap-0 xl:overflow-hidden xl:rounded-[10px] xl:border-l-[3px] xl:px-2 xl:py-1.5',
+        // In a narrow lane, cut the text short on one line instead of breaking every letter.
+        'xl:[@container(max-width:6rem)]:px-1 xl:[@container(max-width:6rem)]:[&_span]:truncate',
         short && 'xl:items-center xl:py-0',
         TONE_BG[item.category],
         ACCENT_BORDER[item.category],
@@ -299,7 +307,7 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden',
+          'grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden [@container(max-width:10rem)]:hidden',
           ACCENT_TEXT[item.category],
         )}
       >
@@ -314,14 +322,15 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         <span className="flex min-w-0 items-start justify-between gap-2">
           <span
             className={cn(
-              'min-w-0 text-[15px] font-semibold leading-snug [overflow-wrap:anywhere] xl:hyphens-auto xl:text-[13px] xl:leading-tight xl:[overflow-wrap:break-word]',
-              short && 'xl:truncate',
+              'min-w-0 text-[0.9375rem] font-semibold leading-snug [overflow-wrap:anywhere] xl:hyphens-auto xl:text-[0.8125rem] xl:leading-tight xl:[overflow-wrap:break-word]',
+              short ? 'xl:truncate' : 'xl:line-clamp-[var(--title-lines)]',
             )}
+            style={{ '--title-lines': titleLines } as CSSProperties}
           >
             {item.title}
           </span>
           {isNow && (
-            <span className="shrink-0 rounded-full bg-primary px-2 text-[11px] font-bold leading-5 text-white">
+            <span className="shrink-0 rounded-full bg-primary px-2 text-[0.6875rem] font-bold leading-5 text-white">
               {t('week.now')}
             </span>
           )}
@@ -330,7 +339,7 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         <span
           aria-hidden="true"
           className={cn(
-            'text-xs font-medium tabular-nums text-ink/75 xl:shrink-0 xl:text-[11px]',
+            'text-xs font-medium tabular-nums text-ink/75 xl:shrink-0 xl:text-[0.6875rem]',
             short && 'xl:hidden',
           )}
         >
@@ -340,7 +349,7 @@ function ItemCard({ item, formatTime, isNow, short, onOpen }: ItemCardProps) {
         {short && (
           <span
             aria-hidden="true"
-            className="hidden shrink-0 text-[11px] font-medium tabular-nums text-ink/75 xl:inline"
+            className="hidden shrink-0 text-[0.6875rem] font-medium tabular-nums text-ink/75 xl:inline"
           >
             {times.start}
           </span>
