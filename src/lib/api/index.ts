@@ -9,6 +9,7 @@ import { createPushApi } from './push'
 import { createScheduleApi } from './schedule'
 import { useSession } from './session'
 import { createTodosApi } from './todos'
+import { createTrackersApi } from './trackers'
 
 export { ApiError, type FieldErrors } from './errors'
 export { useSession } from './session'
@@ -41,3 +42,4 @@ export const notesApi = createNotesApi(client)
 export const assistantApi = createAssistantApi(client)
 export const pushApi = createPushApi(client)
 export const healthApi = createHealthApi(client)
+export const trackersApi = createTrackersApi(client)

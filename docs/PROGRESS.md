@@ -1924,3 +1924,11 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **What changed:** `GuestTodoRepository` moves the next copy's `remind_at` by the due-date distance in whole days in the guest's time zone (new `addDaysInZone` in `src/lib/date.ts`), so a 09:00 reminder stays 09:00 local after a daylight-saving change. Matches the backend branch of the same name and the updated DECISIONS I7.
 - **Decision:** the owner approved this on 2026-12-12; it replaces the earlier "UTC distance" reading (Q22 and the 2026-11 contract note).
 - **How it was verified:** new cases in `date.test.ts` and `GuestTodoRepository.test.ts` failed before the fix and pass; lint, knip, format, typecheck, `npm test` and the build pass.
+
+### 2026-12-15 F-062: daily trackers and habits on Today (branch `claude/daily-trackers`)
+
+- **What changed:** Today has a Trackers card (water with − and +, mood, energy) and a Habits card (tick per day, edit mode to add and remove, up to 10). Guests save to IndexedDB (Dexie v12); accounts use the B-062 endpoints. On desktop both cards sit in the right column under the intentions; on phones they stack after the plan. The desktop grid now gives spare height to its second row, which removes an empty gap above the to-dos when the right column is tall.
+- **Bugs found while testing:** two quick habit adds deleted the first habit, and two quick taps on water counted once. Each save read the list as it was on screen. Saves now take turns and build on the latest value. Both cases have tests that failed before the fix.
+- **How it was verified:** lint, knip, format, typecheck, build; `npm test` 1132 passed; Playwright `phone-375` and `desktop-1280` for `today`, `a11y` (axe) and the new `trackers` spec: all pass. Chromium checks at 320, 375, 768, 1024, 1280 and 1440 px: no sideways scrolling, no console errors.
+- **Not yet verified:** the account path against a running backend (only typed and unit-covered through the shared hooks).
+- **Problems / Questions:** a guest's trackers and habits are not yet copied to the account at sign-up; this needs a change to the backend import endpoint. Left as a follow-up.

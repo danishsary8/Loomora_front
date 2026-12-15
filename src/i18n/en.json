@@ -1339,5 +1339,33 @@
         ]
       }
     }
+  },
+  "trackers": {
+    "title": "Trackers",
+    "water": "Water",
+    "glasses_one": "{{count}} of {{goal}} glasses",
+    "glasses_other": "{{count}} of {{goal}} glasses",
+    "addGlass": "Add a glass of water",
+    "removeGlass": "Remove a glass of water",
+    "mood": "Mood",
+    "moods": {
+      "heavy": "Heavy",
+      "low": "Low",
+      "okay": "Okay",
+      "good": "Good",
+      "bright": "Bright"
+    },
+    "energy": "Energy"
+  },
+  "habits": {
+    "title": "Habits",
+    "progress": "{{done}} of {{total}}",
+    "edit": "Edit habits",
+    "doneEditing": "Done editing habits",
+    "remove": "Remove “{{title}}”",
+    "new": "New habit",
+    "placeholder": "e.g. Walk for 10 minutes",
+    "empty": "Add a few small things you want to do every day.",
+    "limit": "You have {{count}} habits, the most for now."
   }
 }
