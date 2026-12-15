@@ -66,7 +66,7 @@ function WaterTracker({ glasses, onStep }: { glasses: number; onStep: (step: 1 |
   const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-muted">{t('trackers.water')}</p>
           <p aria-live="polite" className="font-bold tabular-nums">
