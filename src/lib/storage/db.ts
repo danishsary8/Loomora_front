@@ -4,7 +4,8 @@ import type { FocusTimerSnapshot } from '@/features/focus/focusTimerState'
 import type { FocusSession } from '@/features/focus/types'
 import type { Note } from '@/features/notes/types'
 import type { ScheduleCheckin, ScheduleException, ScheduleItem } from '@/features/schedule/types'
-import { DEFAULT_PRIORITY, type Todo } from '@/features/todos/types'
+import { DEFAULT_PRIORITY, type LocalDate, type Todo } from '@/features/todos/types'
+import type { DayLog, HabitInput } from '@/features/trackers/types'
 
 import type { DailyIntentionRecord } from '@/lib/api/types'
 import type { TimePreferences } from '@/lib/time/time'
@@ -23,6 +24,13 @@ export type StoredNote = Omit<Note, 'pinned' | 'color' | 'tags'> &
     deleted_at?: string | null
   }
 
+type StoredDayLog = DayLog & { date: LocalDate }
+type StoredHabit = HabitInput & { position: number }
+interface StoredHabitCheck {
+  habitId: string
+  date: LocalDate
+}
+
 /** Guest data in IndexedDB (A8-4). Rows keep their client UUIDs for the later import. */
 export class GuestDatabase extends Dexie {
   focus_timers!: EntityTable<FocusTimerSnapshot, 'scope'>
@@ -32,6 +40,9 @@ export class GuestDatabase extends Dexie {
   notes!: EntityTable<StoredNote, 'id'>
   meta!: EntityTable<{ key: string; value: TimePreferences }, 'key'>
   dailyIntentions!: EntityTable<DailyIntentionRecord, 'date'>
+  dayLogs!: EntityTable<StoredDayLog, 'date'>
+  habits!: EntityTable<StoredHabit, 'id'>
+  habitChecks!: Table<StoredHabitCheck, [string, string]>
   todos!: EntityTable<Todo, 'id'>
   schedule_items!: EntityTable<ScheduleItem, 'id'>
   schedule_exceptions!: EntityTable<ScheduleException, 'id'>
@@ -80,6 +91,12 @@ export class GuestDatabase extends Dexie {
     })
     this.version(11).stores({
       notes: 'id, updated_at, schedule_item_id, deleted_at',
+    })
+    // Today trackers (B-062).
+    this.version(12).stores({
+      dayLogs: 'date',
+      habits: 'id, position',
+      habitChecks: '[habitId+date], habitId, date',
     })
   }
 }

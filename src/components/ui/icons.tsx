@@ -28,6 +28,14 @@ export function PlusIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
+export function MinusIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M5 12h14" />
+    </IconBase>
+  )
+}
+
 export function ShareIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <IconBase {...props}>

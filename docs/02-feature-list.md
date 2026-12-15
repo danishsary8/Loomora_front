@@ -88,3 +88,11 @@ Multiple themes (one Elemental Edition identity; see `docs/DECISIONS.md` DEC-003
 |---|---|---|
 | Guest "Save your plan" banner on Today with Sign up and Sign in, hidden for the day when closed | Should | Current (v2) |
 | Quick add by typing on Today: "Gym 6pm Mon-Fri" opens a filled-in schedule item, "Call mom tomorrow" or "Water plants mon thu" opens a filled-in to-do; nothing saves until the user confirms in the sheet (English keywords only for now) | Should | Current (v2) |
+
+## Added 2026-12-15 (owner request: life dashboard trackers)
+| Feature | Priority | Release |
+|---|---|---|
+| Trackers card on Today: water glasses (goal 8, up to 20) with − and +, mood (Heavy, Low, Okay, Good, Bright) and energy (1 to 5); a second tap clears a pick; saved per day for guests and accounts (backend B-062) | Should | Current (v2) |
+| Habits card on Today: up to 10 daily habits, ticked per day, with an edit mode to add and remove them | Should | Current (v2) |
+
+The owner chose these from a "whole life in one place" dashboard reference. Its skin-care routine was left out on purpose, because the app is for every person. Groceries, money and a month calendar are not included.

@@ -6,6 +6,7 @@ import {
   accountDataApi,
   focusSessionsApi,
   notesApi,
+  trackersApi,
   scheduleApi,
   todosApi,
   useServiceStatus,
@@ -25,6 +26,9 @@ import {
   type GuestStorage,
 } from '@/lib/storage'
 import { GuestDailyIntentionRepository } from '@/lib/storage/GuestDailyIntentionRepository'
+import { GuestTrackerRepository } from '@/lib/storage/GuestTrackerRepository'
+import { ServerTrackerRepository } from '@/lib/storage/ServerTrackerRepository'
+import { TrackerRepositoryContext } from '@/lib/storage/trackerContext'
 import { GuestFocusSessionRepository } from '@/lib/storage/GuestFocusSessionRepository'
 import { GuestNoteRepository } from '@/lib/storage/GuestNoteRepository'
 import { ServerFocusSessionRepository } from '@/lib/storage/ServerFocusSessionRepository'
@@ -58,6 +62,7 @@ export function AppProviders({
   const [client] = useState(() => queryClient ?? createQueryClient())
   const [guestFocus] = useState(() => new GuestFocusSessionRepository({ db: guestDatabase }))
   const [guestNotes] = useState(() => new GuestNoteRepository({ db: guestDatabase }))
+  const [guestTrackers] = useState(() => new GuestTrackerRepository(guestDatabase))
   const [guest] = useState<GuestStorage>(() => ({
     todos: todoRepository ?? new GuestTodoRepository(),
     schedule: scheduleRepository ?? new GuestScheduleRepository(),
@@ -71,6 +76,7 @@ export function AppProviders({
     schedule: new ServerScheduleRepository(scheduleApi),
     streak: new ServerStreakRepository(accountDataApi),
     notes: new ServerNoteRepository(notesApi),
+    trackers: new ServerTrackerRepository(trackersApi),
   }))
 
   const generation = useSession((s) => s.generation)
@@ -97,6 +103,7 @@ export function AppProviders({
 
   const focusRepository = signedIn ? accountFocus : guestFocus
   const noteRepository = signedIn ? server.notes : guestNotes
+  const trackerRepository = signedIn ? server.trackers : guestTrackers
 
   return (
     <LazyMotion features={loadMotionFeatures} strict>
@@ -106,17 +113,19 @@ export function AppProviders({
             <ScheduleRepositoryContext.Provider value={active.schedule}>
               <StreakRepositoryContext.Provider value={active.streak}>
                 <NoteRepositoryContext.Provider value={noteRepository}>
-                  <GuestPreferenceDatabaseContext.Provider value={guestDatabase}>
-                    <FocusSessionRepositoryContext.Provider value={focusRepository}>
-                      <FocusRuntimeProvider
-                        database={guestDatabase}
-                        repository={focusRepository}
-                        generation={generation}
-                      >
-                        {children}
-                      </FocusRuntimeProvider>
-                    </FocusSessionRepositoryContext.Provider>
-                  </GuestPreferenceDatabaseContext.Provider>
+                  <TrackerRepositoryContext.Provider value={trackerRepository}>
+                    <GuestPreferenceDatabaseContext.Provider value={guestDatabase}>
+                      <FocusSessionRepositoryContext.Provider value={focusRepository}>
+                        <FocusRuntimeProvider
+                          database={guestDatabase}
+                          repository={focusRepository}
+                          generation={generation}
+                        >
+                          {children}
+                        </FocusRuntimeProvider>
+                      </FocusSessionRepositoryContext.Provider>
+                    </GuestPreferenceDatabaseContext.Provider>
+                  </TrackerRepositoryContext.Provider>
                 </NoteRepositoryContext.Provider>
               </StreakRepositoryContext.Provider>
             </ScheduleRepositoryContext.Provider>

@@ -16,6 +16,8 @@ import { UndoDeleteToast as ScheduleUndoToast } from '@/features/schedule/UndoDe
 import { useUndoableDelete as useScheduleDelete } from '@/features/schedule/useUndoableDelete'
 import { UndoDeleteToast } from '@/features/todos/UndoDeleteToast'
 import { useUndoableDelete } from '@/features/todos/useUndoableDelete'
+import { DayTrackersCard } from '@/features/trackers/DayTrackersCard'
+import { HabitsCard } from '@/features/trackers/HabitsCard'
 import { useTodoSaveError } from '@/features/todos/optimisticTodo'
 import { useSetTodoDone, useTodayTodos } from '@/features/todos/useTodos'
 import { toLocalDate } from '@/lib/date'
@@ -135,7 +137,7 @@ export function TodayPage() {
         subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
         aside={streak && <StreakBadge {...streak} />}
       />
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start lg:gap-x-8 lg:gap-y-5">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
         {hasTodos && (
           <div className="lg:col-start-1 lg:row-start-1">
             <TodayProgressCard done={doneCount} total={list.length} />
@@ -226,6 +228,9 @@ export function TodayPage() {
               onOpen={() => openSchedule({ type: 'day' })}
             />
           )}
+
+          <DayTrackersCard date={today} />
+          <HabitsCard date={today} />
         </div>
       </div>
 

@@ -1564,3 +1564,14 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   3. Register the device with the signed-in API and hand notification actions to Today without storing an auth token in the worker.
   4. Verify the settings and API calls with Vitest, then run the phone, offline, and PWA Playwright specs against the released contract.
 - **Rollout:** Backend B-061 is deployed. Configure VAPID and the external scheduler before the frontend PR and live delivery checks.
+
+### F-062: Daily trackers and habits on Today
+
+- **Status:** review
+- **Owner:** claude
+- **Source:** owner request 2026-12-15; backend B-062.
+- **Plan:** (1) `TrackerRepository` with a Dexie guest version (DB v12: `dayLogs`, `habits`, `habitChecks`) and a server version over `/days/{date}/log` and `/habits`; (2) TanStack Query hooks whose saves take turns and build on the latest cached value, so quick taps never drop each other; (3) Trackers and Habits cards in Today's right column (stacked under the plan on phones); (4) the desktop grid gives extra height to its second row, so a tall right column no longer opens a gap above the to-dos.
+- **Done when:**
+  - [x] `trackers.test.tsx` (7), `GuestTrackerRepository.test.ts` (5) and `e2e/trackers.spec.ts` pass.
+  - [ ] Guest-to-account import of trackers and habits (not done yet; needs a backend import change).
+- **Files:** `src/features/trackers/*`, `src/lib/storage/{db,GuestTrackerRepository,ServerTrackerRepository,trackerContext}.ts`, `src/lib/api/{trackers,index}.ts`, `src/app/AppProviders.tsx`, `src/features/today/TodayPage.tsx`, `src/components/ui/icons.tsx`, `src/i18n/en.json`, `e2e/trackers.spec.ts`
