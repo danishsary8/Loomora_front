@@ -2,20 +2,19 @@
 
 These steps need your accounts (Vercel, Render, GitHub) or a real phone, so Claude can't do them. Do them in this order. Tick each box as you go.
 
-## 1. Merge the trackers chart (5 min)
+## 1. Check the trackers chart while signed in (2 min)
 
-- [ ] Merge the backend PR first (`loomora_back`, B-064: `GET /stats/trackers`), and wait for Render to finish deploying.
-- [ ] Then merge the frontend PR (`Loomora_front`, F-064: the Trackers card on Insights).
-- [ ] Check: sign in on the live site, log some water on Today, then open Insights. The Trackers card should show today's bar.
+Both PRs are merged and deployed (checked 2026-12-15). As a guest, the live Insights page already shows the card.
 
-## 2. Point the live site at the live API (5 min)
+- [ ] Sign in on https://loomora-craft.vercel.app, log some water on Today, then open Insights. The Trackers card should show today's bar.
+- [ ] Tell Claude "trackers live ok". Claude then closes F-064.
 
-This fixes the "localhost refused to connect" page you get after **Continue with Google**.
+## 2. Give preview links the live API (3 min, optional)
 
-- [ ] Vercel → the Loomora project → Settings → Environment Variables.
-- [ ] Add `VITE_API_URL` = `https://loomora-api-sg.onrender.com/api/v1` for Production (and Preview if you use it).
-- [ ] Deployments → the latest one → **Redeploy**. Vite reads this value at build time, so the rebuild is required.
-- [ ] Check: on the live site, **Continue with Google** opens Google's sign-in page, not a localhost error.
+Production already has `VITE_API_URL` (checked 2026-12-15): **Continue with Google** on the main site works. Only the preview links in PR comments lack it, so Google on a preview opens a "localhost refused to connect" page.
+
+- [ ] Vercel → loomora-craft → Settings → Environment Variables → `VITE_API_URL` → Edit → also tick **Preview**. Keep the same value, `https://loomora-api-sg.onrender.com/api/v1`.
+- [ ] The next preview build picks it up. Google sign-in from a preview also needs the backend to accept that preview address, so use the main site for real sign-ins.
 
 ## 3. Publish the API docs (3 min)
 

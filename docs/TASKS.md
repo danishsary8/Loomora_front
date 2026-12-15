@@ -464,10 +464,10 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 
 ### QA-016: Vercel deployment & live route verification
 
-- **Status:** blocked
+- **Status:** done
 - **Owner:** antigravity
 - **Source:** QA-001 / QA-002 / B-032 staging audit follow-up on `https://loomora-craft.vercel.app`.
-- **Blocked on:** Owner Vercel dashboard/CLI access (`vercel` CLI has no local credentials; all preview URLs return `302` to `vercel.com/sso-api`) and explicit owner approval to update Vercel Production Branch / `VITE_API_URL` environment scoping and promote latest `v2-rebuild` (currently `98a9b79` / `Afv78XhdBNJPxbGNoqLNSeNMdMjq` + QA-018).
+- **Unblocked:** 2026-12-15. The Vercel project could be read through the owner's Vercel connection, so no settings had to change.
 - **Plan:**
   1. Verify PR #41 (`37d5dd5`) merge and inspect deployment provenance across `v2-rebuild`, `main`, GitHub commit statuses, PR bot comments, and Vercel CLI/dashboard access.
   2. Probe all 13 public routes on `https://loomora-craft.vercel.app` and inspect the served JS bundle to confirm exact deployed state, missing headers, and configured API origin.
@@ -478,8 +478,8 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] Production deployment mismatch, exact deployed SHA (`acd5e7d` / `dpl_DV53gg1xKhSr2XbBFneDuyDy3Yge`), latest `v2-rebuild` build (`37d5dd5` / `dpl_GU1bKLwGwWE5UvEaBBfprmFZHe58`), live route HTTP results, and security header gaps are verified and documented.
   - [x] Local `37d5dd5` build, Vitest, phone-375 Playwright (`spa-routing.spec.ts`, `security-headers.spec.ts`, `pwa.spec.ts`), static checks, and audits pass.
   - [x] **2026-11-21 production verification (QA-018):** Unauthenticated HTTP and Chromium checks on `https://loomora-craft.vercel.app` confirm QA-013/QA-015/F-029 (`37d5dd5`/`077c69e` bundle: `index-Cbeen9Dj.js`, `LegalPage-B608plpI.js`) are now live — HTTP `200` on all 15+ SPA routes & reloads, all 6 security headers + CSP with zero violations, `/sw.js` `Cache-Control` + `NavigationRoute` `denylist`, `404` on `/api*` & `/assets/missing-chunk.js`, `0` console/page/installability errors. However, PR #43 (`98a9b79`, QA-017) is not live yet and Vercel project settings / SSO-protected `v2-rebuild` previews still await owner verification.
-  - [ ] Owner confirms Vercel Project Settings (`Production Branch`, `Root Directory`, `Build & Output`, `Auto-assign Custom Production Domains`, `VITE_API_URL` scope, `Deployment Protection` / `Vercel Toolbar`) and approves/executes promotion of latest `v2-rebuild` (`98a9b79`+).
-  - [ ] Live production verification on `https://loomora-craft.vercel.app` (and/or authenticated latest candidate) passes against the current release commit without weakening production CSP.
+  - [x] Vercel project `loomora-craft` read on 2026-12-15: production deploys `v2-rebuild` automatically (latest production `dpl_EjpjKQzKFa2L2wK4KcunqSSi2qHm` = `a20f764`, READY); `VITE_API_URL` is set for Production only; Vercel Authentication protects every deployment except the production domains, which is why previews answer `302` to SSO. No promotion is needed any more.
+  - [x] Live production verification on `https://loomora-craft.vercel.app` (and/or authenticated latest candidate) passes against the current release commit without weakening production CSP. 2026-12-15 on `a20f764` (bundle `index-QRBGaDR4.js`): HTTP `200` on 16 SPA routes including unknown ones, `404` on `/api/x` and `/assets/missing-chunk.js`; CSP, HSTS, `nosniff`, `DENY`, referrer and permissions policies present; the bundle calls `https://loomora-api-sg.onrender.com/api/v1` (no `localhost`); Chromium at 375 px as a guest logs trackers and sees them on Insights with no console errors, CSP violations or failed requests; **Continue with Google** goes to the live API, which answers `302` to `accounts.google.com`.
 - **Files:** `docs/TASKS.md`, `docs/PROGRESS.md`
 
 ### QA-017: Privacy & Terms accuracy
@@ -1595,5 +1595,6 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 - **Done when:**
   - [x] `trackerSummary.test.ts` (5), `TrackersHistoryCard.test.tsx` (4), `useTrackers.test.tsx` (2) and the new `GuestTrackerRepository.getStats` case pass.
   - [x] `e2e/trackers.spec.ts` shows the logged day on Insights with no sideways scrolling.
-  - [ ] CI green on the PR, and the account path checked against the deployed API.
+  - [x] CI green on PR #139; production deployment `dpl_EjpjKQzKFa2L2wK4KcunqSSi2qHm` (`a20f764`) READY. Live as a guest on `https://loomora-craft.vercel.app` (2026-12-15): the card shows the logged day at 375 px, no sideways scrolling, no console errors or failed requests.
+  - [ ] Signed-in check on the live site (owner, `docs/OWNER-STEPS.md` step 1). The endpoint is live (`GET /stats/trackers` answers 401 without a token, 404 for an unknown route).
 - **Files:** `src/features/insights/{TrackersHistoryCard,formatCalendarDate,InsightsPage}.tsx`, `src/features/trackers/{types,trackerSummary,useTrackers}.ts`, `src/lib/storage/{Guest,Server}TrackerRepository.ts`, `src/lib/api/trackers.ts`, `src/i18n/en.json`, `docs/openapi.yaml`, `e2e/trackers.spec.ts`
