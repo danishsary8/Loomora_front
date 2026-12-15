@@ -60,7 +60,8 @@ export function TodayPage() {
   const zone = useSession((state) => (state.token ? state.user?.timezone : undefined))
   const generation = useSession((state) => state.generation)
   const today = toLocalDate(openedAt, zone)
-  const intentionDate = toLocalDate(now, zone)
+  // Intentions and trackers belong to the day on the clock, even on a page left open overnight.
+  const currentDate = toLocalDate(now, zone)
   const [sheet, setSheet] = useState<{
     open: boolean
     target: TodoSheetTarget
@@ -215,9 +216,9 @@ export function TodayPage() {
         </div>
         <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <DailyIntention
-            date={intentionDate}
-            {...(intentionDate !== today && {
-              dateHint: formatDate(intentionDate, { dateStyle: 'full' }),
+            date={currentDate}
+            {...(currentDate !== today && {
+              dateHint: formatDate(currentDate, { dateStyle: 'full' }),
             })}
           />
 
@@ -229,8 +230,8 @@ export function TodayPage() {
             />
           )}
 
-          <DayTrackersCard date={today} />
-          <HabitsCard date={today} />
+          <DayTrackersCard date={currentDate} />
+          <HabitsCard date={currentDate} />
         </div>
       </div>
 
