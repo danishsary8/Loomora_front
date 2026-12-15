@@ -1953,3 +1953,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **Not yet verified:** the account path against the deployed API (unit-covered with a mocked `GET /stats/trackers`).
 - **Problems / Questions:** none. Owner steps are collected in `docs/OWNER-STEPS.md`.
 
+### 2026-12-15 docs: deployment check and wrap-up (branch `claude/wrap-up`)
+
+- **What changed:** QA-016 is done. The Vercel project was read through the owner's Vercel connection: production deploys `v2-rebuild` on its own and has `VITE_API_URL`; only preview builds lack it, which explains the Google "localhost refused to connect" page seen on a preview. `docs/OWNER-STEPS.md` steps 1 and 2 were rewritten to match. F-064 stays in review for one signed-in check on the live site (owner step 1).
+- **How it was verified:** Vercel API (project and deployments); `curl` on 18 live routes and headers; the served bundle's API origin; a Chromium run on the live site at 375 px as a guest (trackers saved on Today, shown on Insights, no console errors or failed requests); the Google redirect answers `302` to Google. Backend: `/up` 200 and `GET /api/v1/stats/trackers` 401 (a made-up route is 404), so B-064 is live.
+- **Problems / Questions:** none. The backend `API docs` workflow fails until GitHub Pages is turned on (owner step 3).
+
