@@ -32,7 +32,7 @@ export function TrackersHistoryCard({ from, to, today, locale }: TrackersHistory
         </h2>
         <WaterChart days={stats.data.days} today={today} locale={locale} />
         <TrackerTiles summary={summary} locale={locale} />
-        <TrackerTable days={summary.days} locale={locale} />
+        <TrackerTable days={summary.days} hasHabits={stats.data.habits_total > 0} locale={locale} />
       </section>
     </Card>
   )
@@ -167,7 +167,13 @@ function TrackerTiles({ summary, locale }: { summary: TrackerSummary; locale: st
   )
 }
 
-function TrackerTable({ days, locale }: { days: TrackerDay[]; locale: string }) {
+interface TrackerTableProps {
+  days: TrackerDay[]
+  hasHabits: boolean
+  locale: string
+}
+
+function TrackerTable({ days, hasHabits, locale }: TrackerTableProps) {
   const { t } = useTranslation()
   const empty = t('insights.trackers.notLogged')
   return (
@@ -200,7 +206,7 @@ function TrackerTable({ days, locale }: { days: TrackerDay[]; locale: string }) 
           <tbody>
             {days.map((day) => (
               <tr key={day.date} className="border-t border-border-subtle">
-                <th scope="row" className="py-1.5 pr-2 font-semibold">
+                <th scope="row" className="whitespace-nowrap py-1.5 pr-2 font-semibold">
                   {formatCalendarDate(day.date, locale)}
                 </th>
                 <td className="py-1.5 pr-2">{day.water_glasses}</td>
@@ -208,7 +214,7 @@ function TrackerTable({ days, locale }: { days: TrackerDay[]; locale: string }) 
                   {day.mood ? t(`trackers.moods.${day.mood}`) : empty}
                 </td>
                 <td className="py-1.5 pr-2">{day.energy ?? empty}</td>
-                <td className="py-1.5">{day.habits_done}</td>
+                <td className="py-1.5">{hasHabits ? day.habits_done : empty}</td>
               </tr>
             ))}
           </tbody>

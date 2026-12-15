@@ -8,16 +8,22 @@ import { ChoiceRow } from './ChoiceRow'
 import { EMPTY_DAY_LOG, ENERGY_LEVELS, MAX_WATER_GLASSES, MOODS, WATER_GOAL } from './types'
 import { useDayLog, useSaveDayLog } from './useTrackers'
 
-/** Water, mood and energy for one day. Every change saves the whole log. */
+/**
+ * Water, mood and energy for one day. Every change saves the whole log, so the controls wait
+ * until the saved log has loaded: a tap before then would overwrite it with blanks.
+ */
 export function DayTrackersCard({ date }: { date: LocalDate }) {
   const { t } = useTranslation()
   const headingId = useId()
-  const log = useDayLog(date).data ?? EMPTY_DAY_LOG
+  const saved = useDayLog(date).data
+  const log = saved ?? EMPTY_DAY_LOG
+  const loading = saved === undefined
   const save = useSaveDayLog(date)
 
   return (
     <section
       aria-labelledby={headingId}
+      aria-busy={loading}
       className="flex flex-col gap-4 rounded-lg border-hairline border-border-subtle bg-paper p-4 shadow-soft-sm"
     >
       <h2 id={headingId} className="text-base font-bold leading-tight">
@@ -25,6 +31,7 @@ export function DayTrackersCard({ date }: { date: LocalDate }) {
       </h2>
       <WaterTracker
         glasses={log.water_glasses}
+        disabled={loading}
         onStep={(step) =>
           save.mutate(({ water_glasses }) => ({
             water_glasses: Math.min(MAX_WATER_GLASSES, Math.max(0, water_glasses + step)),
@@ -36,6 +43,7 @@ export function DayTrackersCard({ date }: { date: LocalDate }) {
           label={t('trackers.mood')}
           options={MOODS.map((mood) => ({ value: mood, label: t(`trackers.moods.${mood}`) }))}
           value={log.mood}
+          disabled={loading}
           onChange={(mood) => save.mutate(() => ({ mood }))}
         />
       </TrackerField>
@@ -44,6 +52,7 @@ export function DayTrackersCard({ date }: { date: LocalDate }) {
           label={t('trackers.energy')}
           options={ENERGY_LEVELS.map((level) => ({ value: level, label: String(level) }))}
           value={log.energy}
+          disabled={loading}
           onChange={(energy) => save.mutate(() => ({ energy }))}
         />
       </TrackerField>
@@ -62,7 +71,13 @@ function TrackerField({ label, children }: { label: string; children: ReactNode 
   )
 }
 
-function WaterTracker({ glasses, onStep }: { glasses: number; onStep: (step: 1 | -1) => void }) {
+interface WaterTrackerProps {
+  glasses: number
+  disabled: boolean
+  onStep: (step: 1 | -1) => void
+}
+
+function WaterTracker({ glasses, disabled, onStep }: WaterTrackerProps) {
   const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-2">
@@ -81,7 +96,7 @@ function WaterTracker({ glasses, onStep }: { glasses: number; onStep: (step: 1 |
               'border-control border-border-control disabled:opacity-40',
             )}
             aria-label={t('trackers.removeGlass')}
-            disabled={glasses === 0}
+            disabled={disabled || glasses === 0}
             onClick={() => onStep(-1)}
           >
             <MinusIcon className="size-5" />
@@ -93,7 +108,7 @@ function WaterTracker({ glasses, onStep }: { glasses: number; onStep: (step: 1 |
               'border-control border-border-control disabled:opacity-40',
             )}
             aria-label={t('trackers.addGlass')}
-            disabled={glasses >= MAX_WATER_GLASSES}
+            disabled={disabled || glasses >= MAX_WATER_GLASSES}
             onClick={() => onStep(1)}
           >
             <PlusIcon className="size-5" />

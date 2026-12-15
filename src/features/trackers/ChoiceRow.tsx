@@ -4,6 +4,7 @@ interface ChoiceRowProps<T extends string | number> {
   label: string
   options: readonly { value: T; label: string }[]
   value: T | null
+  disabled?: boolean
   /** A second tap on the picked option clears it (`null`). */
   onChange: (value: T | null) => void
 }
@@ -13,6 +14,7 @@ export function ChoiceRow<T extends string | number>({
   label,
   options,
   value,
+  disabled = false,
   onChange,
 }: ChoiceRowProps<T>) {
   return (
@@ -24,10 +26,11 @@ export function ChoiceRow<T extends string | number>({
             key={option.value}
             type="button"
             aria-pressed={selected}
+            disabled={disabled}
             onClick={() => onChange(selected ? null : option.value)}
             className={cn(
               'min-h-touch min-w-touch flex-[1_0_auto] whitespace-nowrap rounded-md border-control px-1.5 text-[0.8125rem] font-semibold sm:text-sm',
-              'transition-[background-color,border-color,color,transform] duration-fast ease-elemental active:scale-95 motion-reduce:active:scale-100',
+              'transition-[background-color,border-color,color,transform] duration-fast ease-elemental active:scale-95 motion-reduce:active:scale-100 disabled:opacity-40 disabled:active:scale-100',
               'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary',
               selected
                 ? 'border-primary bg-primary text-white'

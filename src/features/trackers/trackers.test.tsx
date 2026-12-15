@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { onlineManager } from '@tanstack/react-query'
+import { act } from 'react'
 import userEvent from '@testing-library/user-event'
 import { toLocalDate } from '@/lib/date'
 import { GuestDatabase } from '@/lib/storage/db'
@@ -15,9 +16,12 @@ beforeEach(() => {
   repo = new GuestTrackerRepository(db)
 })
 
+/** Opens Today and waits for the saved log, as the controls stay off until then. */
 async function openToday() {
   renderRoute('/today', undefined, undefined, db)
-  return screen.findByRole('region', { name: 'Trackers' })
+  const card = await screen.findByRole('region', { name: 'Trackers' })
+  await waitFor(() => expect(card).toHaveAttribute('aria-busy', 'false'))
+  return card
 }
 
 describe('Today trackers', () => {
@@ -79,6 +83,31 @@ describe('Today trackers', () => {
     expect(await card.findByText('5 of 8 glasses')).toBeInTheDocument()
     expect(card.getByRole('button', { name: 'Bright' })).toHaveAttribute('aria-pressed', 'true')
     expect(card.getByRole('button', { name: '4' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('Today trackers across midnight', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('saves to the new day when Today was left open overnight', async () => {
+    const lateEvening = new Date(2026, 10, 19, 23, 59, 30)
+    const nextMorning = new Date(2026, 10, 20, 7, 0, 0)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(lateEvening)
+    const card = within(await openToday())
+
+    vi.setSystemTime(nextMorning)
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    const add = card.getByRole('button', { name: 'Add a glass of water' })
+    await waitFor(() => expect(add).toBeEnabled())
+    await userEvent.click(add)
+
+    await waitFor(async () =>
+      expect((await repo.getLog(toLocalDate(nextMorning))).water_glasses).toBe(1),
+    )
+    expect((await repo.getLog(toLocalDate(lateEvening))).water_glasses).toBe(0)
   })
 })
 
