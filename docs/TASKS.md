@@ -1573,5 +1573,15 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
 - **Plan:** (1) `TrackerRepository` with a Dexie guest version (DB v12: `dayLogs`, `habits`, `habitChecks`) and a server version over `/days/{date}/log` and `/habits`; (2) TanStack Query hooks whose saves take turns and build on the latest cached value, so quick taps never drop each other; (3) Trackers and Habits cards in Today's right column (stacked under the plan on phones); (4) the desktop grid gives extra height to its second row, so a tall right column no longer opens a gap above the to-dos.
 - **Done when:**
   - [x] `trackers.test.tsx` (7), `GuestTrackerRepository.test.ts` (5) and `e2e/trackers.spec.ts` pass.
-  - [ ] Guest-to-account import of trackers and habits (not done yet; needs a backend import change).
+  - [x] Guest-to-account import of trackers and habits: F-063.
 - **Files:** `src/features/trackers/*`, `src/lib/storage/{db,GuestTrackerRepository,ServerTrackerRepository,trackerContext}.ts`, `src/lib/api/{trackers,index}.ts`, `src/app/AppProviders.tsx`, `src/features/today/TodayPage.tsx`, `src/components/ui/icons.tsx`, `src/i18n/en.json`, `e2e/trackers.spec.ts`
+
+### F-063: Send guest trackers and habits at sign-up
+
+- **Status:** review
+- **Owner:** claude
+- **Source:** owner request 2026-12-15; backend B-063.
+- **Plan:** (1) `GuestTrackerRepository.exportAll` and `clearImported` (clears only rows unchanged since the snapshot); (2) the guest plan carries trackers, and a plan with only trackers is not empty; (3) `day_logs`, `habits` and `habit_checks` are sent only when there are rows, habits in the first call; (4) the reply must count every list that was sent, or nothing is cleared.
+- **Done when:**
+  - [x] `trackerImport.test.ts` (6) passes; checked live against the local backend through "Save your plan" → Sign up.
+- **Files:** `src/lib/storage/{saveGuestPlan,GuestTrackerRepository,db}.ts`, `src/lib/api/{types,account}.ts`, `src/app/AppProviders.tsx`, `src/test/importBackend.ts`

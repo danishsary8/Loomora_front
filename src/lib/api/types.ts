@@ -1,5 +1,6 @@
 import type { FocusSessionInput } from '@/features/focus/types'
 import type { NoteImportInput } from '@/features/notes/types'
+import type { DayLog, HabitInput } from '@/features/trackers/types'
 import type { Priority, RepeatRule } from '@/features/todos/types'
 
 import type { TimePreferences } from '@/lib/time/time'
@@ -222,7 +223,14 @@ export interface ImportBody {
   focus_sessions: FocusSessionInput[]
   notes?: NoteImportInput[]
   daily_intentions: DailyIntentionRecord[]
+  /** Sent only when the guest has trackers (B-063). */
+  day_logs?: Array<DayLog & { date: string }>
+  habits?: HabitInput[]
+  habit_checks?: Array<{ habit_id: string; date: string }>
 }
+
+/** The import lists that are sent, and counted in the reply, only when there are rows. */
+export const OPTIONAL_IMPORT_LISTS = ['day_logs', 'habits', 'habit_checks'] as const
 
 interface ImportCount {
   created: number
@@ -248,4 +256,7 @@ export interface ImportResult {
   focus_sessions?: ImportCount
   notes?: NoteImportResult
   daily_intentions: ImportCount
+  day_logs?: ImportCount
+  habits?: ImportCount
+  habit_checks?: ImportCount
 }

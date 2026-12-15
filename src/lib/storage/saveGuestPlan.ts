@@ -15,6 +15,7 @@ import { orderForImport } from './guestImportOrder'
 import type { GuestNoteRepository } from './GuestNoteRepository'
 import type { GuestScheduleRepository } from './GuestScheduleRepository'
 import type { GuestTodoRepository } from './GuestTodoRepository'
+import type { GuestTrackerRepository, GuestTrackerSnapshot } from './GuestTrackerRepository'
 
 /** The guest repositories, whichever storage is active. */
 export interface GuestStorage {
@@ -23,6 +24,7 @@ export interface GuestStorage {
   intentions: GuestDailyIntentionRepository
   focusSessions: GuestFocusSessionRepository
   notes?: GuestNoteRepository
+  trackers?: GuestTrackerRepository
 }
 
 /** Everything a guest has on this device. */
@@ -34,16 +36,19 @@ export interface GuestPlan {
   intentions: DailyIntentionRecord[]
   focusSessions: FocusSession[]
   notes: StoredNote[]
+  trackers: GuestTrackerSnapshot
 }
 
+const NO_TRACKERS: GuestTrackerSnapshot = { logs: [], habits: [], checks: [] }
+
 export async function readGuestPlan(
-  { todos, schedule, intentions, focusSessions, notes }: GuestStorage,
+  { todos, schedule, intentions, focusSessions, notes, trackers }: GuestStorage,
   activeTodos: Todo[] | Promise<Todo[]> = todos.listAll(),
   activeFocusSessions:
     StoredFocusSession[] | Promise<StoredFocusSession[]> = focusSessions.listAll(),
   activeNotes: StoredNote[] | Promise<StoredNote[]> = notes ? notes.listAll() : Promise.resolve([]),
 ): Promise<GuestPlan> {
-  const [allTodos, items, exceptions, checkins, dailyIntentions, sessions, allNotes] =
+  const [allTodos, items, exceptions, checkins, dailyIntentions, sessions, allNotes, tracked] =
     await Promise.all([
       activeTodos,
       schedule.listItems(),
@@ -52,6 +57,7 @@ export async function readGuestPlan(
       intentions.list(),
       activeFocusSessions,
       activeNotes,
+      trackers ? trackers.exportAll() : NO_TRACKERS,
     ])
   return {
     todos: allTodos,
@@ -61,6 +67,7 @@ export async function readGuestPlan(
     intentions: dailyIntentions,
     focusSessions: sessions,
     notes: allNotes,
+    trackers: tracked,
   }
 }
 
@@ -70,7 +77,9 @@ export function isEmptyPlan(plan: GuestPlan): boolean {
     plan.items.length === 0 &&
     plan.intentions.length === 0 &&
     plan.focusSessions.length === 0 &&
-    plan.notes.length === 0
+    plan.notes.length === 0 &&
+    plan.trackers.logs.length === 0 &&
+    plan.trackers.habits.length === 0
   )
 }
 
@@ -97,6 +106,8 @@ const MAX_CHECKINS_PER_CALL = 10000
 const MAX_FOCUS_SESSIONS_PER_CALL = 500
 const MAX_NOTES_PER_CALL = 500
 const MAX_INTENTIONS_PER_CALL = 1000
+const MAX_DAY_LOGS_PER_CALL = 1000
+const MAX_HABIT_CHECKS_PER_CALL = 10000
 
 /** Rows keep their client UUIDs, so sending the same plan again creates no duplicates. */
 function toImportBody(plan: GuestPlan): ImportBody {
@@ -198,6 +209,18 @@ function toImportBody(plan: GuestPlan): ImportBody {
     daily_intentions: plan.intentions.flatMap(({ date, text }) =>
       intentionItems(text).map((item) => ({ date, text: item })),
     ),
+    ...trackerLists(plan.trackers),
+  }
+}
+
+/** Only the lists that have rows, so an import without trackers looks as it did before. */
+function trackerLists({ logs, habits, checks }: GuestTrackerSnapshot): Partial<ImportBody> {
+  return {
+    ...(logs.length > 0 && { day_logs: logs }),
+    ...(habits.length > 0 && { habits }),
+    ...(checks.length > 0 && {
+      habit_checks: checks.map(({ habitId, date }) => ({ habit_id: habitId, date })),
+    }),
   }
 }
 
@@ -263,6 +286,8 @@ function chunkImportBody(body: ImportBody): ImportBody[] {
     focusBuckets.length,
     Math.ceil(notes.length / MAX_NOTES_PER_CALL),
     intentionChunks.length,
+    Math.ceil((body.day_logs?.length ?? 0) / MAX_DAY_LOGS_PER_CALL),
+    Math.ceil((body.habit_checks?.length ?? 0) / MAX_HABIT_CHECKS_PER_CALL),
   )
   const part = <T>(rows: T[], size: number, index: number) =>
     rows.slice(index * size, (index + 1) * size)
@@ -276,6 +301,12 @@ function chunkImportBody(body: ImportBody): ImportBody[] {
       focus_sessions: focusBuckets[index] ?? [],
       ...(notes.length > 0 ? { notes: noteChunk } : {}),
       daily_intentions: intentionChunks[index] ?? [],
+      // Habits (at most 10) go first, so every later tick points at one the account has.
+      ...(body.habits && index === 0 && { habits: body.habits }),
+      ...(body.day_logs && { day_logs: part(body.day_logs, MAX_DAY_LOGS_PER_CALL, index) }),
+      ...(body.habit_checks && {
+        habit_checks: part(body.habit_checks, MAX_HABIT_CHECKS_PER_CALL, index),
+      }),
     }
   })
 }
@@ -323,6 +354,7 @@ export async function saveGuestPlan(
     guest.intentions.clearImported(plan.intentions),
     guest.focusSessions.clearImported(focusSnapshot),
     ...(guest.notes ? [guest.notes.clearImported(noteSnapshot)] : []),
+    ...(guest.trackers ? [guest.trackers.clearImported(plan.trackers)] : []),
   ])
   return true
 }

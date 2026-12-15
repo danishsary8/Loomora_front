@@ -9,6 +9,7 @@ import type {
   NoteImportSkippedStatus,
   StatsSummary,
 } from './types'
+import { OPTIONAL_IMPORT_LISTS } from './types'
 import { intentionItems, intentionText } from '@/lib/intentionItems'
 
 const UUID_PATTERN = /^(?:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i
@@ -85,6 +86,11 @@ function isImportResult(data: unknown, body: ImportBody): data is ImportResult {
 
   const baseValid = required.every((key) => isValidImportCount(data[key], body[key]?.length ?? 0))
   if (!baseValid) return false
+  const listsValid = OPTIONAL_IMPORT_LISTS.every((key) => {
+    const rows = body[key]
+    return rows === undefined || isValidImportCount(data[key], rows.length)
+  })
+  if (!listsValid) return false
 
   if (body.notes !== undefined || data.notes !== undefined) {
     return isValidNoteImportResult(data.notes, body.notes)

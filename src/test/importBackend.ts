@@ -32,6 +32,9 @@ export function acknowledgeImport(body: ImportBody) {
     focus_sessions: counts(body.focus_sessions.length),
     daily_intentions: counts(body.daily_intentions.length),
     ...(body.notes ? { notes: { ...counts(body.notes.length), skipped_details: [] } } : {}),
+    ...(body.day_logs && { day_logs: counts(body.day_logs.length) }),
+    ...(body.habits && { habits: counts(body.habits.length) }),
+    ...(body.habit_checks && { habit_checks: counts(body.habit_checks.length) }),
   }
 }
 

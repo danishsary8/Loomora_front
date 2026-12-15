@@ -2,8 +2,16 @@ import type { LocalDate } from '@/features/todos/types'
 import type { DayLog, Habit, HabitInput, TrackerRepository } from '@/features/trackers/types'
 import { EMPTY_DAY_LOG } from '@/features/trackers/types'
 import { checkDayLog, checkHabits } from '@/features/trackers/validation'
-import type { GuestDatabase } from './db'
+import type { GuestDatabase, StoredDayLog, StoredHabitCheck } from './db'
 import { openGuestDatabase } from './openGuestDatabase'
+
+/** Everything the guest tracked, as it was when the import read it. */
+export interface GuestTrackerSnapshot {
+  logs: StoredDayLog[]
+  /** In display order. */
+  habits: HabitInput[]
+  checks: StoredHabitCheck[]
+}
 
 /** Guest trackers in IndexedDB: one log row per day, habits by id, a check row per done day. */
 export class GuestTrackerRepository implements TrackerRepository {
@@ -57,6 +65,45 @@ export class GuestTrackerRepository implements TrackerRepository {
     if (done) await db.habitChecks.put({ habitId: id, date })
     else await db.habitChecks.delete([id, date])
   }
+
+  /** Everything tracked on this device, for the guest import (B-063). */
+  async exportAll(): Promise<GuestTrackerSnapshot> {
+    const db = await this.open()
+    const [logs, habits, checks] = await Promise.all([
+      db.dayLogs.orderBy('date').toArray(),
+      db.habits.orderBy('position').toArray(),
+      db.habitChecks.toArray(),
+    ])
+    return { logs, habits: habits.map(({ id, title }) => ({ id, title })), checks }
+  }
+
+  /** Removes the imported rows that have not changed since `snapshot`; later edits stay. */
+  async clearImported(snapshot: GuestTrackerSnapshot): Promise<void> {
+    const db = await this.open()
+    await db.transaction('rw', db.dayLogs, db.habits, db.habitChecks, async () => {
+      const logs = await db.dayLogs.bulkGet(snapshot.logs.map(({ date }) => date))
+      const sameLogs = snapshot.logs.filter((log, index) => sameLog(logs[index], log))
+      await db.dayLogs.bulkDelete(sameLogs.map(({ date }) => date))
+
+      await db.habitChecks.bulkDelete(snapshot.checks.map(({ habitId, date }) => [habitId, date]))
+
+      const habits = await db.habits.bulkGet(snapshot.habits.map(({ id }) => id))
+      const sameHabits = snapshot.habits.filter(
+        ({ title }, index) => habits[index]?.title === title,
+      )
+      const removed = sameHabits.map(({ id }) => id)
+      await db.habits.bulkDelete(removed)
+      await db.habitChecks.where('habitId').anyOf(removed).delete()
+    })
+  }
+}
+
+function sameLog(current: StoredDayLog | undefined, imported: StoredDayLog) {
+  return (
+    current?.water_glasses === imported.water_glasses &&
+    current.mood === imported.mood &&
+    current.energy === imported.energy
+  )
 }
 
 function isEmpty({ water_glasses, mood, energy }: DayLog) {
