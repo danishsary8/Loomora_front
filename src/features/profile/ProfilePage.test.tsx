@@ -247,6 +247,36 @@ describe('Profile for accounts (S9)', () => {
     expect(useSession.getState().token).toBeNull()
   })
 
+  it('clears a running Focus alarm before it revokes the token', async () => {
+    vi.stubGlobal('crypto', webcrypto)
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
+    const requests: string[] = []
+    server.use(
+      http.get(`${API}/focus-sessions`, () => HttpResponse.json({ data: [] })),
+      http.put(`${API}/focus-alarm`, async ({ request }) => {
+        const { remaining_ms } = (await request.json()) as { remaining_ms: number | null }
+        requests.push(remaining_ms === null ? 'clear alarm' : 'set alarm')
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.post(`${API}/auth/logout`, () => {
+        requests.push('logout')
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    const { repo } = createTestRepository()
+    const { router } = renderRoute('/focus', repo)
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }))
+    await screen.findByRole('button', { name: 'Pause' })
+    await waitFor(() => expect(requests).toEqual(['set alarm']))
+    await act(() => router.navigate('/profile'))
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('link', { name: 'Try it now' })).toBeInTheDocument()
+    expect(requests).toEqual(['set alarm', 'clear alarm', 'logout'])
+  })
+
   it('signs out on this device even when the server cannot be reached', async () => {
     server.use(http.post(`${API}/auth/logout`, () => HttpResponse.error()))
     await openProfile()
