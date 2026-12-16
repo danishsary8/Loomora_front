@@ -298,7 +298,7 @@ The suite includes accessibility checks with axe (`e2e/a11y.spec.ts`), security 
 - Vite framework preset, build command `npm run build`, output directory `dist`.
 - SPA rewrite to `/index.html` for every path except `/api`, `/assets`, `sw.js`, the manifest and Workbox files.
 - Security headers on every response: a strict Content Security Policy, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, HSTS and `Permissions-Policy`. The Google deletion callback is also `no-store` and `no-referrer`. `sw.js` is always revalidated.
-- `git.deploymentEnabled` turns off automatic Vercel deployments for a list of old feature branches; `v2-rebuild` deploys automatically.
+- `v2-rebuild` deploys to Production; every other branch gets a protected Preview.
 
 ## API integration
 

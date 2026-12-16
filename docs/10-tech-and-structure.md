@@ -161,7 +161,7 @@ TanStack Query holds server and Dexie data (`src/app/queryClient.ts`). Zustand h
 
 ## PWA and deployment
 - `vite.config.ts` (vite-plugin-pwa): manifest with `start_url` `/today`, standalone, portrait, ivory `#F7F5EF`. Workbox precaches the app shell, uses `clientsClaim`, and has `registerType: 'prompt'`, so updates wait for the user. The navigation fallback is `/index.html`, except `/api`, `/assets`, the service worker files and the Google deletion callback.
-- `vercel.json`: Vite preset, output `dist`, SPA rewrite with the same exclusions, security headers (CSP, HSTS, `X-Frame-Options: DENY` and others), and `git.deploymentEnabled` opt-outs for `v2-rebuild` and listed feature branches.
+- `vercel.json`: Vite preset, output `dist`, SPA rewrite with the same exclusions, security headers (CSP, HSTS, `X-Frame-Options: DENY` and others) and the `sw.js` revalidation header. `v2-rebuild` deploys to Production; other branches get protected Previews.
 
 ## Tests and CI
 - **Unit and component (Vitest):** `src/**/*.test.{ts,tsx}` next to the code, jsdom, setup in `src/test/setup.ts`, `fake-indexeddb` for Dexie, MSW for the API. Configured in `vite.config.ts`.
