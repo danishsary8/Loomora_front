@@ -43,7 +43,10 @@ The code is merged (B-061 and UX-044). It only needs keys and a timer.
    - [ ] Android Chrome
    - [ ] Desktop Chrome
    - [ ] iPhone, with Loomora added to the Home Screen (Safari → Share → Add to Home Screen)
-6. [ ] When all three arrive, tell Claude "push works". Claude will then close UX-044 (front) and B-061 (back).
+6. [ ] Focus end test (F-065 and B-065): on Focus pick **Custom**, 1 minute, Start, then close Loomora completely. After the minute, run **Reminder scheduler** once more. A "Focus time is up" notification should arrive, and tapping it opens Focus.
+7. [ ] When they all arrive, tell Claude "push works". Claude will then close UX-044 and F-065 (front) and B-061 and B-065 (back).
+
+Until the scheduler runs on its own, a push only goes out when you run the workflow. To make it run every minute, follow `loomora_back/docs/DEPLOY-cloud-run.md` (move the API to Cloud Run and add a Cloud Scheduler job). With that, a notification can arrive up to a minute late.
 
 Keep the VAPID keys the same from now on. Changing them signs out every device's notifications.
 

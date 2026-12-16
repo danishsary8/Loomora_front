@@ -1,9 +1,11 @@
+import { pushApi } from '@/lib/api'
 import { useSession } from '@/lib/api/session'
 import { newId } from '@/lib/id'
 import type { GuestDatabase } from '@/lib/storage/db'
 import type { GuestFocusSessionRepository } from '@/lib/storage/GuestFocusSessionRepository'
 import { openGuestDatabase } from '@/lib/storage/openGuestDatabase'
 import type { ServerFocusSessionRepository } from '@/lib/storage/ServerFocusSessionRepository'
+import { createFocusAlarmSync } from './focusAlarmSync'
 import { FocusRuntime, observeFocusRuntime } from './focusRuntime'
 import { connectCountdownSound } from './focusSound'
 
@@ -55,6 +57,13 @@ export async function connectFocusRuntime(
     repository,
     clock,
     onCountdownExpired: sound.notify,
+    // Lets the server push the phase end to this account's devices if Loomora is closed by then.
+    onTimerChanged: token
+      ? createFocusAlarmSync(
+          (update) => (isCurrent() ? pushApi.setFocusAlarm(update) : Promise.resolve()),
+          clock,
+        )
+      : undefined,
     countdownSound: sound,
     lock: async (name, operation) =>
       navigator.locks ? await navigator.locks.request(name, operation) : operation(),

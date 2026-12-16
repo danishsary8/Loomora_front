@@ -6,7 +6,14 @@ import {
   precacheAndRoute,
 } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { getPushDevice, recordPushAction } from './features/reminders/pushState'
+import {
+  isFocusEndPush,
+  isReminderPush,
+  notificationPath,
+  type FocusEndPush,
+  type ReminderPush,
+} from './features/reminders/pushPayload'
+import { getPushDevice, recordPushAction, type PushDevice } from './features/reminders/pushState'
 import en from './i18n/en.json'
 
 declare const self: ServiceWorkerGlobalScope & {
@@ -31,36 +38,36 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting())
 })
 
-interface ReminderPush {
-  type: 'reminder'
-  todo_id: string
-  title: string
-  body: string
-  url: '/today'
-}
-
-function isReminder(value: unknown): value is ReminderPush {
-  if (typeof value !== 'object' || !value) return false
-  const payload = value as Record<string, unknown>
-  return (
-    payload.type === 'reminder' &&
-    typeof payload.todo_id === 'string' &&
-    typeof payload.title === 'string' &&
-    typeof payload.body === 'string' &&
-    payload.url === '/today'
-  )
-}
-
-async function showReminder(event: PushEvent) {
-  const message: unknown = event.data?.json()
-  if (!isReminder(message)) return
+/** The signed-in device this subscription belongs to, or undefined after a sign-out. */
+async function currentDevice() {
   const device = await getPushDevice()
-  if (
-    !device ||
-    (await self.registration.pushManager.getSubscription())?.endpoint !== device.endpoint
-  ) {
-    return
-  }
+  const endpoint = (await self.registration.pushManager.getSubscription())?.endpoint
+  return device && endpoint === device.endpoint ? device : undefined
+}
+
+async function showPush(event: PushEvent) {
+  const message: unknown = event.data?.json()
+  if (!isReminderPush(message) && !isFocusEndPush(message)) return
+  const device = await currentDevice()
+  if (!device) return
+  if (message.type === 'focus_end') await showFocusEnd(message)
+  else await showReminder(message, device)
+}
+
+async function showFocusEnd(message: FocusEndPush) {
+  // A focused Loomora window already rang the Focus alarm.
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  if (windows.some((client) => client.focused)) return
+  await self.registration.showNotification(message.title, {
+    body: message.body,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: 'focus-end',
+    data: { type: 'focus_end', url: message.url },
+  })
+}
+
+async function showReminder(message: ReminderPush, device: PushDevice) {
   const options: NotificationOptions & { actions: { action: string; title: string }[] } = {
     body: message.body || en.pushNotifications.notificationBody,
     icon: '/icon-192.png',
@@ -82,11 +89,25 @@ async function showReminder(event: PushEvent) {
 }
 
 self.addEventListener('push', (event) => {
-  event.waitUntil(showReminder(event).catch(() => undefined))
+  event.waitUntil(showPush(event).catch(() => undefined))
 })
 
-async function openReminder(event: NotificationEvent) {
-  const url = new URL('/today', self.location.origin)
+async function openNotification(event: NotificationEvent) {
+  const url = new URL(notificationPath(event.notification.data), self.location.origin)
+  if (url.pathname === '/today') await addReminderAction(url, event)
+
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  const samePage = windows.find((client) => client.url === url.href)
+  if (samePage) {
+    await samePage.focus()
+    return
+  }
+  // Opening the page separately preserves unsaved work in other Loomora tabs.
+  await self.clients.openWindow(url.href)
+}
+
+/** Done and Snooze from the notification are applied by Today, once, for the same sign-in. */
+async function addReminderAction(url: URL, event: NotificationEvent) {
   const data = event.notification.data as {
     todoId?: string
     accountId?: string
@@ -105,18 +126,9 @@ async function openReminder(event: NotificationEvent) {
       }
     }
   }
-
-  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const samePage = windows.find((client) => client.url === url.href)
-  if (samePage) {
-    await samePage.focus()
-    return
-  }
-  // Opening Today separately preserves unsaved work in other Loomora tabs.
-  await self.clients.openWindow(url.href)
 }
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  event.waitUntil(openReminder(event))
+  event.waitUntil(openNotification(event))
 })

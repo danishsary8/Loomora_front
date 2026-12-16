@@ -1,3 +1,4 @@
+import type { FocusAlarmUpdate } from '@/features/focus/focusAlarmSync'
 import type { ApiClient } from './client'
 
 interface BrowserSubscription {
@@ -21,6 +22,12 @@ export function createPushApi({ request }: ApiClient) {
     remove: (endpoint: string) =>
       request<undefined>('DELETE', '/push/subscriptions', {
         body: { endpoint },
+        expectedStatus: 204,
+        optionalCapability: true,
+      }),
+    setFocusAlarm: (body: FocusAlarmUpdate) =>
+      request<undefined>('PUT', '/focus-alarm', {
+        body,
         expectedStatus: 204,
         optionalCapability: true,
       }),

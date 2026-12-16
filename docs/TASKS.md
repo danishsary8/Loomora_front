@@ -1598,3 +1598,18 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] CI green on PR #139; production deployment `dpl_EjpjKQzKFa2L2wK4KcunqSSi2qHm` (`a20f764`) READY. Live as a guest on `https://loomora-craft.vercel.app` (2026-12-15): the card shows the logged day at 375 px, no sideways scrolling, no console errors or failed requests.
   - [ ] Signed-in check on the live site (owner, `docs/OWNER-STEPS.md` step 1). The endpoint is live (`GET /stats/trackers` answers 401 without a token, 404 for an unknown route).
 - **Files:** `src/features/insights/{TrackersHistoryCard,formatCalendarDate,InsightsPage}.tsx`, `src/features/trackers/{types,trackerSummary,useTrackers}.ts`, `src/lib/storage/{Guest,Server}TrackerRepository.ts`, `src/lib/api/trackers.ts`, `src/i18n/en.json`, `docs/openapi.yaml`, `e2e/trackers.spec.ts`
+
+### F-065: Notification when a Focus countdown phase ends
+
+- **Status:** review
+- **Source:** feature list "After R4": Focus timer end push notifications (owner pick, 2026-12-16). Backend: B-065.
+- **Plan:**
+  1. `FocusRuntime` reports every committed timer change (`onTimerChanged`, with the timer before it).
+  2. `focusAlarmSync.ts`: for a signed-in account, send `PUT /focus-alarm` with the time left while a countdown phase runs, and a clear on pause, waiting or finish. Send once per session revision, in order. Stopwatches and guests send nothing.
+  3. Service worker: show the `focus_end` push for the signed-in device unless a Loomora window is focused (it already rang), and open Focus when tapped. Payload checks move to `pushPayload.ts` with unit tests.
+  4. Copy: the notification setting's sound note and the Focus help topic.
+- **Done when:**
+  - [x] Unit tests: start, pause, resume, phase end, next phase and end early send the right updates; ticking sends nothing more; stopwatch sends nothing; a failed request does not stop later ones; payload checks and the tap target
+  - [x] Lint, knip, format, typecheck, unit tests and build pass; a live run against a local API stores and clears the alarm
+  - [ ] Owner: phone and desktop delivery test (`docs/OWNER-STEPS.md` step 4.6)
+
