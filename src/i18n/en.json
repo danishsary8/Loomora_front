@@ -416,7 +416,7 @@
     "off": "Off on this device",
     "on": "On for this device",
     "working": "Updating notifications…",
-    "sound": "Reminders use your device’s notification sound. The Focus alarm plays while Loomora is open.",
+    "sound": "Reminders and the end of a Focus countdown use your device’s notification sound. The Focus alarm sound plays while Loomora is open.",
     "error": "Loomora couldn’t update notifications.",
     "notificationBody": "To-do reminder",
     "notificationDone": "Done",
@@ -1266,11 +1266,12 @@
       },
       "focus": {
         "title": "Focus timer",
-        "keywords": "focus timer pomodoro countdown stopwatch break session concentrate lap alarm sound",
+        "keywords": "focus timer pomodoro countdown stopwatch break session concentrate lap alarm sound notification push closed",
         "answer": [
           "Pick 25, 50 or 90 minutes, or Custom (1 to 240). A countdown runs four focus sessions with short breaks and a long break after the fourth.",
           "Stopwatch counts up and records laps. End early keeps the time you already focused.",
-          "Link a session to a to-do or schedule block so it counts as planned focus. The timer keeps running if you change screens or reload."
+          "Link a session to a to-do or schedule block so it counts as planned focus. The timer keeps running if you change screens or reload.",
+          "Signed in with notifications turned on in Profile, you also get a notification when a countdown focus or break ends while Loomora is closed."
         ]
       },
       "focusHistory": {

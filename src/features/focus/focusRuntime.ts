@@ -29,7 +29,10 @@ export interface PendingFocusTimer {
 export type PendingFocusSave = PendingFocusTimer & { missingSchedule?: true }
 
 type Repository = FocusSessionRepository | ServerFocusSessionRepository
-type TimerTransition = ReturnType<typeof updateTimer> & { phaseStartedAt?: number }
+type TimerTransition = ReturnType<typeof updateTimer> & {
+  phaseStartedAt?: number
+  previous?: FocusTimerSnapshot
+}
 
 interface RuntimeOptions {
   db: () => Promise<GuestDatabase>
@@ -40,6 +43,8 @@ interface RuntimeOptions {
   clock: () => TimerClock
   lock: <T>(name: string, operation: () => Promise<T>) => Promise<T>
   onCountdownExpired?: (deadline: number) => void
+  /** After every committed command or reconcile, with the timer before it. */
+  onTimerChanged?: (timer: FocusTimerSnapshot | null, previous: FocusTimerSnapshot | null) => void
   countdownSound?: CountdownSound
 }
 
@@ -95,6 +100,7 @@ export class FocusRuntime {
       return timer
     })
     this.countdownSound?.phaseStarted(timer.checkpoint.mono)
+    this.options.onTimerChanged?.(timer, null)
     return timer
   }
 
@@ -139,7 +145,7 @@ export class FocusRuntime {
         const recovered = recoverLogin(previous, login)
         await timers.put(recovered)
         this.assertCurrent()
-        if (!action?.expected) return { timer: recovered }
+        if (!action?.expected) return { timer: recovered, previous }
         previous = recovered
       }
 
@@ -178,7 +184,7 @@ export class FocusRuntime {
         next.timer?.phase.status === 'running'
           ? next.timer.checkpoint.mono
           : undefined
-      return { ...next, phaseStartedAt }
+      return { ...next, phaseStartedAt, previous }
     })
 
     if (!suspending) {
@@ -189,6 +195,7 @@ export class FocusRuntime {
       if (result.countdownDeadline !== undefined) {
         this.options.onCountdownExpired?.(result.countdownDeadline)
       }
+      if (result.previous) this.options.onTimerChanged?.(result.timer, result.previous)
       if (result.payload && this.options.isCurrent()) await this.retryPending(result.payload.id)
       this.assertCurrent()
     }

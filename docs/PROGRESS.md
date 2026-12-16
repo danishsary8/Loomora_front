@@ -1968,3 +1968,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** each bug has a test that failed before the fix (`trackersLoading.test.tsx`, the overnight case in `trackers.test.tsx`, the no-habits case in `TrackersHistoryCard.test.tsx`). Lint, knip, format, typecheck, build; `npm test` 1156 passed; Playwright `phone-375` and `desktop-1280` for `trackers`, `today`, `insights` and `a11y`: 63 passed. In Chromium against the local backend, with day-log reads delayed by 4 s: + is disabled while loading, and after loading the saved 3 glasses and mood are intact.
 - **Problems / Questions:** none new. Khmer is left to another tool, as the owner asked.
 
+
+### 2026-12-16 feat: notification when a Focus countdown phase ends (F-065, branch `feat/focus-end-push`)
+
+- **What changed:** for signed-in accounts the Focus timer tells the API when the running countdown phase ends (`PUT /focus-alarm`, B-065), and clears it on pause, waiting or finish. The service worker shows the resulting `focus_end` push ("Focus time is up" or "Break is over") unless a Loomora window is focused, and a tap opens Focus. Reminder and Focus payload checks now live in `src/features/reminders/pushPayload.ts`.
+- **How it was verified:** `focusAlarmSync.test.ts` (4) failed before the runtime hook and passes now; `pushPayload.test.ts` (9); lint, knip, format, typecheck, 1169 unit tests and build pass. A live run at 375 px against a local API with the B-065 branch showed start → revision 0 ending in 25 min, pause → revision 1 cleared, resume → revision 2 set, with no console errors.
+- **Problems / Questions:** delivery needs the owner's Web Push setup and a scheduler that runs every minute (OWNER-STEPS step 4). Two devices running timers at once share one alarm per account, so the later one wins.
