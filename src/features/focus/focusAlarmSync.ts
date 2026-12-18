@@ -39,7 +39,10 @@ export function focusAlarmFor(
   return clearAlarm(timer.id, timer.revision)
 }
 
-/** Sends alarm changes in order, once per session revision; a failed send is not retried. */
+/**
+ * Sends alarm changes in order, once per session revision; a failed send is not retried.
+ * Each call returns the queue, which settles once every send so far has finished.
+ */
 export function createFocusAlarmSync(
   send: (update: FocusAlarmUpdate) => Promise<unknown>,
   clock: () => TimerClock,
@@ -49,10 +52,12 @@ export function createFocusAlarmSync(
 
   return (timer: FocusTimerSnapshot | null, previous: FocusTimerSnapshot | null) => {
     const update = focusAlarmFor(timer, previous, clock())
-    if (!update) return
+    if (!update) return queue
     const key = `${update.session_id}:${update.revision}:${update.remaining_ms === null}`
-    if (key === lastKey) return
-    lastKey = key
-    queue = queue.then(() => send(update)).catch(() => undefined)
+    if (key !== lastKey) {
+      lastKey = key
+      queue = queue.then(() => send(update)).catch(() => undefined)
+    }
+    return queue
   }
 }

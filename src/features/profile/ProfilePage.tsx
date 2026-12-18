@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui'
@@ -18,6 +18,7 @@ import { GuestAccountCard } from './GuestAccountCard'
 import { InstallApp } from '@/features/install/InstallApp'
 import { PushSettings } from '@/features/reminders/PushSettings'
 import { AskLoomora } from '@/features/assistant/AskLoomora'
+import { FocusRuntimeContext } from '@/features/focus/focusRuntimeContext'
 import { ProfileHero } from './ProfileHero'
 import { SettingsGroup, SettingsRow } from './SettingsList'
 import { StreakCard } from './StreakCard'
@@ -31,6 +32,7 @@ export function ProfilePage() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const navigate = useNavigate()
+  const runtime = useContext(FocusRuntimeContext)
   const user = useSession((s) => s.user)
   const generation = useSession((s) => s.generation)
   const expiresAt = useSession((s) => s.expiresAt)
@@ -57,6 +59,8 @@ export function ProfilePage() {
     if (signingOut) return
     setSigningOut(true)
     const startGeneration = useSession.getState().generation
+    // Clear the Focus alarm while the token still works; a failure here never blocks sign-out.
+    await runtime?.pauseForSignOut().catch(() => undefined)
     try {
       await authApi.logout()
     } catch {

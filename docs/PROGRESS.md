@@ -1974,3 +1974,10 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **What changed:** for signed-in accounts the Focus timer tells the API when the running countdown phase ends (`PUT /focus-alarm`, B-065), and clears it on pause, waiting or finish. The service worker shows the resulting `focus_end` push ("Focus time is up" or "Break is over") unless a Loomora window is focused, and a tap opens Focus. Reminder and Focus payload checks now live in `src/features/reminders/pushPayload.ts`.
 - **How it was verified:** `focusAlarmSync.test.ts` (4) failed before the runtime hook and passes now; `pushPayload.test.ts` (9); lint, knip, format, typecheck, 1169 unit tests and build pass. A live run at 375 px against a local API with the B-065 branch showed start → revision 0 ending in 25 min, pause → revision 1 cleared, resume → revision 2 set, with no console errors.
 - **Problems / Questions:** delivery needs the owner's Web Push setup and a scheduler that runs every minute (OWNER-STEPS step 4). Two devices running timers at once share one alarm per account, so the later one wins.
+
+### 2026-12-16 fix: clear the Focus alarm on sign-out (branch `fix/focus-alarm-sign-out`)
+
+- **Bug (found in the second audit):** signing out pauses a running countdown on this device, but the token is revoked first, so the server alarm stayed set and the account's other devices got "Focus time is up" for a paused timer.
+- **Fix:** before `POST /auth/logout`, Profile asks the Focus runtime to pause a running timer and waits until the alarm clear has been sent (`FocusRuntime.pauseForSignOut`). A failed send never blocks sign-out. A token that simply expires cannot clear the alarm; that case stays as before.
+- **How it was verified:** `focusAlarmSync.test.ts` (pause and wait for the clear) and `ProfilePage.test.tsx` (requests go set alarm → clear alarm → logout) both failed before the fix and pass now. Lint, knip, format, typecheck, unit tests and build pass.
+- **Problems / Questions:** none.
