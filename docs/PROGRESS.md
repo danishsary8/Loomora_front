@@ -1975,6 +1975,12 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** `focusAlarmSync.test.ts` (4) failed before the runtime hook and passes now; `pushPayload.test.ts` (9); lint, knip, format, typecheck, 1169 unit tests and build pass. A live run at 375 px against a local API with the B-065 branch showed start → revision 0 ending in 25 min, pause → revision 1 cleared, resume → revision 2 set, with no console errors.
 - **Problems / Questions:** delivery needs the owner's Web Push setup and a scheduler that runs every minute (OWNER-STEPS step 4). Two devices running timers at once share one alarm per account, so the later one wins.
 
+### 2026-12-16 fix: clear the Focus alarm on sign-out (branch `fix/focus-alarm-sign-out`)
+
+- **Bug (found in the second audit):** signing out pauses a running countdown on this device, but the token is revoked first, so the server alarm stayed set and the account's other devices got "Focus time is up" for a paused timer.
+- **Fix:** before `POST /auth/logout`, Profile asks the Focus runtime to pause a running timer and waits until the alarm clear has been sent (`FocusRuntime.pauseForSignOut`). A failed send never blocks sign-out. A token that simply expires cannot clear the alarm; that case stays as before.
+- **How it was verified:** `focusAlarmSync.test.ts` (pause and wait for the clear) and `ProfilePage.test.tsx` (requests go set alarm → clear alarm → logout) both failed before the fix and pass now. Lint, knip, format, typecheck, unit tests and build pass.
+
 ### 2026-12-16 chore: npm patch and minor updates (branch `chore/npm-patch-updates`)
 
 - **What changed:** Vite 7.3.7 → 7.3.8 for a critical advisory published today (GHSA-p4f5-76q4-ffq7: a dev server reachable on the network allows remote code execution; the built site was never affected). Nested `semver` 6.3.1 → 6.3.2 (ReDoS advisory). Patch and minor bumps: React Query 5.108.7, Inter 5.3.2, axe-core/playwright, user-event, autoprefixer, ESLint, eslint-config-prettier, react-refresh plugin, fake-indexeddb, globals, knip, msw, postcss, prettier, typescript-eslint. Playwright stays on 1.63 to match the installed browser; no major versions changed.

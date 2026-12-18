@@ -43,8 +43,11 @@ interface RuntimeOptions {
   clock: () => TimerClock
   lock: <T>(name: string, operation: () => Promise<T>) => Promise<T>
   onCountdownExpired?: (deadline: number) => void
-  /** After every committed command or reconcile, with the timer before it. */
-  onTimerChanged?: (timer: FocusTimerSnapshot | null, previous: FocusTimerSnapshot | null) => void
+  /** After every committed command or reconcile, with the timer before it; may return its server send. */
+  onTimerChanged?: (
+    timer: FocusTimerSnapshot | null,
+    previous: FocusTimerSnapshot | null,
+  ) => unknown
   countdownSound?: CountdownSound
 }
 
@@ -56,7 +59,14 @@ function checkedSnapshot(row: FocusTimerSnapshot | undefined): FocusTimerSnapsho
 
 /** Owns durable timer commands for one guest scope or authenticated account generation. */
 export class FocusRuntime {
+  private timerSent: Promise<unknown> = Promise.resolve()
+
   constructor(private readonly options: RuntimeOptions) {}
+
+  private timerChanged(timer: FocusTimerSnapshot | null, previous: FocusTimerSnapshot | null) {
+    const sent = this.options.onTimerChanged?.(timer, previous)
+    if (sent instanceof Promise) this.timerSent = sent
+  }
 
   private assertCurrent() {
     if (!this.options.isCurrent()) throw new ApiError(401)
@@ -100,8 +110,15 @@ export class FocusRuntime {
       return timer
     })
     this.countdownSound?.phaseStarted(timer.checkpoint.mono)
-    this.options.onTimerChanged?.(timer, null)
+    this.timerChanged(timer, null)
     return timer
+  }
+
+  /** Pauses a running timer while sign-in still works, so other devices get no alarm for it. */
+  async pauseForSignOut() {
+    const timer = await this.read()
+    if (timer && timer.phase.status === 'running') await this.command(timer, 'pause')
+    await this.timerSent
   }
 
   command(expected: Pick<FocusTimerSnapshot, 'id' | 'revision'>, command: TimerCommand) {
@@ -195,7 +212,7 @@ export class FocusRuntime {
       if (result.countdownDeadline !== undefined) {
         this.options.onCountdownExpired?.(result.countdownDeadline)
       }
-      if (result.previous) this.options.onTimerChanged?.(result.timer, result.previous)
+      if (result.previous) this.timerChanged(result.timer, result.previous)
       if (result.payload && this.options.isCurrent()) await this.retryPending(result.payload.id)
       this.assertCurrent()
     }

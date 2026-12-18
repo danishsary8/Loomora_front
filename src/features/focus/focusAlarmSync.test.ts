@@ -117,4 +117,40 @@ describe('Focus alarm sync', () => {
 
     expect(sent).toEqual([{ session_id: timer.id, revision: 1, remaining_ms: null, phase: null }])
   })
+
+  it('pauses a running countdown for sign-out and waits until the server has the clear', async () => {
+    const db = new GuestDatabase(crypto.randomUUID())
+    databases.push(db)
+    const sent: FocusAlarmUpdate[] = []
+    let release = () => {}
+    const clock = () => ({ wall: 0, mono: 0, source: 'tab' })
+    const runtime = new FocusRuntime({
+      db: async () => db,
+      scope: 'account:a',
+      login: 'login',
+      isCurrent: () => true,
+      repository: new GuestFocusSessionRepository({ db, timeZone: 'UTC' }),
+      clock,
+      lock: (_name, operation) => operation(),
+      onTimerChanged: createFocusAlarmSync(async (update) => {
+        if (update.remaining_ms === null) await new Promise<void>((resolve) => (release = resolve))
+        sent.push(update)
+      }, clock),
+    })
+    const timer = await runtime.start({ mode: 'countdown', minutes: 25 })
+    let settled = false
+    const paused = runtime.pauseForSignOut().then(() => (settled = true))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(settled).toBe(false)
+    release()
+    await paused
+    expect(await runtime.read()).toMatchObject({ phase: { status: 'paused' } })
+    expect(sent.at(-1)).toEqual({
+      session_id: timer.id,
+      revision: 1,
+      remaining_ms: null,
+      phase: null,
+    })
+  })
 })
