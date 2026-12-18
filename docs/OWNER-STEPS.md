@@ -50,7 +50,16 @@ Until the scheduler runs on its own, a push only goes out when you run the workf
 
 Keep the VAPID keys the same from now on. Changing them signs out every device's notifications.
 
-## 5. Optional
+## 5. Fix the UptimeRobot monitor (2 min)
+
+The API was up, but the monitor checked the bare address, which answered 404 until back PR #86. Render's free plan also sleeps after 15 minutes idle, so a check every 17 minutes always hit a slow wake-up.
+
+1. [ ] UptimeRobot → **Loomora API** → Edit. Set the URL to `https://loomora-api-sg.onrender.com/api/v1/health`.
+2. [ ] Set the interval to **5 minutes** (the free plan allows it). This also keeps the free Render service awake.
+3. [ ] If it offers a timeout, set it to 30 seconds or more.
+4. [ ] Save. After one check it should read **Up**.
+
+## 6. Optional
 
 - [ ] **Ask Loomora assistant:** pick a provider, then on Render set `ASSISTANT_API_KEY` (and `ASSISTANT_MODEL` if you don't want the default). Never put the key in the repo or in chat.
 - [ ] **Testers:** give the live site to 3 to 5 people for a week and collect what annoyed them. Ask them to try Today's trackers and the Insights chart.
