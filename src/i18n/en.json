@@ -719,6 +719,15 @@
     "feedbackRowHint": "Report a problem or share what would help.",
     "supportTitle": "Help",
     "accountActionsTitle": "Account actions",
+    "dataTitle": "Data export",
+    "downloadData": "Download my data",
+    "downloadDataPending": "Preparing your file…",
+    "downloadDataHint": "One file with everything in your account.",
+    "downloadDataHintGuest": "One file with everything on this device.",
+    "downloadDataDone": "Your file is downloading.",
+    "downloadDataFailed": "Could not prepare your file. Please try again.",
+    "downloadDataOffline": "You are offline. Reconnect, then try again.",
+    "downloadDataRateLimited": "You have downloaded your data a few times. Try again in an hour.",
     "feedbackTitle": "Send feedback",
     "feedbackMessage": "Your message",
     "feedbackHint": "Tell us what went wrong or what would help.",
@@ -1354,6 +1363,14 @@
         "answer": [
           "In Profile, Delete my account removes your account, to-dos and schedule for good. It cannot be undone.",
           "Google accounts confirm with Verify with Google first. The Privacy page explains what is stored."
+        ]
+      },
+      "downloadData": {
+        "title": "Download your data",
+        "keywords": "download export backup copy file json data save keep",
+        "answer": [
+          "In Profile, Download my data saves one file with your to-dos, schedule, Focus sessions, notes, intentions, trackers and habits.",
+          "A guest gets what is on this device, even offline. An account gets everything it holds, a few times an hour."
         ]
       },
       "notYet": {

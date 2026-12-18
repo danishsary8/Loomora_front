@@ -229,6 +229,42 @@ test('guest Profile keeps the device notice, settings and feedback across widths
   expect(errors).toEqual([])
 })
 
+test('a guest downloads everything on the device as a file, even offline', async ({
+  page,
+  context,
+}, info) => {
+  test.skip(info.project.name !== 'phone-375', 'Mobile viewport scenario')
+  const errors = watchErrors(page)
+  await page.goto('/profile')
+  await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
+  await context.setOffline(true)
+
+  const row = page
+    .getByRole('region', { name: 'Data export' })
+    .getByRole('button', { name: 'Download my data' })
+  await expect(row).toHaveAccessibleDescription('One file with everything on this device.')
+  const box = await row.boundingBox()
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+
+  const [download] = await Promise.all([page.waitForEvent('download'), row.click()])
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Your file is downloading.' }),
+  ).toBeVisible()
+  expect(download.suggestedFilename()).toMatch(/^loomora-data-\d{4}-\d{2}-\d{2}\.json$/)
+  const file = JSON.parse(await readDownload(await download.createReadStream()))
+  expect(file).toMatchObject({ app: 'Loomora', format_version: 1, account: null, feedback: [] })
+  expect(Object.keys(file)).toHaveLength(15)
+
+  await context.setOffline(false)
+  expect(errors).toEqual([])
+})
+
+async function readDownload(stream: NodeJS.ReadableStream): Promise<string> {
+  let text = ''
+  for await (const chunk of stream) text += chunk.toString()
+  return text
+}
+
 test('account Profile keeps editing and guarded account actions without writing', async ({
   page,
 }, info) => {

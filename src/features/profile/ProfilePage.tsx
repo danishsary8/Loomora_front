@@ -11,6 +11,7 @@ import { isEmptyPlan } from '@/lib/storage'
 import { toLocalDate } from '@/lib/date'
 import { AccountCard } from './AccountCard'
 import { DeleteAccountSheet } from './DeleteAccountSheet'
+import { DownloadDataGroup } from './DownloadDataGroup'
 import { FeedbackSheet } from './FeedbackSheet'
 import { GuestPreferencesCard } from './GuestPreferencesCard'
 import { BackLink } from '@/components/page'
@@ -23,7 +24,7 @@ import { ProfileHero } from './ProfileHero'
 import { SettingsGroup, SettingsRow } from './SettingsList'
 import { StreakCard } from './StreakCard'
 
-/** S9 Profile: hero avatar band, stat tiles, account/preferences, grouped links, feedback, sign out. */
+/** S9 Profile: hero avatar band, stat tiles, account/preferences, grouped links, feedback, data download, sign out. */
 export function ProfilePage() {
   const { t } = useTranslation()
   const [openedAt] = useState(() => new Date())
@@ -132,6 +133,8 @@ export function ProfilePage() {
             onClick={() => setFeedbackOpen(true)}
           />
         </SettingsGroup>
+
+        <DownloadDataGroup key={`data-${generation}`} />
 
         {user && (
           <>
