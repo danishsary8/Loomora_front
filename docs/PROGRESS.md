@@ -1980,6 +1980,7 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **Bug (found in the second audit):** signing out pauses a running countdown on this device, but the token is revoked first, so the server alarm stayed set and the account's other devices got "Focus time is up" for a paused timer.
 - **Fix:** before `POST /auth/logout`, Profile asks the Focus runtime to pause a running timer and waits until the alarm clear has been sent (`FocusRuntime.pauseForSignOut`). A failed send never blocks sign-out. A token that simply expires cannot clear the alarm; that case stays as before.
 - **How it was verified:** `focusAlarmSync.test.ts` (pause and wait for the clear) and `ProfilePage.test.tsx` (requests go set alarm → clear alarm → logout) both failed before the fix and pass now. Lint, knip, format, typecheck, unit tests and build pass.
+- **Problems / Questions:** none.
 
 ### 2026-12-16 chore: npm patch and minor updates (branch `chore/npm-patch-updates`)
 
