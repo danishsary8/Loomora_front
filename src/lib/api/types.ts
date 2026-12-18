@@ -229,6 +229,15 @@ export interface ImportBody {
   habit_checks?: Array<{ habit_id: string; date: string }>
 }
 
+/** The "Download my data" file (`GET /me/export`); a guest file has no account and no feedback. */
+export interface DataExport extends Required<ImportBody> {
+  app: 'Loomora'
+  format_version: 1
+  exported_at: string
+  account: User | null
+  feedback: Array<{ message: string; created_at: string | null }>
+}
+
 /** The import lists that are sent, and counted in the reply, only when there are rows. */
 export const OPTIONAL_IMPORT_LISTS = ['day_logs', 'habits', 'habit_checks'] as const
 

@@ -1613,3 +1613,19 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] Lint, knip, format, typecheck, unit tests and build pass; a live run against a local API stores and clears the alarm
   - [ ] Owner: phone and desktop delivery test (`docs/OWNER-STEPS.md` step 4.6)
 
+
+### F-066: Download my data
+
+- **Status:** review
+- **Source:** feature list "After R4": data export (owner pick, 2026-12-18). Backend: B-066 (`GET /me/export`).
+- **Plan:**
+  1. `DataExport` type and `accountDataApi.exportData()` for `GET /me/export`.
+  2. `guestExportLists(plan)` reuses the import row builder, so a guest file has the same lists, rows and key order as the account file (`account: null`, `feedback: []`).
+  3. Profile gets a "Data export" group with one "Download my data" row: a guest's file comes from this device (works offline), an account's from the API. Busy, done and error states (429, offline, other) are read out through a status line.
+  4. A file is never saved when the session changed while it was being prepared.
+  5. Help topic "Download your data" in the built-in guide.
+- **Done when:**
+  - [x] Unit tests: guest file keys, guest rows equal what `POST /import` would get, file name, JSON download; Profile guest and account downloads, 429, 500, offline, sign-out during the request
+  - [x] Playwright at 375 px: a guest downloads the file offline; the Profile width sweep and axe check pass with the new group
+  - [x] Lint, knip, format, typecheck, unit tests and build pass
+- **Files:** `src/features/profile/{DownloadDataGroup.tsx,dataExport.ts,ProfilePage.tsx}`, `src/lib/storage/saveGuestPlan.ts`, `src/lib/api/{account,types}.ts`, `src/i18n/en.json`, `docs/openapi.yaml`, `e2e/profile.spec.ts`

@@ -12,9 +12,10 @@ export { StreakRepositoryContext, useStreakRepository } from './streakContext'
 export { GuestStorageContext, useGuestStorage } from './guestContext'
 export {
   checkOffCount,
+  guestExportLists,
   hadFullDay,
   isEmptyPlan,
   readGuestPlan,
   saveGuestPlan,
 } from './saveGuestPlan'
-export type { GuestStorage } from './saveGuestPlan'
+export type { GuestPlan, GuestStorage } from './saveGuestPlan'

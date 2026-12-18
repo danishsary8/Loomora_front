@@ -213,6 +213,24 @@ function toImportBody(plan: GuestPlan): ImportBody {
   }
 }
 
+/** The guest's data as the lists of the "Download my data" file (`GET /me/export`), every list present. */
+export function guestExportLists(plan: GuestPlan): Required<ImportBody> {
+  const body = toImportBody(plan)
+  // In the order of the account file, so the two read the same.
+  return {
+    todos: body.todos,
+    schedule_items: body.schedule_items,
+    exceptions: body.exceptions,
+    checkins: body.checkins,
+    focus_sessions: body.focus_sessions,
+    notes: body.notes ?? [],
+    daily_intentions: body.daily_intentions,
+    day_logs: body.day_logs ?? [],
+    habits: body.habits ?? [],
+    habit_checks: body.habit_checks ?? [],
+  }
+}
+
 /** Only the lists that have rows, so an import without trackers looks as it did before. */
 function trackerLists({ logs, habits, checks }: GuestTrackerSnapshot): Partial<ImportBody> {
   return {

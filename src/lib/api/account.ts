@@ -3,6 +3,7 @@ import { ApiError } from './errors'
 import type {
   ApiDailyIntentions,
   ApiStreak,
+  DataExport,
   ImportBody,
   ImportResult,
   NoteImportResult,
@@ -98,7 +99,7 @@ function isImportResult(data: unknown, body: ImportBody): data is ImportResult {
   return true
 }
 
-/** The streak, stats summary, guest import and feedback endpoints of docs/openapi.yaml. */
+/** The streak, stats summary, guest import, feedback and data export endpoints of docs/openapi.yaml. */
 export function createAccountDataApi({ request }: ApiClient) {
   return {
     streak: (date: string) =>
@@ -128,6 +129,10 @@ export function createAccountDataApi({ request }: ApiClient) {
     /** Works for guests too; the token, when there is one, links the message to the account. */
     sendFeedback: (message: string) =>
       request<unknown>('POST', '/feedback', { body: { message } }).then(() => undefined),
+    exportData: () =>
+      request<{ data: DataExport }>('GET', '/me/export', { expectedStatus: 200 }).then(
+        (r) => r.data,
+      ),
   }
 }
 
