@@ -1981,3 +1981,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **Fix:** before `POST /auth/logout`, Profile asks the Focus runtime to pause a running timer and waits until the alarm clear has been sent (`FocusRuntime.pauseForSignOut`). A failed send never blocks sign-out. A token that simply expires cannot clear the alarm; that case stays as before.
 - **How it was verified:** `focusAlarmSync.test.ts` (pause and wait for the clear) and `ProfilePage.test.tsx` (requests go set alarm → clear alarm → logout) both failed before the fix and pass now. Lint, knip, format, typecheck, unit tests and build pass.
 - **Problems / Questions:** none.
+
+### 2026-12-16 chore: npm patch and minor updates (branch `chore/npm-patch-updates`)
+
+- **What changed:** Vite 7.3.7 → 7.3.8 for a critical advisory published today (GHSA-p4f5-76q4-ffq7: a dev server reachable on the network allows remote code execution; the built site was never affected). Nested `semver` 6.3.1 → 6.3.2 (ReDoS advisory). Patch and minor bumps: React Query 5.108.7, Inter 5.3.2, axe-core/playwright, user-event, autoprefixer, ESLint, eslint-config-prettier, react-refresh plugin, fake-indexeddb, globals, knip, msw, postcss, prettier, typescript-eslint. Playwright stays on 1.63 to match the installed browser; no major versions changed.
+- **How it was verified:** lint, knip, format, typecheck, `npm test` 1169 passed, build; Playwright `phone-375` 161 passed. `npm audit`: 4 moderate left, all in the PWA build tooling (glob/minimatch through workbox-build), which need a breaking `vite-plugin-pwa` change.
+- **Problems / Questions:** none.
