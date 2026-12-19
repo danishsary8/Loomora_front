@@ -50,14 +50,16 @@ Until the scheduler runs on its own, a push only goes out when you run the workf
 
 Keep the VAPID keys the same from now on. Changing them signs out every device's notifications.
 
-## 5. Fix the UptimeRobot monitor (2 min)
+## 5. Set the UptimeRobot monitor so it does not cost free hours (2 min)
 
-The API was up, but the monitor checked the bare address, which answered 404 until back PR #86. Render's free plan also sleeps after 15 minutes idle, so a check every 17 minutes always hit a slow wake-up.
+The API runs on Render's free plan, which sleeps after 15 minutes without visitors. The first request after that wakes it (about 20 to 60 seconds, sometimes a quick 503 while it starts). An UptimeRobot check that lands on a sleeping server counts as **Down**, even though the app works for people.
 
-1. [ ] UptimeRobot → **Loomora API** → Edit. Set the URL to `https://loomora-api-sg.onrender.com/api/v1/health`.
-2. [ ] Set the interval to **5 minutes** (the free plan allows it). This also keeps the free Render service awake.
-3. [ ] If it offers a timeout, set it to 30 seconds or more.
-4. [ ] Save. After one check it should read **Up**.
+Do **not** check more often than every 15 minutes to keep it awake: on 2026-11-30 a 5-minute check kept it awake all month, the Render workspace ran out of its 750 free hours, and every free service was suspended.
+
+1. [x] URL: `https://loomora-api-sg.onrender.com/api/v1/health` (done).
+2. [ ] Edit → interval **30 minutes** or longer, so checks do not keep the server awake.
+3. [ ] Read **Down** on this monitor as "asleep", not "broken". To check it yourself, open the URL above: after a short wait it shows `{"status":"ok"}`.
+4. [ ] For a monitor that is really green all day, the API has to leave Render's free plan: the free Cloud Run move in `loomora_back/docs/DEPLOY-cloud-run.md` (needs a Google Cloud billing account), or a paid Render plan. Your call; tell Claude which.
 
 ## 6. Optional
 
