@@ -122,7 +122,19 @@ function isCrossTabMessage(value: unknown): value is CrossTabSessionMessage {
 }
 
 const saved = readSession()
-let sessionPersisted = saved !== null
+// A failed write or removal can leave the previous account readable. Do not
+// restore that snapshot on focus, but still accept a later change from another tab.
+let memoryOnly = false
+let staleSession: StoredSession | null = null
+
+function rememberPersistence(persisted: boolean) {
+  memoryOnly = !persisted
+  staleSession = persisted ? null : readStoredSessionStatus().session
+}
+
+function isStaleSnapshot(session: StoredSession | null) {
+  return staleSession !== null && sameJsonValue(staleSession, session)
+}
 
 /** Auth state: the bearer token (with its expiry) and the signed-in user. */
 export const useSession = create<SessionState>((set, get) => ({
@@ -133,7 +145,7 @@ export const useSession = create<SessionState>((set, get) => ({
   signIn: ({ token, expires_at, user }) => {
     const next: StoredSession = { token, expiresAt: expires_at, user }
     const persisted = writeSession(next)
-    sessionPersisted = persisted
+    rememberPersistence(persisted)
     const order = nextOrder()
     set(({ generation }) => ({ token, expiresAt: expires_at, user, generation: generation + 1 }))
     postCrossTabSession(next, persisted, order)
@@ -144,7 +156,7 @@ export const useSession = create<SessionState>((set, get) => ({
     if (currentUser && currentUser.id !== user.id) return
     const next: StoredSession = { token, expiresAt, user }
     const persisted = writeSession(next)
-    sessionPersisted = persisted
+    rememberPersistence(persisted)
     const order = nextOrder()
     set({ user })
     postCrossTabSession(next, persisted, order)
@@ -152,7 +164,7 @@ export const useSession = create<SessionState>((set, get) => ({
   signOut: () => {
     const { token, expiresAt, user } = get()
     const cleared = clearSession()
-    sessionPersisted = false
+    rememberPersistence(cleared)
     if (token === null && expiresAt === null && user === null) return
     const order = nextOrder()
     set(({ generation }) => ({
@@ -172,8 +184,8 @@ function applyExternalSession(
   advanceOrder = false,
 ): void {
   const current = useSession.getState()
+  rememberPersistence(persisted)
   if (next === null) {
-    sessionPersisted = false
     if (current.token === null && current.expiresAt === null && current.user === null) return
     if (advanceOrder) nextOrder()
     useSession.setState({
@@ -185,7 +197,6 @@ function applyExternalSession(
     return
   }
 
-  sessionPersisted = persisted
   const sameIdentity =
     current.token === next.token &&
     current.expiresAt === next.expiresAt &&
@@ -209,7 +220,8 @@ function applyExternalSession(
 function reconcileSessionFromStorage(): void {
   const stored = readStoredSessionStatus()
   if (!stored.readable) return
-  if (stored.session === null && !sessionPersisted) return
+  if (isStaleSnapshot(stored.session)) return
+  if (stored.session === null && memoryOnly) return
   applyExternalSession(stored.session, stored.session !== null, true)
 }
 
@@ -219,6 +231,7 @@ if (typeof window !== 'undefined') {
     if (event.key !== null && event.key !== SESSION_STORAGE_KEY) return
     const stored = readStoredSessionStatus()
     if (stored.readable) {
+      if (isStaleSnapshot(stored.session)) return
       applyExternalSession(stored.session, stored.session !== null, true)
       return
     }
@@ -244,6 +257,7 @@ if (channel) {
     if (persisted !== false) {
       const stored = readStoredSessionStatus()
       if (stored.readable) {
+        if (isStaleSnapshot(stored.session)) return
         if (order) latestOrder = order
         applyExternalSession(stored.session, stored.session !== null, order === undefined)
         return

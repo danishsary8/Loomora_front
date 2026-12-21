@@ -141,3 +141,39 @@ describe('API client', () => {
     expect(error).toMatchObject({ isNetwork: true })
   })
 })
+
+describe('incomplete API responses', () => {
+  it('does not report a successful save for HTML from a proxy', async () => {
+    server.use(http.post(`${API}/todos`, () => HttpResponse.html('<html>Unavailable</html>')))
+    await expect(setup().client.request('POST', '/todos')).rejects.toBeInstanceOf(ApiError)
+  })
+
+  it('reports a connection lost while reading the body as a network failure', async () => {
+    const onServiceFailure = vi.fn()
+    const response = new Response()
+    vi.spyOn(response, 'text').mockRejectedValue(new TypeError('Connection lost'))
+    const client = createApiClient({
+      baseUrl: API,
+      getToken: () => null,
+      onUnauthorized: vi.fn(),
+      onServiceFailure,
+      fetchImpl: async () => response,
+    })
+    await expect(client.request('GET', '/todos')).rejects.toMatchObject({ status: 0 })
+    expect(onServiceFailure).toHaveBeenCalledOnce()
+  })
+})
+
+it('still acts on a 401 when its error body cannot be read', async () => {
+  const onUnauthorized = vi.fn()
+  const response = new Response(null, { status: 401 })
+  vi.spyOn(response, 'text').mockRejectedValue(new TypeError('Connection lost'))
+  const client = createApiClient({
+    baseUrl: API,
+    getToken: () => 'test',
+    onUnauthorized,
+    fetchImpl: async () => response,
+  })
+  await expect(client.request('GET', '/me')).rejects.toMatchObject({ status: 401 })
+  expect(onUnauthorized).toHaveBeenCalledOnce()
+})

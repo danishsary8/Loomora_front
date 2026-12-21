@@ -22,11 +22,19 @@ export type { ScheduleApi } from './schedule'
 export type { TodosApi } from './todos'
 export type { DataExport, Goal, ImportBody, StatsDayRow, StatsSummary, User } from './types'
 
-const DEFAULT_API_URL = 'http://localhost:8000/api/v1'
+const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
+
+/** Wake the API and database without sending account details or showing an outage banner. */
+export async function warmApi() {
+  await fetch(`${apiBase.replace(/\/+$/, '')}/health?deep=1`, {
+    credentials: 'omit',
+    cache: 'no-store',
+  }).catch(() => undefined)
+}
 
 /** The app's API client: base URL from `VITE_API_URL`, token from the session store. */
 const client = createApiClient({
-  baseUrl: import.meta.env.VITE_API_URL || DEFAULT_API_URL,
+  baseUrl: apiBase,
   getToken: () => useSession.getState().token,
   getSessionVersion: () => useSession.getState().generation,
   onUnauthorized: () => useSession.getState().signOut(),
