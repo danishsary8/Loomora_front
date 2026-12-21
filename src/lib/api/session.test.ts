@@ -351,3 +351,47 @@ describe('session', () => {
     }
   })
 })
+
+describe('damaged saved sessions', () => {
+  it.each([{}, [], { id: '' }, { id: 'account', timezone: 'Unknown/City' }])(
+    'discards an unusable user before Today starts (%j)',
+    (user) => {
+      localStorage.setItem(
+        'loomora.session',
+        JSON.stringify({ token: 'test', expiresAt: '2099-01-01T00:00:00Z', user }),
+      )
+      expect(readSession()).toBeNull()
+      expect(localStorage.getItem('loomora.session')).toBeNull()
+    },
+  )
+})
+
+describe('stale browser storage', () => {
+  it('does not restore a previous account on focus after a failed session write', () => {
+    useSession.getState().signIn(makeTokenResponse(makeUser({ id: 'user-a' })))
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('QuotaExceededError')
+    })
+    try {
+      useSession.getState().signIn(makeTokenResponse(makeUser({ id: 'user-b' })))
+      window.dispatchEvent(new Event('focus'))
+      expect(useSession.getState().user?.id).toBe('user-b')
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('does not restore a signed-out account on focus if removal failed', () => {
+    useSession.getState().signIn(makeTokenResponse())
+    const spy = vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+      throw new DOMException('SecurityError')
+    })
+    try {
+      useSession.getState().signOut()
+      window.dispatchEvent(new Event('focus'))
+      expect(useSession.getState().user).toBeNull()
+    } finally {
+      spy.mockRestore()
+    }
+  })
+})

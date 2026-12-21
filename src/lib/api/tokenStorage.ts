@@ -12,12 +12,26 @@ export function isStoredSession(value: unknown): value is StoredSession {
   // Keep reading older saved users. Features resolve missing account fields through GET /me.
   if (typeof value !== 'object' || value === null) return false
   const v = value as Record<string, unknown>
-  return (
-    typeof v.token === 'string' &&
-    typeof v.expiresAt === 'string' &&
-    typeof v.user === 'object' &&
-    v.user !== null
+  if (
+    typeof v.token !== 'string' ||
+    !v.token.trim() ||
+    typeof v.expiresAt !== 'string' ||
+    typeof v.user !== 'object' ||
+    v.user === null
   )
+    return false
+
+  const { id, timezone } = v.user as Record<string, unknown>
+  if (typeof id !== 'string' || !id.trim()) return false
+  if (timezone === undefined) return true
+  if (typeof timezone !== 'string') return false
+  try {
+    // Today formats the date before React mounts, including on a restored session.
+    new Intl.DateTimeFormat('en-US', { timeZone: timezone })
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function isSessionExpired(session: StoredSession, now: Date = new Date()): boolean {

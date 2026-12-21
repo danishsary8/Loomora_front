@@ -81,3 +81,39 @@ test.describe('backend down', () => {
     expect(calls).toEqual([])
   })
 })
+
+test('signed-in landing wakes the database without sending a token', async ({ page }) => {
+  await signedInPage(page)
+  await page.route(API, answer)
+  const warm = page.waitForRequest((req) => req.url().endsWith('/health?deep=1'))
+  await page.goto('/')
+  expect((await warm).headers().authorization).toBeUndefined()
+})
+
+test('signed-in Today starts one list request before the page module finishes', async ({
+  page,
+}) => {
+  await signedInPage(page)
+  let lists = 0
+  await page.route(API, (route) => {
+    const req = route.request()
+    if (req.method() === 'GET' && req.url().includes('/todos?date=')) lists++
+    return answer(route)
+  })
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(/\/TodayPage[.-].*/, async (route) => {
+    await gate
+    await route.continue()
+  })
+  try {
+    await page.goto('/today', { waitUntil: 'commit' })
+    await expect.poll(() => lists).toBe(1)
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+  expect(lists).toBe(1)
+})

@@ -81,7 +81,8 @@ export function createApiClient({
       (getSessionVersion === undefined || getSessionVersion() === sessionVersion) &&
       (!token || getToken() === token)
 
-    let response: Response
+    let data: unknown
+    let response: Response | undefined
     try {
       response = await (fetchImpl ?? fetch)(url, {
         method,
@@ -89,19 +90,26 @@ export function createApiClient({
         signal,
         body: body === undefined ? null : JSON.stringify(body),
       })
+      data = await readBody(response)
     } catch {
       signal?.throwIfAborted()
-      if (sameSession()) onServiceFailure?.()
-      throw new ApiError(0, { message: 'Network error' })
+      // An HTTP error (especially a 401) is actionable even without its body.
+      if (!response || response.ok) {
+        if (sameSession()) onServiceFailure?.()
+        throw new ApiError(0, { message: 'Network error' })
+      }
     }
 
-    const data = await readBody(response)
     signal?.throwIfAborted()
     const expected =
       typeof expectedStatus === 'number'
         ? response.status === expectedStatus
         : (expectedStatus?.includes(response.status) ?? true)
     if (response.ok && expected) {
+      if (data === undefined && response.status !== 204 && response.status !== 205) {
+        if (sameSession()) onServiceFailure?.()
+        throw new ApiError(502, { message: 'Invalid API response' })
+      }
       return data as T
     }
 
