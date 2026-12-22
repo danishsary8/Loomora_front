@@ -115,22 +115,25 @@ export function useSetHabitDone(date: LocalDate) {
   const keys = useKeys(date)
   const client = useQueryClient()
   const refreshStats = useRefreshStats()
-  const show = ({ id, done }: HabitTick) =>
+  const show = async ({ id, done }: HabitTick) => {
+    await client.cancelQueries({ queryKey: keys.habits })
     client.setQueryData<Habit[]>(keys.habits, (habits) =>
       habits?.map((habit) => (habit.id === id ? { ...habit, done } : habit)),
     )
+  }
   return useMutation({
     networkMode,
     scope: { id: keys.allHabits.join(':') },
-    mutationFn: ({ id, done }: HabitTick) => repo.setHabitDone(id, date, done),
-    onMutate: async (tick) => {
-      await client.cancelQueries({ queryKey: keys.habits })
-      show(tick)
+    onMutate: show,
+    mutationFn: async (tick: HabitTick) => {
+      // The list may have been read again while this tick waited for its turn.
+      await show(tick)
+      await repo.setHabitDone(tick.id, date, tick.done)
     },
-    onError: (_error, { id, done }) => {
-      show({ id, done: !done })
-      // An earlier tap may have failed too, so ask for what is really saved.
-      void client.invalidateQueries({ queryKey: keys.habits })
+    onError: async (_error, { id, done }) => {
+      await show({ id, done: !done })
+      // An earlier tap may have failed too, so read what is really saved before the next tick.
+      await client.invalidateQueries({ queryKey: keys.habits })
     },
     onSettled: refreshStats,
   })

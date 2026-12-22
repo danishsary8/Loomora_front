@@ -114,6 +114,24 @@ describe('habit ticks', () => {
       expect(result.current.list.data?.map(({ done }) => done)).toEqual([false, true]),
     )
   })
+  it('keeps a waiting tick on screen after the one before it failed', async () => {
+    const { repo, ids, result } = await renderHabits(['Walk', 'Read'])
+    const save = repo.setHabitDone.bind(repo)
+    vi.spyOn(repo, 'setHabitDone').mockImplementation(async (habit, date, done) => {
+      if (habit === ids[0]) throw new Error('offline')
+      // Slow enough for the list to be read again before this tick is saved.
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      await save(habit, date, done)
+    })
+
+    await act(async () => {
+      await Promise.allSettled(ids.map((id) => result.current.tick.mutateAsync({ id, done: true })))
+    })
+
+    expect((await repo.listHabits(today)).map(({ done }) => done)).toEqual([false, true])
+    expect(result.current.list.data?.map(({ done }) => done)).toEqual([false, true])
+  })
+
   it('keeps a tick made while the edited list is still saving', async () => {
     const { repo, ids, wrapper } = await renderHabits(['Walk'])
     const [id = ''] = ids
