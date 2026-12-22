@@ -119,7 +119,7 @@ export function TodayPage() {
   const closeSchedule = () => setPanel((current) => (current === panel ? null : current))
 
   // The first-action card leads an empty day, so both buttons are on screen on small phones.
-  const loaded = !todos.isPending && !todos.isError
+  const loaded = !todos.isPending && !todos.isLoadingError
   const isEmpty = loaded && list.length === 0
   const hasTodos = loaded && list.length > 0
 
@@ -161,7 +161,7 @@ export function TodayPage() {
           />
           {todos.isPending ? (
             <LoadingState />
-          ) : todos.isError ? (
+          ) : todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
           ) : isEmpty ? null : (
             <>

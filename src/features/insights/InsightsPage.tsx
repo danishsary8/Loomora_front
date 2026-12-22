@@ -171,7 +171,7 @@ export function InsightsPage() {
         </Card>
       ) : stats.isPending ? (
         <LoadingState variant="summary" />
-      ) : stats.isError ? (
+      ) : stats.isLoadingError ? (
         <ErrorState
           message={t(errorMessageKey(stats.error))}
           onRetry={() => void stats.refetch()}

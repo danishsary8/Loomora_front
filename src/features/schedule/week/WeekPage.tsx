@@ -132,7 +132,7 @@ function WeekSchedule() {
 
       {items.isPending ? (
         <LoadingState />
-      ) : items.isError ? (
+      ) : items.isLoadingError ? (
         <ErrorState onRetry={() => void items.refetch()} />
       ) : list.length === 0 && !del.pending ? (
         <EmptyState
