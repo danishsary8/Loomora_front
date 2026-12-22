@@ -30,37 +30,40 @@ export function DayTrackersCard({ date }: { date: LocalDate }) {
       <h2 id={headingId} className="text-base font-bold leading-tight">
         {t('trackers.title')}
       </h2>
-      {saved.isLoadingError && (
+      {saved.isLoadingError ? (
         <TrackerError message={t('trackers.loadError')} onRetry={() => void saved.refetch()} />
+      ) : (
+        <>
+          <WaterTracker
+            glasses={log.water_glasses}
+            disabled={loading}
+            onStep={(step) =>
+              save.mutate(({ water_glasses }) => ({
+                water_glasses: Math.min(MAX_WATER_GLASSES, Math.max(0, water_glasses + step)),
+              }))
+            }
+          />
+          <TrackerField label={t('trackers.mood')}>
+            <ChoiceRow
+              label={t('trackers.mood')}
+              options={MOODS.map((mood) => ({ value: mood, label: t(`trackers.moods.${mood}`) }))}
+              value={log.mood}
+              disabled={loading}
+              onChange={(mood) => save.mutate(() => ({ mood }))}
+            />
+          </TrackerField>
+          <TrackerField label={t('trackers.energy')}>
+            <ChoiceRow
+              label={t('trackers.energy')}
+              options={ENERGY_LEVELS.map((level) => ({ value: level, label: String(level) }))}
+              value={log.energy}
+              disabled={loading}
+              onChange={(energy) => save.mutate(() => ({ energy }))}
+            />
+          </TrackerField>
+          {save.isError && <TrackerError message={t('today.saveError')} />}
+        </>
       )}
-      <WaterTracker
-        glasses={log.water_glasses}
-        disabled={loading}
-        onStep={(step) =>
-          save.mutate(({ water_glasses }) => ({
-            water_glasses: Math.min(MAX_WATER_GLASSES, Math.max(0, water_glasses + step)),
-          }))
-        }
-      />
-      <TrackerField label={t('trackers.mood')}>
-        <ChoiceRow
-          label={t('trackers.mood')}
-          options={MOODS.map((mood) => ({ value: mood, label: t(`trackers.moods.${mood}`) }))}
-          value={log.mood}
-          disabled={loading}
-          onChange={(mood) => save.mutate(() => ({ mood }))}
-        />
-      </TrackerField>
-      <TrackerField label={t('trackers.energy')}>
-        <ChoiceRow
-          label={t('trackers.energy')}
-          options={ENERGY_LEVELS.map((level) => ({ value: level, label: String(level) }))}
-          value={log.energy}
-          disabled={loading}
-          onChange={(energy) => save.mutate(() => ({ energy }))}
-        />
-      </TrackerField>
-      {save.isError && <TrackerError message={t('today.saveError')} />}
     </section>
   )
 }

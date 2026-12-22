@@ -98,6 +98,8 @@ describe('tracker cards say when an account cannot be reached', () => {
     const card = within(await screen.findByRole('region', { name: 'Trackers' }))
     const retry = await card.findByRole('button', { name: 'Try again' }, { timeout: 8000 })
     expect(card.getByRole('alert')).toHaveTextContent('Could not load your trackers.')
+    // Nothing is known, so no number may be claimed.
+    expect(card.queryByText('0 of 8 glasses')).toBeNull()
 
     down = false
     await userEvent.click(retry)
