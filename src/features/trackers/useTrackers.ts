@@ -57,22 +57,6 @@ async function saveFromLatest<T, R>(
   }
 }
 
-/** Shows `next` at once; puts the old value back if the save fails. */
-function useOptimistic<T, V>(key: QueryKey, toData: (vars: V, current: T | undefined) => T) {
-  const client = useQueryClient()
-  return {
-    onMutate: async (vars: V) => {
-      await client.cancelQueries({ queryKey: key })
-      const previous = client.getQueryData<T>(key)
-      client.setQueryData<T>(key, toData(vars, previous))
-      return { previous }
-    },
-    onError: (_error: unknown, _vars: V, context: { previous: T | undefined } | undefined) => {
-      client.setQueryData(key, context?.previous)
-    },
-  }
-}
-
 export function useDayLog(date: LocalDate) {
   const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
@@ -125,18 +109,36 @@ export function useHabits(date: LocalDate) {
   })
 }
 
+/** Ticks or unticks one habit. Ticks and list saves take turns, so the last tap always wins. */
 export function useSetHabitDone(date: LocalDate) {
   const { repo, networkMode } = useTrackerStorage()
   const keys = useKeys(date)
+  const client = useQueryClient()
   const refreshStats = useRefreshStats()
+  const show = ({ id, done }: HabitTick) =>
+    client.setQueryData<Habit[]>(keys.habits, (habits) =>
+      habits?.map((habit) => (habit.id === id ? { ...habit, done } : habit)),
+    )
   return useMutation({
     networkMode,
+    scope: { id: keys.allHabits.join(':') },
+    mutationFn: ({ id, done }: HabitTick) => repo.setHabitDone(id, date, done),
+    onMutate: async (tick) => {
+      await client.cancelQueries({ queryKey: keys.habits })
+      show(tick)
+    },
+    onError: (_error, { id, done }) => {
+      show({ id, done: !done })
+      // An earlier tap may have failed too, so ask for what is really saved.
+      void client.invalidateQueries({ queryKey: keys.habits })
+    },
     onSettled: refreshStats,
-    mutationFn: ({ id, done }: { id: string; done: boolean }) => repo.setHabitDone(id, date, done),
-    ...useOptimistic<Habit[], { id: string; done: boolean }>(keys.habits, ({ id, done }, current) =>
-      (current ?? []).map((habit) => (habit.id === id ? { ...habit, done } : habit)),
-    ),
   })
+}
+
+interface HabitTick {
+  id: string
+  done: boolean
 }
 
 type HabitListUpdate = (items: HabitInput[]) => HabitInput[]
@@ -167,7 +169,8 @@ export function useSaveHabits(date: LocalDate) {
           ),
       ),
     onSuccess: (saved) => {
-      client.setQueryData(keys.habits, saved)
+      // A habit may have been ticked while the list was saving; that tick is saved next.
+      client.setQueryData<Habit[]>(keys.habits, (latest) => withDoneFrom(latest ?? saved, saved))
       void client.invalidateQueries({
         queryKey: keys.allHabits,
         predicate: (query) => query.queryKey[2] !== date,

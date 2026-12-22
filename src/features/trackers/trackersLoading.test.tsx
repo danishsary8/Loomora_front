@@ -77,3 +77,93 @@ describe('tracker cards wait for an account to load', () => {
     expect(await card.findByRole('checkbox', { name: 'Walk' })).toBeInTheDocument()
   })
 })
+
+// docs/05: every screen has an error state. Before, a failed load left dead controls or an
+// empty card, and a failed save put the old value back without a word.
+describe('tracker cards say when an account cannot be reached', () => {
+  const habit = { id: crypto.randomUUID(), title: 'Walk', done: false }
+
+  it('offers to load the day log again', async () => {
+    let down = true
+    server.use(
+      http.get(`${API}/days/:date/log`, ({ params }) =>
+        down
+          ? new HttpResponse(null, { status: 500 })
+          : HttpResponse.json({
+              data: { date: params.date, water_glasses: 3, mood: null, energy: null },
+            }),
+      ),
+    )
+    renderCard('trackers')
+    const card = within(await screen.findByRole('region', { name: 'Trackers' }))
+    const retry = await card.findByRole('button', { name: 'Try again' }, { timeout: 8000 })
+    expect(card.getByRole('alert')).toHaveTextContent('Could not load your trackers.')
+
+    down = false
+    await userEvent.click(retry)
+    expect(await card.findByText('3 of 8 glasses')).toBeInTheDocument()
+    expect(card.queryByRole('alert')).toBeNull()
+  }, 15_000)
+
+  it('offers to load the habits again', async () => {
+    let down = true
+    server.use(
+      http.get(`${API}/habits`, () =>
+        down ? new HttpResponse(null, { status: 500 }) : HttpResponse.json({ data: [habit] }),
+      ),
+    )
+    renderCard('habits')
+    const card = within(await screen.findByRole('region', { name: 'Habits' }))
+    const retry = await card.findByRole('button', { name: 'Try again' }, { timeout: 8000 })
+    expect(card.getByRole('alert')).toHaveTextContent('Could not load your habits.')
+
+    down = false
+    await userEvent.click(retry)
+    expect(await card.findByRole('checkbox', { name: 'Walk' })).toBeInTheDocument()
+    expect(card.queryByRole('alert')).toBeNull()
+  }, 15_000)
+
+  it('says when water was not saved', async () => {
+    server.use(
+      http.get(`${API}/days/:date/log`, ({ params }) =>
+        HttpResponse.json({
+          data: { date: params.date, water_glasses: 3, mood: null, energy: null },
+        }),
+      ),
+      http.put(`${API}/days/:date/log`, () => new HttpResponse(null, { status: 500 })),
+    )
+    renderCard('trackers')
+    const card = within(await screen.findByRole('region', { name: 'Trackers' }))
+    await card.findByText('3 of 8 glasses')
+    await userEvent.click(card.getByRole('button', { name: 'Add a glass of water' }))
+
+    expect(await card.findByRole('alert')).toHaveTextContent('Could not save. Please try again.')
+    expect(card.getByText('3 of 8 glasses')).toBeInTheDocument()
+  })
+
+  it('says when a tick was not saved', async () => {
+    server.use(
+      http.get(`${API}/habits`, () => HttpResponse.json({ data: [habit] })),
+      http.put(`${API}/habits/:id/checks/:date`, () => new HttpResponse(null, { status: 500 })),
+    )
+    renderCard('habits')
+    const card = within(await screen.findByRole('region', { name: 'Habits' }))
+    await userEvent.click(await card.findByRole('checkbox', { name: 'Walk' }))
+
+    expect(await card.findByRole('alert')).toHaveTextContent('Could not save. Please try again.')
+    expect(card.getByRole('checkbox', { name: 'Walk' })).not.toBeChecked()
+  })
+
+  it('says when a new habit was not saved', async () => {
+    server.use(
+      http.get(`${API}/habits`, () => HttpResponse.json({ data: [] })),
+      http.put(`${API}/habits`, () => new HttpResponse(null, { status: 500 })),
+    )
+    renderCard('habits')
+    const card = within(await screen.findByRole('region', { name: 'Habits' }))
+    await userEvent.type(await card.findByRole('textbox', { name: 'New habit' }), 'Read{Enter}')
+
+    expect(await card.findByRole('alert')).toHaveTextContent('Could not save. Please try again.')
+    expect(card.getByRole('textbox', { name: 'New habit' })).toHaveValue('Read')
+  })
+})

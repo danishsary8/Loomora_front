@@ -5,7 +5,13 @@ import { toLocalDate } from '@/lib/date'
 import { GuestDatabase } from '@/lib/storage/db'
 import { GuestTrackerRepository } from '@/lib/storage/GuestTrackerRepository'
 import { TrackerRepositoryContext } from '@/lib/storage/trackerContext'
-import { useSaveDayLog, useSetHabitDone, useTrackerStats } from './useTrackers'
+import {
+  useHabits,
+  useSaveDayLog,
+  useSaveHabits,
+  useSetHabitDone,
+  useTrackerStats,
+} from './useTrackers'
 
 const today = toLocalDate()
 
@@ -48,5 +54,86 @@ describe('tracker saves refresh the Insights numbers', () => {
     await act(() => result.current.tick.mutateAsync({ id, done: true }))
 
     await waitFor(() => expect(result.current.stats.data?.days[0]?.habits_done).toBe(1))
+  })
+})
+
+describe('habit ticks', () => {
+  async function renderHabits(titles: string[]) {
+    const { repo, wrapper } = setup()
+    const habits = titles.map((title) => ({ id: crypto.randomUUID(), title }))
+    await repo.saveHabits(habits, today)
+    const { result } = renderHook(
+      () => ({ list: useHabits(today), tick: useSetHabitDone(today) }),
+      {
+        wrapper,
+      },
+    )
+    await waitFor(() => expect(result.current.list.data).toHaveLength(titles.length))
+    return { repo, wrapper, ids: habits.map(({ id }) => id), result }
+  }
+
+  it('saves a quick tick then untick in that order, even when the first save is slow', async () => {
+    const { repo, ids, result } = await renderHabits(['Walk'])
+    const [id = ''] = ids
+    const save = repo.setHabitDone.bind(repo)
+    let release = () => {}
+    const slow = new Promise<void>((resolve) => (release = resolve))
+    vi.spyOn(repo, 'setHabitDone').mockImplementation(async (habit, date, done) => {
+      if (done) await slow
+      await save(habit, date, done)
+    })
+
+    let ticks: Promise<unknown>[] = []
+    act(() => {
+      ticks = [true, false].map((done) => result.current.tick.mutateAsync({ id, done }))
+    })
+    await waitFor(() => expect(result.current.list.data?.[0]?.done).toBe(false))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      release()
+      await Promise.all(ticks)
+    })
+
+    expect((await repo.listHabits(today))[0]?.done).toBe(false)
+    expect(result.current.list.data?.[0]?.done).toBe(false)
+  })
+
+  it('takes back only the tick that failed', async () => {
+    const { repo, ids, result } = await renderHabits(['Walk', 'Read'])
+    const save = repo.setHabitDone.bind(repo)
+    vi.spyOn(repo, 'setHabitDone').mockImplementation(async (habit, date, done) => {
+      if (habit === ids[0]) throw new Error('offline')
+      await save(habit, date, done)
+    })
+
+    await act(async () => {
+      await Promise.allSettled(ids.map((id) => result.current.tick.mutateAsync({ id, done: true })))
+    })
+
+    await waitFor(() =>
+      expect(result.current.list.data?.map(({ done }) => done)).toEqual([false, true]),
+    )
+  })
+  it('keeps a tick made while the edited list is still saving', async () => {
+    const { repo, ids, wrapper } = await renderHabits(['Walk'])
+    const [id = ''] = ids
+    const { result } = renderHook(
+      () => ({ list: useHabits(today), save: useSaveHabits(today), tick: useSetHabitDone(today) }),
+      { wrapper },
+    )
+    await waitFor(() => expect(result.current.list.data).toHaveLength(1))
+
+    await act(async () => {
+      const saved = result.current.save.mutateAsync((items) => [
+        ...items,
+        { id: crypto.randomUUID(), title: 'Read' },
+      ])
+      await Promise.all([saved, result.current.tick.mutateAsync({ id, done: true })])
+    })
+
+    expect((await repo.listHabits(today)).map(({ done }) => done)).toEqual([true, false])
+    await waitFor(() =>
+      expect(result.current.list.data?.map(({ done }) => done)).toEqual([true, false]),
+    )
   })
 })
