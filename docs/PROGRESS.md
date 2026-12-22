@@ -2005,7 +2005,7 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
   - Accounts: reopening the app after 5 minutes or more loads the data again, so a phone and a laptop agree (US-5.2). It waits for the next return if something is being written or saved. Guests are not affected.
   - `parse5` updated for a high-severity advisory (test tooling only).
   - `profile.spec.ts`: the offline download test went offline while the other screens were still loading in the background, so it sometimes failed (5 of 40 runs on the code before this branch). It now waits for those files first.
-- **How it was verified:** each fix has a test that failed before it (`useTrackers.test.tsx`, `trackersLoading.test.tsx`, `failedRefresh.test.tsx`, `refreshOnReturn.test.tsx`).
+- **How it was verified:** each fix has a test that failed before it (`useTrackers.test.tsx`, `trackersLoading.test.tsx`, `failedRefresh.test.tsx`, `refreshOnReturn.test.tsx`). Lint, knip, format, typecheck and build pass; `npm test` 1207 passed; Playwright `phone-375` 164 passed, and `desktop-1280` 40 passed for trackers, Today, Week, Insights and axe. The last habit fix came after those two runs, so the trackers, Today and Insights specs were run again on it: 13 passed.
 - **Checked, no change needed:** the guest streak takes 13 to 45 ms with 400 days of data.
 - **Problems:** `npm audit` still lists 4 moderate advisories in the PWA build tooling (see 2026-12-16).
 - **Questions:** Q-B069 in the back repo: finished to-dos and repeat copies count toward the 500 to-do limit. Q7 (a Today screen left open past midnight keeps the old day's to-dos) is still open.
