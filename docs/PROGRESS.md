@@ -1994,3 +1994,18 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** `dataExport.test.ts` (4) and `DownloadDataGroup.test.tsx` (6). The sign-out test failed with the session check removed and passes with it. Lint, knip, format, typecheck, `npm test` 1181 passed, build. Playwright `profile.spec.ts` at 375 px: 8 passed, including the offline guest download and the 320–1440 px sweep with axe.
 - **Found on the way:** `key={generation}` on the new group clashed with `AccountCard`'s key in the same parent, so React kept Account A's card after a cross-tab switch (`crossTabSession.test.tsx` caught it). The group now uses its own key.
 - **Problems / Questions:** the full Playwright run (phone-375 and desktop-1280) passed except one test that also fails on `v2-rebuild`: `pwa.spec.ts` Q21 checks for a page no wider than 375 px but also runs in the 1280 px desktop project. It passes on phone-375. Khmer copy is left to another tool, as the owner asked.
+
+### 2026-12-22 fix: reliability audit (F-067, branch `claude/confident-davinci-h39pxa`)
+
+- **Plan:** record a baseline of every check; read the save and refresh paths for quick taps, failed requests and two devices; write a failing test for each bug; fix; look at the changed screens at 320, 375 and 1280 px.
+- **What changed:**
+  - Habits: a quick tick and untick are saved in that order. One failed tick no longer unticks the others. A tick made while the list is saving is kept.
+  - Tracker and habit cards: a failed load says so and offers "Try again"; before, the controls stayed disabled or the card was empty. A failed save says so too, and a habit title that could not be saved goes back into the field.
+  - Today, Week, Notes and Insights: every edit reads the list again. When that read failed, the whole loaded screen was replaced by an error. It now stays.
+  - Accounts: reopening the app after 5 minutes or more loads the data again, so a phone and a laptop agree (US-5.2). It waits for the next return if something is being written or saved. Guests are not affected.
+  - `parse5` updated for a high-severity advisory (test tooling only).
+  - `profile.spec.ts`: the offline download test went offline while the other screens were still loading in the background, so it sometimes failed (5 of 40 runs on the code before this branch). It now waits for those files first.
+- **How it was verified:** each fix has a test that failed before it (`useTrackers.test.tsx`, `trackersLoading.test.tsx`, `failedRefresh.test.tsx`, `refreshOnReturn.test.tsx`).
+- **Checked, no change needed:** the guest streak takes 13 to 45 ms with 400 days of data.
+- **Problems:** `npm audit` still lists 4 moderate advisories in the PWA build tooling (see 2026-12-16).
+- **Questions:** Q-B069 in the back repo: finished to-dos and repeat copies count toward the 500 to-do limit. Q7 (a Today screen left open past midnight keeps the old day's to-dos) is still open.

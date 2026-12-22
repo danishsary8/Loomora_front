@@ -1629,3 +1629,17 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] Playwright at 375 px: a guest downloads the file offline; the Profile width sweep and axe check pass with the new group
   - [x] Lint, knip, format, typecheck, unit tests and build pass
 - **Files:** `src/features/profile/{DownloadDataGroup.tsx,dataExport.ts,ProfilePage.tsx}`, `src/lib/storage/saveGuestPlan.ts`, `src/lib/api/{account,types}.ts`, `src/i18n/en.json`, `docs/openapi.yaml`, `e2e/profile.spec.ts`
+
+### F-067: Reliability audit: trackers, failed refreshes, two devices
+- **Status:** review
+- **Source:** owner request (2026-12-22): improve the whole project without changing how it behaves today. US-5.2 for the refresh.
+- **Scope:**
+  1. Habit ticks are saved in the order they were tapped, and one failed tick no longer undoes the others.
+  2. The tracker and habit cards say when loading or saving failed, with "Try again" for loading.
+  3. A background refresh that fails keeps the loaded Today, Week, Notes and Insights on screen.
+  4. An account's data loads again when the app is reopened after 5 minutes or more, unless something is being written or saved.
+- **Done when:**
+  - [x] Unit tests for each point; each failed before its fix
+  - [x] Error states checked at 320, 375 and 1280 px: no sideways scroll, 44 px buttons
+  - [x] Lint, knip, format, typecheck, unit tests, build and Playwright `phone-375` pass
+- **Files:** `src/features/trackers/`, `src/app/{refreshOnReturn.ts,AppProviders.tsx}`, `src/features/{today/TodayPage,schedule/week/WeekPage,notes/NotesPage,insights/InsightsPage}.tsx`, `src/i18n/en.json`
