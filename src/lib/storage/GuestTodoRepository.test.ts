@@ -519,7 +519,7 @@ describe('GuestTodoRepository', () => {
       await expectInvalid(repo.create({ title: 'x', due_date: '2026-02-30' }), 'due_date')
     })
 
-    it(`caps manual creation at ${MAX_TODOS} active to-dos and ignores soft-deleted rows`, async () => {
+    it(`caps manual creation at ${MAX_TODOS} open to-dos and ignores soft-deleted and finished rows`, async () => {
       const stamp = clock.toISOString()
       const rows: Todo[] = Array.from({ length: MAX_TODOS }, (_, i) => ({
         id: `seed-${i}`,
@@ -547,6 +547,11 @@ describe('GuestTodoRepository', () => {
       await expectInvalid(repo.create({ title: 'One too many again' }), 'title')
       expect(await repo.listAll()).toHaveLength(MAX_TODOS)
       expect(await repo.listAll({ includeDeleted: true })).toHaveLength(MAX_TODOS + 1)
+
+      await repo.setDone('seed-1', true)
+      await repo.create({ title: 'Room after finishing one' })
+      await expectInvalid(repo.create({ title: 'Full again' }), 'title')
+      expect((await repo.setDone('seed-1', false)).done_at).toBeNull()
     })
   })
 })

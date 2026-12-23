@@ -2009,3 +2009,11 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **Checked, no change needed:** the guest streak takes 13 to 45 ms with 400 days of data.
 - **Problems:** `npm audit` still lists 4 moderate advisories in the PWA build tooling (see 2026-12-16).
 - **Questions:** Q-B069 in the back repo: finished to-dos and repeat copies count toward the 500 to-do limit. Q7 (a Today screen left open past midnight keeps the old day's to-dos) is still open.
+
+### 2026-12-23 feat: count only open to-dos in the 500 limit (F-068, branch `claude/confident-davinci-h39pxa`)
+
+- **Plan:** apply the backend rule (DEC-012) to guests; keep the guest import inside the limit when it is split into calls; update the import test server to the same rule.
+- **What changed:** finished to-dos no longer count toward a guest's 500. The guest import sends repeat chains before other to-dos. `openapi.yaml` and docs/08 rule 11 match the back repo.
+- **How it was verified:** lint, knip, format, typecheck, build and `npm test` pass; Playwright `phone-375`: 163 passed and 1 failed, the `/styleguide` axe check, fixed below.
+- **Found on the way:** that check failed 8 of 30 runs with and without this change, because it could run while the cards were still fading in. `a11y.spec.ts` now asks for reduced motion, as most other specs do; it then passed 40 of 40. The skip link test in the same file sometimes pressed Tab before the page had rendered; it now waits for the heading and passed 120 of 120.
+- **Problems / Questions:** merge the backend (B-070) first. Until then, a guest with more than 500 to-dos in total could be refused when signing up; the plan stays on the device.

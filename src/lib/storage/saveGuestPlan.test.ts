@@ -48,14 +48,17 @@ beforeEach(() => {
 afterEach(() => db.delete())
 
 describe('saveGuestPlan (docs/08 rule 9)', () => {
-  // The plan has one repeat successor, which does not count toward the 500 (DECISIONS I9).
+  // Of the active rows, a repeat successor and its finished original do not count toward the 500
+  // (DECISIONS I9, DEC-012).
   it.each([
     { active: 499, account: 0, accepted: true },
     { active: 499, account: 2, accepted: true },
     { active: 500, account: 1, accepted: true },
-    { active: 500, account: 2, accepted: false },
+    { active: 500, account: 2, accepted: true },
+    { active: 500, account: 3, accepted: false },
     { active: 501, account: 0, accepted: true },
-    { active: 501, account: 1, accepted: false },
+    { active: 501, account: 1, accepted: true },
+    { active: 501, account: 2, accepted: false },
   ])(
     'imports $active active rows into an account with $account existing rows (accepted: $accepted)',
     async ({ active, account, accepted }) => {
@@ -76,7 +79,8 @@ describe('saveGuestPlan (docs/08 rule 9)', () => {
       const completed = await guest.todos.setDone(parent.id, true)
       const before = await guest.todos.listAll({ includeDeleted: true })
       expect(before).toHaveLength(active + 1)
-      if (active >= MAX_TODOS) {
+      // The finished original does not count here either.
+      if (active - 1 >= MAX_TODOS) {
         await expect(guest.todos.create({ title: 'Over limit' })).rejects.toMatchObject({
           field: 'title',
         })

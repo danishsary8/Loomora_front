@@ -140,9 +140,9 @@ export class GuestTodoRepository implements TodoRepository {
       if (parent?.parent_id)
         throw new ValidationError('parent_id', 'Subtasks cannot have subtasks.')
       if (parent) checkSubtaskFields(input)
-      const activeCount = await db.todos.filter((row) => !row.deleted_at).count()
-      if (activeCount >= MAX_TODOS)
-        throw new ValidationError('title', `You can keep at most ${MAX_TODOS} to-dos.`)
+      const openCount = await db.todos.filter((row) => !row.deleted_at && !row.done_at).count()
+      if (openCount >= MAX_TODOS)
+        throw new ValidationError('title', `You can keep at most ${MAX_TODOS} open to-dos.`)
 
       const row: Todo = {
         id: newId(),

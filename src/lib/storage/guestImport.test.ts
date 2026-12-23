@@ -157,11 +157,11 @@ describe('guest import of repeat-generated to-dos (DECISIONS I9)', { timeout: 30
     await expectImported(account, active)
   })
 
-  it('fits an almost full account when the final manual count is exactly 500', async () => {
+  it('fits an almost full account when the final open manual count is exactly 500', async () => {
     await repeatChain(300, 2)
     await addManual(196)
     const active = await guest.todos.listAll()
-    const existing = Array.from({ length: 301 }, () => ({
+    const existing = Array.from({ length: 304 }, () => ({
       id: crypto.randomUUID(),
       parent_id: null,
       next_todo_id: null,
@@ -171,7 +171,7 @@ describe('guest import of repeat-generated to-dos (DECISIONS I9)', { timeout: 30
     await expect(saveGuestPlan(guest, accountDataApi)).resolves.toBe(true)
 
     expect(calls.map(({ todos }) => todos.length)).toEqual([500, 500, 99])
-    expect(account.size).toBe(301 + active.length)
+    expect(account.size).toBe(304 + active.length)
     for (const { id, parent_id, next_todo_id } of active) {
       expect(account.get(id)).toMatchObject({ parent_id, next_todo_id })
     }
@@ -199,11 +199,22 @@ describe('guest import of repeat-generated to-dos (DECISIONS I9)', { timeout: 30
     expect(account.size).toBe(499 + 603)
   })
 
+  it('sends repeat chains first, so a cut inside one still leaves room for its open occurrence', async () => {
+    const chains = [...(await repeatChain(1)), ...(await repeatChain(2))]
+    await addManual(20)
+    const { calls } = importBackend()
+
+    await expect(saveGuestPlan(guest, accountDataApi)).resolves.toBe(true)
+
+    const sent = calls[0]?.todos.map(({ id }) => id) ?? []
+    expect(new Set(sent.slice(0, chains.length))).toEqual(new Set(chains))
+  })
+
   it('keeps the whole plan when the account has one manual to-do too many', async () => {
     await repeatChain(300, 2)
     await addManual(196)
     const before = await db.todos.toArray()
-    const existing = Array.from({ length: 302 }, () => ({
+    const existing = Array.from({ length: 305 }, () => ({
       id: crypto.randomUUID(),
       parent_id: null,
       next_todo_id: null,
@@ -312,7 +323,7 @@ describe('guest import of repeat-generated to-dos (DECISIONS I9)', { timeout: 30
   // occurrence loses the link that proves it was generated. See docs/PROGRESS.md.
   it('keeps the plan when a deleted middle occurrence leaves its successor counted as manual', async () => {
     const [, middle] = await repeatChain(2)
-    await addManual(499)
+    await addManual(500)
     await guest.todos.delete(middle ?? '')
     const before = await db.todos.toArray()
     importBackend()
