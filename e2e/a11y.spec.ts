@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+// Text that is still fading in has less contrast than it ends up with.
+test.use({ reducedMotion: 'reduce' })
+
 const SCREENS = [
   '/',
   '/today',
@@ -150,6 +153,8 @@ test('Today and AddTodoSheet have zero horizontal overflow at 375px and 200% tex
 test('the skip link shows as a full-size button on the first Tab', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/today')
+  // A Tab pressed before the page has rendered has nothing to move to.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.keyboard.press('Tab')
   const skip = page.getByRole('link', { name: 'Skip to content' })
   await expect(skip).toBeFocused()
