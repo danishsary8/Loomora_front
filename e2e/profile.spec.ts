@@ -237,6 +237,8 @@ test('a guest downloads everything on the device as a file, even offline', async
   const errors = watchErrors(page)
   await page.goto('/profile')
   await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
+  // Going offline while the other screens still load in the background logs console errors.
+  await page.waitForLoadState('networkidle')
   await context.setOffline(true)
 
   const row = page

@@ -5,6 +5,7 @@ import { iconActionClass } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import type { LocalDate } from '@/features/todos/types'
 import { ChoiceRow } from './ChoiceRow'
+import { TrackerError } from './TrackerError'
 import { EMPTY_DAY_LOG, ENERGY_LEVELS, MAX_WATER_GLASSES, MOODS, WATER_GOAL } from './types'
 import { useDayLog, useSaveDayLog } from './useTrackers'
 
@@ -15,47 +16,54 @@ import { useDayLog, useSaveDayLog } from './useTrackers'
 export function DayTrackersCard({ date }: { date: LocalDate }) {
   const { t } = useTranslation()
   const headingId = useId()
-  const saved = useDayLog(date).data
-  const log = saved ?? EMPTY_DAY_LOG
-  const loading = saved === undefined
+  const saved = useDayLog(date)
+  const log = saved.data ?? EMPTY_DAY_LOG
+  const loading = saved.data === undefined
   const save = useSaveDayLog(date)
 
   return (
     <section
       aria-labelledby={headingId}
-      aria-busy={loading}
+      aria-busy={saved.isPending}
       className="flex flex-col gap-4 rounded-lg border-hairline border-border-subtle bg-paper p-4 shadow-soft-sm"
     >
       <h2 id={headingId} className="text-base font-bold leading-tight">
         {t('trackers.title')}
       </h2>
-      <WaterTracker
-        glasses={log.water_glasses}
-        disabled={loading}
-        onStep={(step) =>
-          save.mutate(({ water_glasses }) => ({
-            water_glasses: Math.min(MAX_WATER_GLASSES, Math.max(0, water_glasses + step)),
-          }))
-        }
-      />
-      <TrackerField label={t('trackers.mood')}>
-        <ChoiceRow
-          label={t('trackers.mood')}
-          options={MOODS.map((mood) => ({ value: mood, label: t(`trackers.moods.${mood}`) }))}
-          value={log.mood}
-          disabled={loading}
-          onChange={(mood) => save.mutate(() => ({ mood }))}
-        />
-      </TrackerField>
-      <TrackerField label={t('trackers.energy')}>
-        <ChoiceRow
-          label={t('trackers.energy')}
-          options={ENERGY_LEVELS.map((level) => ({ value: level, label: String(level) }))}
-          value={log.energy}
-          disabled={loading}
-          onChange={(energy) => save.mutate(() => ({ energy }))}
-        />
-      </TrackerField>
+      {saved.isLoadingError ? (
+        <TrackerError message={t('trackers.loadError')} onRetry={() => void saved.refetch()} />
+      ) : (
+        <>
+          <WaterTracker
+            glasses={log.water_glasses}
+            disabled={loading}
+            onStep={(step) =>
+              save.mutate(({ water_glasses }) => ({
+                water_glasses: Math.min(MAX_WATER_GLASSES, Math.max(0, water_glasses + step)),
+              }))
+            }
+          />
+          <TrackerField label={t('trackers.mood')}>
+            <ChoiceRow
+              label={t('trackers.mood')}
+              options={MOODS.map((mood) => ({ value: mood, label: t(`trackers.moods.${mood}`) }))}
+              value={log.mood}
+              disabled={loading}
+              onChange={(mood) => save.mutate(() => ({ mood }))}
+            />
+          </TrackerField>
+          <TrackerField label={t('trackers.energy')}>
+            <ChoiceRow
+              label={t('trackers.energy')}
+              options={ENERGY_LEVELS.map((level) => ({ value: level, label: String(level) }))}
+              value={log.energy}
+              disabled={loading}
+              onChange={(energy) => save.mutate(() => ({ energy }))}
+            />
+          </TrackerField>
+          {save.isError && <TrackerError message={t('today.saveError')} />}
+        </>
+      )}
     </section>
   )
 }

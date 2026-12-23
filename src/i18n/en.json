@@ -1398,10 +1398,12 @@
       "good": "Good",
       "bright": "Bright"
     },
-    "energy": "Energy"
+    "energy": "Energy",
+    "loadError": "Could not load your trackers."
   },
   "habits": {
     "title": "Habits",
+    "loadError": "Could not load your habits.",
     "progress": "{{done}} of {{total}}",
     "edit": "Edit habits",
     "doneEditing": "Done editing habits",

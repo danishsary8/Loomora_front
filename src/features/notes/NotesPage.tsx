@@ -118,7 +118,7 @@ function NotesPageSession() {
   const showHeaderAdd =
     !isOfflineAccountWithoutData &&
     !notes.isPending &&
-    !notes.isError &&
+    !notes.isLoadingError &&
     notes.data.length > 0 &&
     canCreate
 
@@ -190,7 +190,7 @@ function NotesPageSession() {
         </Card>
       ) : notes.isPending ? (
         <LoadingState variant="cards" />
-      ) : notes.isError ? (
+      ) : notes.isLoadingError ? (
         <ErrorState
           message={t(errorMessageKey(notes.error))}
           onRetry={() => void notes.refetch()}

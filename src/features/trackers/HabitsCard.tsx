@@ -4,6 +4,8 @@ import { Checkbox, iconActionClass } from '@/components/ui'
 import { CheckIcon, PencilIcon, TrashIcon } from '@/components/ui/icons'
 import { fieldClasses } from '@/components/ui/fieldClasses'
 import type { LocalDate } from '@/features/todos/types'
+import { newId } from '@/lib/id'
+import { TrackerError } from './TrackerError'
 import { HABIT_TITLE_MAX_LENGTH, MAX_HABITS, type Habit } from './types'
 import { useHabits, useSaveHabits, useSetHabitDone } from './useTrackers'
 
@@ -45,7 +47,9 @@ export function HabitsCard({ date }: { date: LocalDate }) {
           )}
         </div>
       </div>
-      {showEditor ? (
+      {habits.isLoadingError ? (
+        <TrackerError message={t('habits.loadError')} onRetry={() => void habits.refetch()} />
+      ) : showEditor ? (
         <HabitEditor date={date} habits={list} onAdd={() => setEditing(true)} />
       ) : (
         <HabitChecklist date={date} habits={list} />
@@ -55,20 +59,24 @@ export function HabitsCard({ date }: { date: LocalDate }) {
 }
 
 function HabitChecklist({ date, habits }: { date: LocalDate; habits: Habit[] }) {
+  const { t } = useTranslation()
   const setDone = useSetHabitDone(date)
   return (
-    <ul className="flex flex-col">
-      {habits.map((habit) => (
-        <li key={habit.id}>
-          <Checkbox
-            label={habit.title}
-            checked={habit.done}
-            onChange={(event) => setDone.mutate({ id: habit.id, done: event.target.checked })}
-            className="w-full"
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col">
+        {habits.map((habit) => (
+          <li key={habit.id}>
+            <Checkbox
+              label={habit.title}
+              checked={habit.done}
+              onChange={(event) => setDone.mutate({ id: habit.id, done: event.target.checked })}
+              className="w-full"
+            />
+          </li>
+        ))}
+      </ul>
+      {setDone.isError && <TrackerError message={t('today.saveError')} />}
+    </>
   )
 }
 
@@ -89,8 +97,11 @@ function HabitEditor({ date, habits, onAdd }: HabitEditorProps) {
     event.preventDefault()
     const trimmed = title.trim()
     if (!trimmed) return
-    const id = crypto.randomUUID()
-    save.mutate((items) => [...items, { id, title: trimmed }])
+    const id = newId()
+    save.mutate((items) => [...items, { id, title: trimmed }], {
+      // Give the words back, unless another habit is already being typed.
+      onError: () => setTitle((current) => current || trimmed),
+    })
     setTitle('')
     onAdd()
   }
@@ -133,6 +144,7 @@ function HabitEditor({ date, habits, onAdd }: HabitEditorProps) {
       ) : (
         <p className="text-sm text-muted">{t('habits.limit', { count: MAX_HABITS })}</p>
       )}
+      {save.isError && <TrackerError message={t('today.saveError')} />}
     </div>
   )
 }

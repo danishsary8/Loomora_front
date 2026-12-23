@@ -38,6 +38,7 @@ import { NoteRepositoryContext } from '@/lib/storage/noteContext'
 import type { GuestDatabase } from '@/lib/storage/db'
 import { GuestPreferenceDatabaseContext } from '@/lib/storage/guestPreferences'
 import { createQueryClient } from './queryClient'
+import { refreshOnReturn } from './refreshOnReturn'
 
 // Animation features load after first paint, keeping them out of the entry chunk.
 const loadMotionFeatures = () => import('./motionFeatures').then((mod) => mod.default)
@@ -97,6 +98,8 @@ export function AppProviders({
       client.removeQueries()
     })
   }, [client])
+
+  useEffect(() => refreshOnReturn(client), [client])
 
   const active = signedIn
     ? server
