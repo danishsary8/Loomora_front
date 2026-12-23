@@ -9,6 +9,7 @@ export interface AccountTodo {
   id: string
   parent_id: string | null
   next_todo_id: string | null
+  done_at?: string | null
   row?: ImportTodo
 }
 
@@ -52,9 +53,9 @@ interface ImportBackendOptions {
 }
 
 /**
- * A stand-in for `POST /import` that applies backend ImportRequest (B-044, B-049, DECISIONS I9):
+ * A stand-in for `POST /import` that applies backend ImportRequest (B-044, B-049, DECISIONS I9, DEC-012):
  * at most 500 to-dos and 500 focus sessions per call, links to rows in the call or on the account,
- * foreign ids refused (422 for to-dos, 409 for focus sessions), and at most 500 manual to-dos per
+ * foreign ids refused (422 for to-dos, 409 for focus sessions), and at most 500 open manual to-dos per
  * user. Each call is all-or-nothing, and identical replays are skipped.
  */
 export function importBackend({
@@ -117,9 +118,10 @@ export function importBackend({
     const successors = new Set(
       [...account.values(), ...fresh].flatMap(({ next_todo_id }) => next_todo_id ?? []),
     )
-    const manual = ({ id, parent_id }: AccountTodo) =>
-      !successors.has(id) && (!parent_id || !successors.has(parent_id))
-    if (existing.filter(manual).length + fresh.filter(manual).length > LIMIT) return ['todos']
+    const openManual = ({ id, parent_id, done_at }: AccountTodo) =>
+      !done_at && !successors.has(id) && (!parent_id || !successors.has(parent_id))
+    if (existing.filter(openManual).length + fresh.filter(openManual).length > LIMIT)
+      return ['todos']
     const newItems = body.schedule_items.filter(({ id }) => !items.has(id))
     if (items.size + newItems.length > MAX_ITEMS) return ['schedule_items']
     return []

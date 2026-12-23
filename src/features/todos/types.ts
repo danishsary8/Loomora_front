@@ -60,5 +60,6 @@ export interface TodayTodo extends Todo {
 
 // docs/08 rule 11 (R1 limits).
 export const TITLE_MAX_LENGTH = 200
+/** Open to-dos; finished ones do not count (backend DEC-012). */
 export const MAX_TODOS = 500
 export const DEFAULT_CATEGORY: Category = 'other'

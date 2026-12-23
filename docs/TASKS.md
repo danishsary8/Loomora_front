@@ -1643,3 +1643,12 @@ Source: `docs/research/daycraft-gap-analysis.md` and `docs/research/daycraft-tas
   - [x] Error states checked at 320, 375 and 1280 px: no sideways scroll, 44 px buttons
   - [x] Lint, knip, format, typecheck, unit tests, build and Playwright `phone-375` pass
 - **Files:** `src/features/trackers/`, `src/app/{refreshOnReturn.ts,AppProviders.tsx}`, `src/features/{today/TodayPage,schedule/week/WeekPage,notes/NotesPage,insights/InsightsPage}.tsx`, `src/i18n/en.json`
+
+### F-068: Count only open to-dos in the 500 limit
+- **Status:** review
+- **Source:** owner decision on Q-B069 (2026-12-23), backend DEC-012 and B-070.
+- **Scope:** a guest can add a to-do while fewer than 500 are open; finished ones do not count. Guest import sends repeat chains first.
+- **Done when:**
+  - [x] Unit tests: finishing a to-do makes room, reopening works at the limit, import at the exact limit
+  - [x] Lint, knip, format, typecheck, unit tests and build pass
+- **Files:** `src/lib/storage/{GuestTodoRepository,guestImportOrder}.ts`, `src/features/todos/types.ts`, `src/test/importBackend.ts`
