@@ -2017,3 +2017,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - **How it was verified:** lint, knip, format, typecheck, build and `npm test` pass; Playwright `phone-375`: 163 passed and 1 failed, the `/styleguide` axe check, fixed below.
 - **Found on the way:** that check failed 8 of 30 runs with and without this change, because it could run while the cards were still fading in. `a11y.spec.ts` now asks for reduced motion, as most other specs do; it then passed 40 of 40. The skip link test in the same file sometimes pressed Tab before the page had rendered; it now waits for the heading and passed 120 of 120.
 - **Problems / Questions:** merge the backend (B-070) first. Until then, a guest with more than 500 to-dos in total could be refused when signing up; the plan stays on the device.
+
+### Today redesign (branch `feat/today-redesign`)
+
+- Put the current and next schedule blocks above tasks and link the current block directly to Focus. Keep the full day sheet accessible.
+- Compact the header, streak and progress bar. Place the add button in the list header so it cannot cover tasks. Show the landscape on a new guest's empty day.
+- Verified empty and populated guest layouts at 320, 375 and 1440 CSS pixels in Chromium. Checked Today unit tests, targeted mobile accessibility and browser tests, lint, Knip and the production build.

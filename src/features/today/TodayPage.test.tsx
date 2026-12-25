@@ -267,7 +267,7 @@ describe('Today screen', () => {
       expect(await repo.listForDate(today)).toEqual([])
     })
 
-    it('adds from the floating + once the list has items', async () => {
+    it('adds from the inline + once the list has items', async () => {
       await repo.create({ title: 'First', due_date: today })
       await openToday()
       await screen.findByText('First')

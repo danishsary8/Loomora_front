@@ -2,11 +2,8 @@ import { m, useReducedMotion } from 'framer-motion'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { AppPageHeader } from '@/components/page'
 import { ErrorState, LoadingState } from '@/components/states'
-import { FloatingAddButton } from '@/components/ui'
-import { cn } from '@/lib/cn'
-import { ArrowRightIcon } from '@/components/ui/icons'
+import { ArrowRightIcon, PlusIcon } from '@/components/ui/icons'
 import { SavePlanPrompt } from '@/features/auth/SavePlanPrompt'
 import { PushReminderAction } from '@/features/reminders/PushReminderAction'
 import { StreakBadge, useStreak } from '@/features/streak'
@@ -124,31 +121,33 @@ export function TodayPage() {
   const hasTodos = loaded && list.length > 0
 
   return (
-    // pb-20 with the floating +: room to scroll the end of the page clear of it.
-    <div className={cn('flex flex-col gap-5', hasTodos && 'pb-20')}>
+    <div className="flex flex-col gap-4 lg:gap-6">
       <PushReminderAction key={generation} today={today} />
-      <AppPageHeader
-        title={t('pages.today.title')}
-        headline={
-          <>
-            {t('pages.today.headlinePrefix')}{' '}
-            <span className="text-primary">{t('pages.today.headlineAccent')}</span>
-          </>
-        }
-        subtitle={formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
-        aside={streak && <StreakBadge {...streak} />}
-      />
-      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8 lg:gap-y-5">
-        {hasTodos && (
-          <div className="lg:col-start-1 lg:row-start-1">
-            <TodayProgressCard done={doneCount} total={list.length} />
-          </div>
-        )}
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="font-heading text-[2rem] font-bold leading-tight tracking-tight text-ink md:text-[2.5rem]">
+            {t('pages.today.title')}
+          </h1>
+          <p className="text-sm font-medium text-muted">
+            {formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
+        </div>
+        {streak && <StreakBadge {...streak} />}
+      </header>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
+          {schedule.length > 0 && (
+            <NowNextStrip
+              now={nowItem}
+              next={nextItem}
+              onOpen={() => openSchedule({ type: 'day' })}
+            />
+          )}
 
-        {/* Phones stack the to-dos before the intentions; wide screens place both columns explicitly. */}
-        <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
+          {hasTodos && <TodayProgressCard done={doneCount} total={list.length} />}
           {isEmpty && (
             <TodayEmpty
+              hasSchedule={schedule.length > 0}
               onAddTodo={addTodo}
               onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
             />
@@ -164,71 +163,65 @@ export function TodayPage() {
           ) : todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
           ) : isEmpty ? null : (
-            <>
-              <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 id="todo-list-heading" className="text-base font-bold text-ink">
-                    {t('today.list')}
-                  </h2>
-                  <Link
-                    to="/insights"
-                    className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary transition-colors duration-fast ease-elemental hover:bg-primary-soft"
-                  >
-                    <span>{t('today.seeAll')}</span>
-                    <ArrowRightIcon className="h-icon-sm w-icon-sm" />
-                  </Link>
-                </div>
-                <m.ul
-                  data-testid="todo-list-card"
-                  variants={listStaggerContainer(Boolean(reduceMotion))}
-                  initial={false}
-                  animate="visible"
-                  className="divide-y divide-border-subtle overflow-hidden rounded-lg border-hairline border-border-subtle bg-paper shadow-soft-sm"
+            <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="todo-list-heading" className="mr-auto text-base font-bold text-ink">
+                  {t('today.list')}
+                </h2>
+                <Link
+                  to="/insights"
+                  className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary transition-colors duration-fast ease-elemental hover:bg-primary-soft"
                 >
-                  {list.map((todo) => (
-                    <TodoRow
-                      key={todo.id}
-                      todo={todo}
-                      formatDate={formatDate}
-                      onToggle={(id, done) => setDone.mutate({ id, done })}
-                      onEdit={(target) => openSheet({ type: 'edit', todo: target })}
-                      onAddSubtask={(parent) => openSheet({ type: 'subtask', parent })}
-                      onDelete={(target) => void del.deleteTodo(target)}
-                    />
-                  ))}
-                </m.ul>
-                {(setDone.isError || saveFailed) && (
-                  <p
-                    role="alert"
-                    className="rounded-md border-hairline border-danger/30 bg-paper px-3.5 py-2.5 text-sm font-medium text-danger"
-                  >
-                    {t('today.saveError')}
-                  </p>
-                )}
-              </section>
-              <FloatingAddButton
-                onClick={addTodo}
-                onPointerDown={preloadSheets}
-                label={t('today.addTodo')}
-              />
-            </>
+                  <span>{t('today.seeAll')}</span>
+                  <ArrowRightIcon className="h-icon-sm w-icon-sm" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={addTodo}
+                  onPointerDown={preloadSheets}
+                  aria-label={t('today.addTodo')}
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-ink transition-transform active:scale-95 motion-reduce:transition-none"
+                >
+                  <PlusIcon className="size-6" />
+                </button>
+              </div>
+              <m.ul
+                data-testid="todo-list-card"
+                variants={listStaggerContainer(Boolean(reduceMotion))}
+                initial={false}
+                animate="visible"
+                className="divide-y divide-border-subtle overflow-hidden rounded-lg border-hairline border-border-subtle bg-paper shadow-soft-sm"
+              >
+                {list.map((todo) => (
+                  <TodoRow
+                    key={todo.id}
+                    todo={todo}
+                    formatDate={formatDate}
+                    onToggle={(id, done) => setDone.mutate({ id, done })}
+                    onEdit={(target) => openSheet({ type: 'edit', todo: target })}
+                    onAddSubtask={(parent) => openSheet({ type: 'subtask', parent })}
+                    onDelete={(target) => void del.deleteTodo(target)}
+                  />
+                ))}
+              </m.ul>
+              {(setDone.isError || saveFailed) && (
+                <p
+                  role="alert"
+                  className="rounded-md border-hairline border-danger/30 bg-paper px-3.5 py-2.5 text-sm font-medium text-danger"
+                >
+                  {t('today.saveError')}
+                </p>
+              )}
+            </section>
           )}
         </div>
-        <div className="flex flex-col gap-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="flex flex-col gap-5 lg:sticky lg:top-6 min-w-0">
           <DailyIntention
             date={currentDate}
             {...(currentDate !== today && {
               dateHint: formatDate(currentDate, { dateStyle: 'full' }),
             })}
           />
-
-          {schedule.length > 0 && (
-            <NowNextStrip
-              now={nowItem}
-              next={nextItem}
-              onOpen={() => openSchedule({ type: 'day' })}
-            />
-          )}
 
           <DayTrackersCard date={currentDate} />
           <HabitsCard date={currentDate} />

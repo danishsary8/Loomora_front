@@ -68,6 +68,12 @@ describe('Now/Next strip', () => {
     setClock(10, 30)
     await openToday()
     const card = await strip()
+    const focus = screen.getByRole('link', { name: 'Focus on this' })
+    expect(focus.getAttribute('href')).toMatch(/^\/focus\?link=schedule%3A.+/)
+    expect(
+      card.compareDocumentPosition(screen.getByLabelText('Quick add')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(within(card).getByText('Now')).toBeInTheDocument()
     expect(within(card).getByText('Lecture')).toBeInTheDocument()
     expect(within(card).getByText('09:00 to 11:00')).toBeInTheDocument()
@@ -79,6 +85,7 @@ describe('Now/Next strip', () => {
     setClock(12)
     await openToday()
     const card = await strip()
+    expect(screen.queryByRole('link', { name: 'Focus on this' })).not.toBeInTheDocument()
     expect(within(card).getByText('Free')).toBeInTheDocument()
     expect(within(card).getByText('Lab')).toBeInTheDocument()
   })
@@ -88,6 +95,7 @@ describe('Now/Next strip', () => {
     setClock(16)
     await openToday()
     const card = await strip()
+    expect(screen.queryByRole('link', { name: 'Focus on this' })).not.toBeInTheDocument()
     expect(within(card).getByText('Free')).toBeInTheDocument()
     expect(within(card).getByText('Nothing more today')).toBeInTheDocument()
   })

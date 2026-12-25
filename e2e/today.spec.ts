@@ -50,7 +50,7 @@ test('guest adds a to-do, checks it off, and it survives a reload', async ({ pag
   expect(problems).toEqual([])
 })
 
-test('the floating + adds more to-dos and sits clear of the bottom nav', async ({
+test('the inline + adds more to-dos and sits clear of the bottom nav', async ({
   page,
 }, testInfo) => {
   await page.goto('/today')
@@ -59,25 +59,25 @@ test('the floating + adds more to-dos and sits clear of the bottom nav', async (
   await page.getByRole('dialog').getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.getByText('First')).toBeVisible()
 
-  const fab = page.getByRole('button', { name: 'Add a to-do' })
-  await expect(fab).toBeVisible()
-  const fabBox = await fab.boundingBox()
-  if (!fabBox) throw new Error('floating + not rendered')
-  expect(fabBox.width).toBeGreaterThanOrEqual(44)
+  const addButton = page.getByRole('button', { name: 'Add a to-do' })
+  await expect(addButton).toBeVisible()
+  const addButtonBox = await addButton.boundingBox()
+  if (!addButtonBox) throw new Error('inline + not rendered')
+  expect(addButtonBox.width).toBeGreaterThanOrEqual(44)
   if (testInfo.project.name === 'phone-375') {
     const navBox = await page.getByTestId('bottom-nav').boundingBox()
     if (!navBox) throw new Error('bottom nav not rendered')
-    expect(fabBox.y + fabBox.height).toBeLessThanOrEqual(navBox.y)
+    expect(addButtonBox.y + addButtonBox.height).toBeLessThanOrEqual(navBox.y)
   }
 
-  await fab.click()
+  await addButton.click()
   await page.getByRole('dialog').getByLabel('Title').fill('Second')
   await page.keyboard.press('Enter')
   await expect(page.getByText('Second')).toBeVisible()
   await expect(page.getByRole('progressbar', { name: '0 of 2 done' })).toBeVisible()
 })
 
-test('the last row can scroll clear of the floating +', async ({ page }) => {
+test('the last row can scroll clear of the inline +', async ({ page }) => {
   await page.goto('/today')
   for (const title of ['One', 'Two', 'Three', 'Four', 'Five', 'Six']) {
     await page.getByRole('button', { name: 'Add a to-do' }).click()
@@ -87,9 +87,9 @@ test('the last row can scroll clear of the floating +', async ({ page }) => {
   }
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const lastRow = await page.getByTestId('todo-row').last().boundingBox()
-  const fab = await page.getByRole('button', { name: 'Add a to-do' }).boundingBox()
-  if (!lastRow || !fab) throw new Error('row or floating + not rendered')
-  expect(lastRow.y + lastRow.height).toBeLessThanOrEqual(fab.y)
+  const addButton = await page.getByRole('button', { name: 'Add a to-do' }).boundingBox()
+  if (!lastRow || !addButton) throw new Error('row or inline + not rendered')
+  expect(addButton.y + addButton.height).toBeLessThanOrEqual(lastRow.y)
 })
 
 test('guest deletes a to-do, undo restores it, and delete without undo keeps it deleted (F-022)', async ({
@@ -157,7 +157,7 @@ test('a guest with to-dos sees the first one without scrolling', async ({ page }
   expect(await isInReach(page, 'Buy rice', 'checkbox')).toBe(true)
 })
 
-test('the end of the page scrolls clear of the floating +', async ({ page }) => {
+test('the end of the page scrolls clear of the bottom nav', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/today')
   await page.getByRole('button', { name: 'Add a to-do' }).click()
@@ -167,9 +167,11 @@ test('the end of the page scrolls clear of the floating +', async ({ page }) => 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
 
   const signIn = await page.getByRole('link', { name: 'Sign in' }).boundingBox()
-  const fab = await page.getByRole('button', { name: 'Add a to-do' }).boundingBox()
-  if (!signIn || !fab) throw new Error('Sign in or floating + not rendered')
-  expect(signIn.y + signIn.height).toBeLessThanOrEqual(fab.y)
+  const addButton = await page.getByRole('button', { name: 'Add a to-do' }).boundingBox()
+  const nav = await page.getByTestId('bottom-nav').boundingBox()
+  if (!signIn || !nav || !addButton) throw new Error('Missing guest actions or navigation')
+  expect(addButton.y + addButton.height).toBeLessThanOrEqual(signIn.y)
+  expect(signIn.y + signIn.height).toBeLessThanOrEqual(nav.y)
 })
 
 // A to-do title stays readable in the narrow Today column of a landscape tablet.

@@ -163,8 +163,8 @@ test('the skip link shows as a full-size button on the first Tab', async ({ page
   expect(box.height).toBeGreaterThanOrEqual(44)
 })
 
-// WCAG 2.2 SC 2.4.11: a control reached with Tab is not hidden under the floating + or the bottom nav.
-test('Tab never parks a to-do control even partly under the floating + or the bottom nav', async ({
+// WCAG 2.2 SC 2.4.11: a control reached with Tab is not hidden under an overlay or the bottom nav.
+test('Tab never parks a to-do control even partly under an overlay or the bottom nav', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
