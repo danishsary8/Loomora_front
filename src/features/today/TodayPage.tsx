@@ -125,7 +125,7 @@ export function TodayPage() {
       <PushReminderAction key={generation} today={today} />
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="font-heading text-[2rem] font-bold leading-tight tracking-tight text-ink md:text-[2.5rem]">
+          <h1 className="font-heading text-[2rem] font-bold leading-tight tracking-tight text-ink [overflow-wrap:anywhere] lg:text-[2.5rem]">
             {t('pages.today.title')}
           </h1>
           <p className="text-sm font-medium text-muted">
