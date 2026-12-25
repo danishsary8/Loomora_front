@@ -9,6 +9,12 @@ import { BottomNav } from './BottomNav'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 
+// Mount inside Suspense so other tabs never compete with the first route download.
+function PreloadTabs() {
+  useEffect(() => runWhenIdle(() => void preloadTabPages()), [])
+  return null
+}
+
 /** Shell for the signed-in / guest app screens: Today, Week, Focus, Insights, Profile. */
 export function AppLayout() {
   const { pathname } = useLocation()
@@ -19,8 +25,6 @@ export function AppLayout() {
   if (!hasNavigated && pathname !== initialPath) {
     setHasNavigated(true)
   }
-
-  useEffect(() => runWhenIdle(() => void preloadTabPages()), [])
 
   const enter = pageEnterMotion(Boolean(reduceMotion) || !hasNavigated)
 
@@ -40,6 +44,7 @@ export function AppLayout() {
             <m.div key={pathname} {...enter}>
               <Outlet />
             </m.div>
+            <PreloadTabs />
           </Suspense>
         </main>
       </div>
