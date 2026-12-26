@@ -15,16 +15,25 @@ export function priorityOrder(tasks: Todo[]) {
   )
 }
 
-// Merge occupied time by advancing a single cursor. Always leave five minutes between tasks.
-export function suggest(ids: string[], busy: Interval[], from: number, duration: number) {
+// Merge occupied time by advancing a single cursor. Respect the selected break and end of day.
+export function suggest(
+  ids: string[],
+  busy: Interval[],
+  from: number,
+  duration: number,
+  pause = 5,
+  until = 1440,
+) {
   const slots: Slot[] = []
   let cursor = Math.ceil(from / 5) * 5
-  for (const block of [...busy, { start: 1439, end: 1440 }].sort((a, b) => a.start - b.start)) {
+  for (const block of [...busy, { start: Math.min(until, 1439), end: 1440 }].sort(
+    (a, b) => a.start - b.start,
+  )) {
     while (slots.length < ids.length && cursor + duration <= block.start) {
       const id = ids[slots.length]
       if (!id || !Number.isFinite(duration) || duration <= 0) return slots
       slots.push({ id, start: cursor, end: cursor + duration })
-      cursor += duration + 5
+      cursor += duration + Math.max(0, pause)
     }
     cursor = Math.max(cursor, block.end)
   }

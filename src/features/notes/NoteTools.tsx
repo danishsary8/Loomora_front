@@ -8,7 +8,50 @@ import { focusLinkPath } from '../focus/focusLink'
 import { MAX_NOTE_BODY } from './types'
 
 const token = /(\*\*[^*\n]+\*\*|_[^_\n]+_|\[Task:[^\]\n]+\]\(todo:[\w-]+\))/g
-export function NoteText({ body }: { body: string }) {
+const check = /^- \[([ xX])\] (.+)$/
+export function NoteText({ body, change }: { body: string; change?: (body: string) => void }) {
+  const lines = body.split('\n')
+  if (!lines.some((line) => check.test(line))) return <InlineText body={body} />
+  return (
+    <>
+      {lines.map((line, i) => {
+        const match = check.exec(line)
+        if (!match)
+          return (
+            <span key={i} className="block">
+              <InlineText body={line} />
+            </span>
+          )
+        const done = match[1] !== ' '
+        const title = match[2] ?? ''
+        return (
+          <span key={i} className="flex items-center gap-2">
+            {change ? (
+              <label className="grid size-11 shrink-0 cursor-pointer place-items-center">
+                <input
+                  type="checkbox"
+                  className="size-5 accent-primary"
+                  aria-label={title}
+                  checked={done}
+                  onChange={() => {
+                    lines[i] = (done ? '- [ ] ' : '- [x] ') + title
+                    change(lines.join('\n'))
+                  }}
+                />
+              </label>
+            ) : (
+              <span aria-hidden>{done ? '✓' : '○'}</span>
+            )}
+            <span className={done ? 'line-through text-muted' : ''}>
+              <InlineText body={title} />
+            </span>
+          </span>
+        )
+      })}
+    </>
+  )
+}
+function InlineText({ body }: { body: string }) {
   return (
     <>
       {body.split(token).map((part, i) => {
@@ -68,6 +111,21 @@ export function NoteTools({
           {t(mark === '**' ? 'writing.bold' : 'writing.italic')}
         </button>
       ))}
+      <button
+        type="button"
+        className="min-h-touch rounded-sm bg-primary-soft px-3 text-sm font-semibold text-primary"
+        onClick={() => {
+          const start = field.current?.selectionStart ?? body.length
+          const index = body.lastIndexOf('\n', start - 1) + 1
+          change(body.slice(0, index) + '- [ ] ' + body.slice(index))
+          requestAnimationFrame(() => {
+            field.current?.focus()
+            field.current?.setSelectionRange(start + 6, start + 6)
+          })
+        }}
+      >
+        {t('writing.check')}
+      </button>
       {tasks.data?.length ? (
         <select
           className="min-h-touch min-w-0 max-w-full rounded-sm border border-border-control bg-paper px-2 text-sm"
@@ -87,11 +145,12 @@ export function NoteTools({
           ))}
         </select>
       ) : null}
-      {body.length <= MAX_NOTE_BODY && body.match(token) && (
-        <p className="w-full whitespace-pre-wrap rounded-sm bg-subtle p-3 text-sm [overflow-wrap:anywhere]">
-          <NoteText body={body} />
-        </p>
-      )}
+      {body.length <= MAX_NOTE_BODY &&
+        (body.match(token) || body.split('\n').some((line) => check.test(line))) && (
+          <p className="w-full whitespace-pre-wrap rounded-sm bg-subtle p-3 text-sm [overflow-wrap:anywhere]">
+            <NoteText body={body} change={change} />
+          </p>
+        )}
     </div>
   )
 }

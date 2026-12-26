@@ -107,9 +107,8 @@ html[data-palette='dark'] .border-primary {
   border-color: #88c7a5;
 }
 
-html[data-palette='dark'] body,
-html[data-theme='autumn'] body {
-  background-color: rgb(var(--cream));
+html[data-theme] body {
+  background-color: rgb(var(--cream, 247 245 239));
 }
 html[data-palette='dark'] [data-testid='streak-badge'] {
   background-color: #f0bb91;
@@ -125,4 +124,25 @@ html[data-palette='dark'] [class*='bg-category-'] .bg-paper {
   background-color: #fcfbf8;
   --ink: 19 42 35;
   --muted: 62 82 72;
+}
+html[data-theme='spring'] {
+  --cream: 243 248 240;
+  --paper: 251 254 249;
+  --primary: 50 91 43;
+  --primaryPressed: 32 71 27;
+  --primarySoft: 222 239 214;
+}
+html[data-theme='summer'] {
+  --cream: 254 248 232;
+  --paper: 255 253 245;
+  --primary: 1 91 94;
+  --primaryPressed: 6 69 70;
+  --primarySoft: 214 241 233;
+}
+html[data-theme='winter'] {
+  --cream: 239 245 250;
+  --paper: 251 253 255;
+  --primary: 42 76 117;
+  --primaryPressed: 31 58 91;
+  --primarySoft: 215 230 247;
 }

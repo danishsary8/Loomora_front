@@ -1,4 +1,20 @@
 {
+  "personal": {
+    "title": "Planning preferences",
+    "device": "Defaults for new plans on this device. Saved sessions keep their times.",
+    "duration": "Focus session",
+    "pause": "Break between tasks",
+    "until": "Finish by",
+    "midnight": "End of day",
+    "error": "Your browser could not save these preferences.",
+    "saved": "On your plan",
+    "short": "A shorter session fits sooner",
+    "priority": "High priority",
+    "next": "Next free window",
+    "suggestion": "{{category}} · {{minutes}} min",
+    "export": "Download calendar (.ics)",
+    "exportError": "Check the session times. A daylight saving change may make a time unavailable or ambiguous."
+  },
   "commands": {
     "title": "Quick commands",
     "create": "Create a note",
@@ -8,7 +24,7 @@
   },
   "plan": {
     "title": "Plan my day",
-    "hint": "High priority first, with five minutes between sessions. Drag to swap tasks or use the arrows. Tap a title to open Focus.",
+    "hint": "High priority first. Allow {{pause}} min between sessions and finish by {{until}}. Drag to swap tasks or use the arrows. Tap a title to open Focus.",
     "from": "Start after",
     "length": "Session",
     "minutes": "{{count}} min",
@@ -42,6 +58,21 @@
     "repeat": "You made time for focused work. Try protecting the same time next week."
   },
   "writing": {
+    "check": "Checklist item",
+    "templates": {
+      "study": {
+        "label": "Revision plan",
+        "body": "**Topic**\n\n**Key ideas**\n\n**Practice**\n- [ ] Recall the main idea\n- [ ] Try an example"
+      },
+      "meeting": {
+        "label": "Meeting notes",
+        "body": "**Agenda**\n\n**Decisions**\n\n**Next steps**\n- [ ] Share a recap"
+      },
+      "review": {
+        "label": "Reflection",
+        "body": "**What went well?**\n\n**What got in the way?**\n\n**Tomorrow**\n- [ ] Choose one priority"
+      }
+    },
     "bold": "Bold",
     "italic": "Italic",
     "link": "Link a task",
@@ -55,6 +86,11 @@
     "light": "Ivory",
     "dark": "Midnight",
     "system": "System",
+    "cycle": "Day & night",
+    "timing": "Ivory from 7 am and Midnight from 7 pm, using your device clock.",
+    "spring": "Spring",
+    "summer": "Summer",
+    "winter": "Winter",
     "autumn": "Autumn"
   },
   "common": {

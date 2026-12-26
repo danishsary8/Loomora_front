@@ -1,3 +1,4 @@
+import { PlanningPreferences } from './PlanningPreferences'
 import { ThemePicker } from './ThemePicker'
 import { LandscapePicker } from './LandscapePicker'
 import { useContext, useEffect, useId, useState, type ReactNode } from 'react'
@@ -105,6 +106,7 @@ export function ProfilePage() {
 
       <div className="flex min-w-0 flex-col gap-5">
         <ThemePicker />
+        <PlanningPreferences key={user?.id ?? 'guest'} owner={user?.id ?? 'guest'} />
         <LandscapePicker />
         {user && <AccountCard key={generation} user={user} />}
         {isGuest && <GuestPreferencesCard />}
