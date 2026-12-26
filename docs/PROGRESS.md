@@ -2030,3 +2030,4 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Keep timer controls next to the readout, lead Insights with a weekly summary, and refine Notes, Profile and the landing page.
 - Add device-local landscape choices with automatic time of day. Switch navigation based on available width in rem to accommodate enlarged text.
 - Checked the production build, feature tests and Chromium layouts from 320 to 1440 px. Added regression coverage for landscape persistence, overlapping schedule entries and enlarged tablet text. The main JS chunk still exceeds the Vite warning threshold.
+- Reserved room for the first card above Quick Add while Today loads. In three local Chromium cold runs at 375 px, 75 ms latency and 300 kB/s, median LCP was 1.16 s on landing and 1.59 s on empty Today. The sum of unexpected layout shifts on Today dropped from 0.192 to 0.00052. These are lab measurements.
