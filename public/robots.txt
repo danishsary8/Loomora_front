@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /today
+Disallow: /week
+Disallow: /focus
+Disallow: /notes
+Disallow: /insights
+Disallow: /profile
+Disallow: /auth/
+Disallow: /api/
+
+Sitemap: https://loomora-craft.vercel.app/sitemap.xml

@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!api$|api/|assets$|assets/|sw\\.js$|manifest\\.webmanifest$|workbox-[^/]+\\.js$).*)",
+      "source": "/((?!api$|api/|robots\\.txt$|sitemap\\.xml$|assets$|assets/|sw\\.js$|manifest\\.webmanifest$|workbox-[^/]+\\.js$).*)",
       "destination": "/index.html"
     }
   ],
