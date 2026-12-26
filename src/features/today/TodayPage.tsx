@@ -1,7 +1,7 @@
 import { m, useReducedMotion } from 'framer-motion'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ErrorState, LoadingState } from '@/components/states'
 import { ArrowRightIcon, PlusIcon } from '@/components/ui/icons'
 import { SavePlanPrompt } from '@/features/auth/SavePlanPrompt'
@@ -34,6 +34,7 @@ import { TodayProgressCard } from './TodayProgressCard'
 import { TodoRow } from './TodoRow'
 import { useNow } from '@/lib/useNow'
 
+const Planner = lazyWithPreload(() => import('../planner/Planner'))
 const AddTodoSheet = lazyWithPreload(() =>
   import('./AddTodoSheet').then((m) => ({ default: m.AddTodoSheet })),
 )
@@ -71,7 +72,9 @@ export function TodayPage() {
   useEffect(() => runWhenIdle(preloadSheets), [])
   const streak = useStreak(today).data
   const scheduleDelete = useScheduleDelete()
-  const schedule = (useScheduleDay(today).data ?? []).filter(
+  const [params, setParams] = useSearchParams()
+  const scheduleQuery = useScheduleDay(today)
+  const schedule = (scheduleQuery.data ?? []).filter(
     (occurrence) => !scheduleDelete.isDeleting(occurrence.schedule_item_id, occurrence.date),
   )
   const { now: nowItem, next: nextItem } = nowAndNext(
@@ -145,6 +148,28 @@ export function TodayPage() {
           )}
 
           {hasTodos && <TodayProgressCard done={doneCount} total={list.length} />}
+          {hasTodos && doneCount < list.length && (
+            <button
+              className="min-h-touch rounded-md bg-primary-soft px-4 font-semibold text-primary"
+              disabled={!scheduleQuery.data || today !== currentDate}
+              onClick={() => setParams({ plan: '1' })}
+            >
+              {t('plan.title')} <ArrowRightIcon className="inline size-4" aria-hidden />
+            </button>
+          )}
+          {params.get('plan') === '1' && loaded && scheduleQuery.data && today === currentDate && (
+            <Suspense fallback={<LoadingState />}>
+              <Planner
+                key={generation}
+                tasks={list}
+                day={today}
+                schedule={schedule}
+                zone={zone}
+                now={formatInstantTime(now, '24h', 'en-GB', zone)}
+                onClose={() => setParams({}, { replace: true })}
+              />
+            </Suspense>
+          )}
           {isEmpty && (
             <TodayEmpty
               hasSchedule={schedule.length > 0}

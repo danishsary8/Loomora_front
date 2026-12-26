@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pressSmAny } from '@/components/ui'
 import { GuideIcon } from '@/components/ui/icons'
@@ -6,8 +6,11 @@ import { SavePlanSheet } from '@/features/auth/SavePlanSheet'
 import { FeedbackSheet } from '@/features/profile/FeedbackSheet'
 import { SettingsRow } from '@/features/profile/SettingsList'
 import { cn } from '@/lib/cn'
-import { AssistantPanel, type HelperMode } from './AssistantPanel'
+import type { HelperMode } from './AssistantPanel'
 
+const AssistantPanel = lazy(() =>
+  import('./AssistantPanel').then((m) => ({ default: m.AssistantPanel })),
+)
 type Panel = 'assistant' | 'feedback' | 'savePlan' | null
 
 interface AskLoomoraProps {
@@ -56,7 +59,7 @@ export function AskLoomora({ variant }: AskLoomoraProps) {
         </button>
       )}
       {used && (
-        <>
+        <Suspense fallback={null}>
           <AssistantPanel
             open={panel === 'assistant'}
             mode={mode}
@@ -67,7 +70,7 @@ export function AskLoomora({ variant }: AskLoomoraProps) {
           />
           <FeedbackSheet open={panel === 'feedback'} onClose={close} />
           <SavePlanSheet open={panel === 'savePlan'} onClose={close} />
-        </>
+        </Suspense>
       )}
     </>
   )

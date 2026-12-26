@@ -116,7 +116,8 @@ describe('Vercel frontend browser security headers and CSP (QA-015)', () => {
     const csp = parseCsp(cspRaw ?? '')
 
     expect(csp.get('default-src')).toEqual(["'self'"])
-    expect(csp.get('script-src')).toEqual(["'self'"])
+    expect(csp.get('script-src')).toEqual(["'self'", 'https://accounts.google.com/gsi/client'])
+    expect(csp.get('frame-src')).toEqual(['https://accounts.google.com/gsi/'])
     expect(csp.get('img-src')).toEqual(["'self'"])
     expect(csp.get('font-src')).toEqual(["'self'"])
     expect(csp.get('manifest-src')).toEqual(["'self'"])
@@ -134,7 +135,12 @@ describe('Vercel frontend browser security headers and CSP (QA-015)', () => {
     expect(styleSrc).not.toContain('*')
 
     const connectSrc = csp.get('connect-src') ?? []
-    expect(connectSrc).toEqual(["'self'", 'https://loomora-api-sg.onrender.com'])
+    expect(connectSrc).toEqual([
+      "'self'",
+      'https://loomora-api-sg.onrender.com',
+      'https://accounts.google.com/gsi/',
+      'https://www.googleapis.com/calendar/v3/',
+    ])
     expect(connectSrc).not.toContain('*')
     for (const token of connectSrc) {
       expect(token.startsWith('http://')).toBe(false)

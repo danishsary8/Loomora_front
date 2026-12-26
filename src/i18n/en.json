@@ -1,4 +1,62 @@
 {
+  "commands": {
+    "title": "Quick commands",
+    "create": "Create a note",
+    "find": "Search pages, actions and tasks",
+    "none": "No matching commands.",
+    "focus": "Focus on {{title}}"
+  },
+  "plan": {
+    "title": "Plan my day",
+    "hint": "High priority first, with five minutes between sessions. Drag to swap tasks or use the arrows. Tap a title to open Focus.",
+    "from": "Start after",
+    "length": "Session",
+    "minutes": "{{count}} min",
+    "rebuild": "Replan",
+    "time": "Start time for {{title}}",
+    "up": "Move {{title}} earlier",
+    "down": "Move {{title}} later",
+    "empty": "No sessions to show. Add a task or try a shorter session.",
+    "left": "Unscheduled tasks · {{count}}",
+    "conflict": "Check for overlapping times or sessions ending after midnight.",
+    "save": "Save on this device",
+    "saved": "Plan saved. Reopen Plan my day to continue.",
+    "failed": "Storage unavailable. This draft will close when you leave.",
+    "google": "Google Calendar",
+    "manual": "Open a draft in Google Calendar and confirm each event there. Repeating this can create duplicates.",
+    "syncHint": "Check your primary calendar for busy times, then replan if needed. Publishing sends task titles and times to Google. Existing Loomora events are updated. Removed tasks stay on your calendar.",
+    "connect": "Load Google sign-in",
+    "refresh": "Check busy times",
+    "imported": "Busy periods found · {{count}}",
+    "publish": "Publish sessions to Google",
+    "synced": "Calendar updated.",
+    "syncError": "Calendar sync stopped. Check your connection and Google permissions. Some events may already be saved."
+  },
+  "garden": {
+    "title": "Your weekly garden",
+    "day": "{{date}} · {{count}} done · {{minutes}} min focused",
+    "hint": "Each day grows with completed tasks and focus time. Select a plant to see that day.",
+    "begin": "Try one short session on a task that matters to you.",
+    "carry": "You have fewer completions than due tasks. Choose one priority for your next session.",
+    "block": "Try reserving 25 minutes for deep work before your next busy period.",
+    "repeat": "You made time for focused work. Try protecting the same time next week."
+  },
+  "writing": {
+    "bold": "Bold",
+    "italic": "Italic",
+    "link": "Link a task",
+    "folder": "Folder",
+    "hint": "Optional. A folder uses one of the five tags.",
+    "all": "All folders",
+    "text": "Text"
+  },
+  "themes": {
+    "title": "Appearance",
+    "light": "Ivory",
+    "dark": "Midnight",
+    "system": "System",
+    "autumn": "Autumn"
+  },
   "common": {
     "close": "Close",
     "appName": "Loomora",
@@ -1389,7 +1447,7 @@
         "title": "Not available yet",
         "keywords": "khmer language push export share sharing team teams theme themes dark native widget calendar sync",
         "answer": [
-          "Not available yet: Khmer language, data export, sharing or teams, other color themes and native phone apps.",
+          "Not available yet: Khmer language, data export, sharing or teams and native phone apps.",
           "If you'd like one of these, send feedback so the team hears it."
         ]
       }

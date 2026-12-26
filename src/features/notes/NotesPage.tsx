@@ -1,3 +1,5 @@
+import { NoteText } from './NoteTools'
+import { useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppPageHeader, BackLink } from '@/components/page'
@@ -55,10 +57,16 @@ function NotesPageSession() {
   const deleteNote = useDeleteNote()
   const restoreNote = useRestoreNote()
 
+  const [params, setParams] = useSearchParams()
+  const [folder, setFolder] = useState('')
+  const folders = Array.from(
+    new Set(notes.data?.flatMap((n) => n.tags.filter((tag) => tag.startsWith('folder:')))),
+  ).sort()
   const [filter, setFilter] = useState<NoteFilter>('all')
   const [search, setSearch] = useState('')
   const searchId = useId()
-  const [editorOpen, setEditorOpen] = useState(false)
+  const [showEditor, setEditorOpen] = useState(false)
+  const editorOpen = showEditor || params.get('create') === '1'
   const [editingNote, setEditingNote] = useState<Note | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<Note | null>(null)
   const [toast, setToast] = useState<{
@@ -93,6 +101,7 @@ function NotesPageSession() {
   const filteredNotes = useMemo(() => {
     const query = search.trim().toLowerCase()
     return (notes.data ?? []).filter((note) => {
+      if (folder && !note.tags.includes(folder)) return false
       if (filter === 'pinned' && !note.pinned) return false
       if (filter === 'standalone' && note.schedule_item_id !== null) return false
       if (filter === 'attached' && note.schedule_item_id === null) return false
@@ -110,9 +119,9 @@ function NotesPageSession() {
         note.tags.some((tag) => tag.includes(query))
       )
     })
-  }, [notes.data, filter, search, scheduleById])
+  }, [notes.data, folder, filter, search, scheduleById])
 
-  const hasFilters = filter !== 'all' || search.trim().length > 0
+  const hasFilters = Boolean(folder) || filter !== 'all' || search.trim().length > 0
   const isOfflineAccountWithoutData = signedIn && !online && !notes.data
   const canCreate = !signedIn || online
   const showHeaderAdd =
@@ -231,6 +240,21 @@ function NotesPageSession() {
         <>
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
+              {(folders.length > 0 || folder) && (
+                <select
+                  aria-label={t('writing.folder')}
+                  className={fieldClasses()}
+                  value={folder}
+                  onChange={(e) => setFolder(e.target.value)}
+                >
+                  <option value="">{t('writing.all')}</option>
+                  {folders.map((f) => (
+                    <option key={f} value={f}>
+                      {f.slice(7)}
+                    </option>
+                  ))}
+                </select>
+              )}
               <label htmlFor={searchId} className="sr-only">
                 {t('notes.searchLabel')}
               </label>
@@ -285,6 +309,7 @@ function NotesPageSession() {
                     variant="secondary"
                     size="md"
                     onClick={() => {
+                      setFolder('')
                       setFilter('all')
                       setSearch('')
                     }}
@@ -367,7 +392,7 @@ function NotesPageSession() {
                         </div>
                         {note.body && (
                           <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink/90 [overflow-wrap:anywhere]">
-                            {note.body}
+                            <NoteText body={note.body} />
                           </p>
                         )}
                         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -416,7 +441,11 @@ function NotesPageSession() {
         note={editingNote}
         scheduleItems={scheduleItems.data ?? []}
         saving={createNote.isPending || updateNote.isPending}
-        onClose={() => setEditorOpen(false)}
+        onClose={() => {
+          setEditorOpen(false)
+          setEditingNote(null)
+          if (params.has('create')) setParams({}, { replace: true })
+        }}
         onCreate={(input) => createNote.mutateAsync(input)}
         onUpdate={(id, fields, revision) => updateNote.mutateAsync({ id, fields, revision })}
       />

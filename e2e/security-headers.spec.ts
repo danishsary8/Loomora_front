@@ -57,7 +57,9 @@ async function startVercelHost(repoRoot: string) {
   const rewrites = config.rewrites ?? []
   expect(config.headers?.flatMap((rule) => rule.headers)).toContainEqual({
     key: 'Content-Security-Policy',
-    value: expect.stringContaining(`connect-src 'self' ${PRODUCTION_API_ORIGIN};`),
+    value: expect.stringContaining(
+      `connect-src 'self' ${PRODUCTION_API_ORIGIN} https://accounts.google.com/gsi/ https://www.googleapis.com/calendar/v3/;`,
+    ),
   })
   const headerRules = config.headers ?? []
 

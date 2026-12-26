@@ -1,3 +1,4 @@
+import { NoteTools } from './NoteTools'
 import { useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Checkbox, Chip, Input, Sheet, Textarea } from '@/components/ui'
@@ -56,6 +57,7 @@ export function NoteSheet({
       start: formatWallTime(item.start_time, timePreferences.time_format, i18n.language),
       end: formatWallTime(item.end_time, timePreferences.time_format, i18n.language),
     })
+  const bodyRef = useRef<HTMLTextAreaElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
   const attachId = useId()
   const dateId = useId()
@@ -66,7 +68,10 @@ export function NoteSheet({
   const [localDate, setLocalDate] = useState(note?.local_date ?? '')
   const [pinned, setPinned] = useState(note?.pinned ?? false)
   const [color, setColor] = useState<NoteColor | null>(note?.color ?? null)
-  const [tagText, setTagText] = useState(note?.tags.join(', ') ?? '')
+  const initialFolder = note?.tags.find((tag) => tag.startsWith('folder:'))?.slice(7) ?? ''
+  const [folder, setFolder] = useState(initialFolder)
+  const originalTags = note?.tags.filter((tag) => !tag.startsWith('folder:')).join(', ') ?? ''
+  const [tagText, setTagText] = useState(originalTags)
   const [error, setError] = useState<string | null>(null)
   const [conflict, setConflict] = useState<{ fields: NoteFields; deleted: boolean } | null>(null)
 
@@ -74,7 +79,8 @@ export function NoteSheet({
   const edited =
     title !== (note?.title ?? '') ||
     body !== (note?.body ?? '') ||
-    tagText !== (note?.tags.join(', ') ?? '')
+    folder !== initialFolder ||
+    tagText !== originalTags
 
   const hasRemovedParent =
     Boolean(scheduleItemId) && !scheduleItems.some((item) => item.id === scheduleItemId)
@@ -97,7 +103,7 @@ export function NoteSheet({
       return
     }
 
-    const tags = parseTagInput(tagText)
+    const tags = parseTagInput(folder.trim() ? tagText + ',folder:' + folder.trim() : tagText)
     const problem = tagProblem(tags)
     if (problem) {
       setError(t(problem === 'tooMany' ? 'notes.form.tagsTooMany' : 'notes.form.tagsTooLong'))
@@ -196,6 +202,7 @@ export function NoteSheet({
         />
 
         <Textarea
+          ref={bodyRef}
           label={t('notes.form.bodyLabel')}
           placeholder={t('notes.form.bodyPlaceholder')}
           maxLength={MAX_NOTE_BODY}
@@ -206,6 +213,17 @@ export function NoteSheet({
         />
 
         <div className="flex flex-col gap-1.5">
+          <fieldset disabled={saving} className="mb-3 min-w-0">
+            <NoteTools field={bodyRef} body={body} change={setBody} />
+          </fieldset>
+          <Input
+            label={t('writing.folder')}
+            hint={t('writing.hint')}
+            maxLength={17}
+            value={folder}
+            onChange={(e) => setFolder(e.target.value.replaceAll(',', ''))}
+            disabled={saving}
+          />
           <label htmlFor={attachId} className="text-sm font-semibold text-ink">
             {t('notes.form.attachmentLabel')}
           </label>

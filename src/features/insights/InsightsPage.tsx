@@ -1,3 +1,4 @@
+import { Garden } from './Garden'
 import { CATEGORY_TONES } from '@/components/ui/categoryTones'
 import type { Category } from '@/styles/tokens'
 import { m, useReducedMotion } from 'framer-motion'
@@ -189,6 +190,7 @@ export function InsightsPage() {
               locale={locale}
             />
           )}
+          {preset === 'week' && <Garden key={range.from} summary={stats.data} />}
           <OverviewSection
             summary={stats.data}
             streakCount={streak.data?.count}
