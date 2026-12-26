@@ -207,3 +207,19 @@ test('Tab never parks a to-do control even partly under an overlay or the bottom
   }
   expect(hidden).toEqual([])
 })
+
+test('tablet navigation leaves room for content at 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 })
+  for (const path of ['/today', '/week', '/focus', '/insights', '/notes', '/profile']) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await expect(page.getByTestId('sidebar')).toBeVisible()
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    await expect(page.getByTestId('bottom-nav')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBe(
+      0,
+    )
+  }
+})

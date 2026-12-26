@@ -2023,3 +2023,10 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Put the current and next schedule blocks above tasks and link the current block directly to Focus. Keep the full day sheet accessible.
 - Compact the header, streak and progress bar. Place the add button in the list header so it cannot cover tasks. Show the landscape on a new guest's empty day.
 - Verified empty and populated guest layouts at 320, 375 and 1440 CSS pixels in Chromium. Checked Today unit tests, targeted mobile accessibility and browser tests, lint, Knip and the production build.
+
+### Phase 1 UI refinement (review)
+
+- Continue the merged Today redesign on the same branch. Group task actions, place add buttons in the page and show free intervals between schedule blocks.
+- Keep timer controls next to the readout, lead Insights with a weekly summary, and refine Notes, Profile and the landing page.
+- Add device-local landscape choices with automatic time of day. Switch navigation based on available width in rem to accommodate enlarged text.
+- Checked the production build, feature tests and Chromium layouts from 320 to 1440 px. Added regression coverage for landscape persistence, overlapping schedule entries and enlarged tablet text. The main JS chunk still exceeds the Vite warning threshold.

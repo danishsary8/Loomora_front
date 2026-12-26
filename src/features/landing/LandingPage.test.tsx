@@ -74,7 +74,7 @@ describe('Landing page (S1)', () => {
       'Keep the good ideas',
       'Keep your streak',
     ])
-    expect(items.map((item) => item.firstElementChild?.className)).toEqual([
+    expect(items.map((item) => item.querySelector('svg')?.parentElement?.className)).toEqual([
       expect.stringContaining('bg-category-study'),
       expect.stringContaining('bg-category-work'),
       expect.stringContaining('bg-category-health'),

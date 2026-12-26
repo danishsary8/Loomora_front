@@ -80,16 +80,18 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
       <div
         className={cn(
           'relative [container-type:inline-size]',
-          expanded ? 'w-full max-w-[24rem]' : 'w-full max-w-[17rem]',
+          expanded
+            ? 'w-full max-w-[24rem]'
+            : 'w-full max-w-[min(17rem,32svh)] [@media(max-height:680px)]:max-w-[11rem]',
         )}
       >
         <TimerRing ratio={ratio} onBreak={onBreak} />
         <div
           aria-hidden="true"
-          className="absolute inset-[9%] overflow-hidden rounded-full bg-gradient-to-b from-paper via-paper to-primary-soft"
+          className="absolute inset-[6%] overflow-hidden rounded-full bg-gradient-to-b from-paper via-paper to-category-study/70"
         >
-          <div className="absolute inset-x-0 bottom-0 h-[34%]">
-            <Hills ground={colors.category.health} className="[&_circle]:hidden" />
+          <div className="absolute inset-x-0 bottom-0 h-[32%] [mask-image:linear-gradient(transparent,black_60%)]">
+            <Hills ground={colors.category.health} className="opacity-80" />
           </div>
         </div>
         <div className="absolute inset-0 flex min-w-0 flex-col items-center justify-center gap-1 px-[12%]">
@@ -106,7 +108,7 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
           >
             {value}
           </div>
-          <p className="text-sm font-semibold text-muted">{heading}</p>
+          <p className="rounded-full bg-paper/95 px-2 text-sm font-semibold text-ink">{heading}</p>
         </div>
       </div>
       {snapshot && !stopwatch && (
@@ -119,7 +121,7 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
 }
 
 const RING_VIEW = 100
-const RING_STROKE = 5.5
+const RING_STROKE = 3.5
 
 /** Concept v3 progress ring: soft gradient stroke for the current phase (full for a stopwatch). */
 function TimerRing({ ratio, onBreak }: { ratio: number; onBreak: boolean }) {

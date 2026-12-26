@@ -127,6 +127,7 @@ describe('week grid layout', () => {
       item('c', '11:00', [0], '12:00'),
       item('d', '13:00', [0], '14:00'),
     ])
+    expect(placed.map(({ gapBefore }) => gapBefore)).toEqual([0, 0, 0, 60])
     expect(placed.map(({ item: { id }, lane, lanes }) => [id, lane, lanes])).toEqual([
       ['a', 0, 2],
       ['b', 1, 2],

@@ -180,6 +180,15 @@ export function InsightsPage() {
         <EmptyState title={t('insights.emptyTitle')} message={t('insights.emptyBody')} />
       ) : (
         <div className="flex flex-col gap-5">
+          {preset === 'week' && (
+            <WeeklyRecapCard
+              summary={stats.data}
+              from={range.from}
+              to={range.to}
+              today={today}
+              locale={locale}
+            />
+          )}
           <OverviewSection
             summary={stats.data}
             streakCount={streak.data?.count}
@@ -190,15 +199,6 @@ export function InsightsPage() {
             <CompletionRhythmCard summary={stats.data} locale={locale} />
             <PlanVsRealityCard summary={stats.data} locale={locale} />
           </div>
-          {preset === 'week' && (
-            <WeeklyRecapCard
-              summary={stats.data}
-              from={range.from}
-              to={range.to}
-              today={today}
-              locale={locale}
-            />
-          )}
           <DailyTrendsCard summary={stats.data} locale={locale} />
         </div>
       )}
@@ -264,7 +264,7 @@ function OverviewSection({
   return (
     <section
       aria-label={t('insights.overviewLabel')}
-      className="grid grid-cols-1 gap-3 min-[340px]:grid-cols-3"
+      className="grid grid-cols-1 gap-2 min-[340px]:grid-cols-3 md:gap-4"
     >
       <MetricTile
         tone="health"
@@ -320,7 +320,7 @@ function WeeklyRecapCard({
   }, null)
 
   return (
-    <Card>
+    <Card className="bg-primary text-white shadow-soft-md">
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
@@ -330,7 +330,7 @@ function WeeklyRecapCard({
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-heading text-lg font-semibold text-ink">
+            <h2 className="font-heading text-lg font-semibold text-white">
               {t('insights.recap.title')}
             </h2>
             {isPartialWeek && (
@@ -339,25 +339,30 @@ function WeeklyRecapCard({
               </span>
             )}
           </div>
+          <p className="text-lg font-semibold tracking-tight">
+            {t('insights.recap.summary', {
+              count: summary.totals.todos_done,
+              duration: formatDurationMs(summary.totals.focus_ms, locale),
+            })}
+          </p>
           {isPartialWeek && (
-            <p className="text-sm text-muted">
+            <p className="text-sm text-white/85">
               {t('insights.recap.partialNote', { elapsed: elapsedDays })}
             </p>
           )}
-          <p className="text-sm font-medium tabular-nums text-ink">
+          <p className="text-sm font-medium tabular-nums text-white">
             {t('insights.recap.activeDays', { active: activeDays.length, total: elapsedDays })}
           </p>
           {bestDay ? (
-            <p className="text-sm text-muted">
+            <p className="text-sm text-white/85">
               {t('insights.recap.bestDay', {
                 day: formatWeekdayShort(bestDay.local_date, locale),
               })}
             </p>
           ) : (
-            <p className="text-sm text-muted">{t('insights.recap.empty')}</p>
+            <p className="text-sm text-white/85">{t('insights.recap.empty')}</p>
           )}
         </div>
-        <ChevronRightIcon className="mt-1 h-icon-sm w-icon-sm shrink-0 text-muted" />
       </div>
     </Card>
   )

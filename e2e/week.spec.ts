@@ -71,7 +71,7 @@ test('Copy day to... copies Monday onto Saturday', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Saturday' }).getByText('Study')).toBeVisible()
 })
 
-test('no horizontal scroll and the floating + clears the bottom nav', async ({
+test('no horizontal scroll and the schedule add button clears the bottom nav', async ({
   page,
 }, testInfo) => {
   await page.goto('/week')
@@ -86,12 +86,12 @@ test('no horizontal scroll and the floating + clears the bottom nav', async ({
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
-  const fab = await page.getByRole('button', { name: 'Add to my schedule' }).boundingBox()
-  if (!fab) throw new Error('floating + not rendered')
+  const addButton = await page.getByRole('button', { name: 'Add to my schedule' }).boundingBox()
+  if (!addButton) throw new Error('schedule add button not rendered')
   if (testInfo.project.name === 'phone-375') {
     const nav = await page.getByTestId('bottom-nav').boundingBox()
     if (!nav) throw new Error('bottom nav not rendered')
-    expect(fab.y + fab.height).toBeLessThanOrEqual(nav.y)
+    expect(addButton.y + addButton.height).toBeLessThanOrEqual(nav.y)
   }
 })
 

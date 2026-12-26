@@ -42,9 +42,9 @@ export function LandingPage() {
   const { t } = useTranslation()
   return (
     <StandalonePage width="full">
-      <div className="flex flex-col gap-14 py-2 md:gap-20 md:py-6">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12">
-          <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-12 py-2 md:gap-16 md:py-6">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12">
+          <div className="flex min-w-0 flex-col gap-6 md:gap-9">
             <div className="flex items-center gap-3">
               <BrandMark className="size-10 shrink-0 rounded-md shadow-soft-sm" />
               <h1 className="min-w-0 font-heading text-[1.75rem] font-bold leading-none tracking-[-0.03em] text-ink [overflow-wrap:anywhere]">
@@ -60,28 +60,30 @@ export function LandingPage() {
               </p>
               <BlurText
                 text={t('landing.heroTitle')}
-                className="text-balance font-heading text-[length:clamp(2.25rem,10vw,3.75rem)] font-bold leading-[1.04] tracking-[-0.035em] text-ink"
+                className="text-balance font-heading text-[length:clamp(2.25rem,6vw,4.75rem)] [overflow-wrap:anywhere] text-primary font-bold leading-[1.04] tracking-[-0.035em]"
               />
-              <p className="max-w-md text-lg font-medium leading-relaxed text-ink/90">
+              <p className="max-w-md text-lg font-medium leading-snug text-ink">
                 {t('common.promise')}
               </p>
               <p className="max-w-md text-[0.9375rem] leading-relaxed text-muted">
                 {t('landing.heroBody')}
               </p>
             </div>
-            <div className="flex flex-col gap-2.5 sm:max-w-sm">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3 sm:max-w-sm">
               <Link
                 to="/today"
                 className={buttonClasses({ as: 'link', size: 'lg', fullWidth: true })}
               >
                 {t('landing.tryItNow')}
               </Link>
-              <p className="text-center text-xs font-medium text-muted">{t('landing.noSignup')}</p>
+              <p className="col-span-full order-last text-xs font-medium text-muted">
+                {t('landing.noSignup')}
+              </p>
               <Link
                 to="/sign-in"
                 className={cn(
                   buttonClasses({ as: 'link', variant: 'secondary', fullWidth: true }),
-                  'mt-1.5',
+                  'self-stretch',
                 )}
               >
                 {t('landing.signIn')}
@@ -105,14 +107,14 @@ export function LandingPage() {
                 <SpotlightCard
                   spotlightColor={`color-mix(in srgb, ${colors.paper} 70%, transparent)`}
                   className={cn(
-                    'flex-1 rounded-lg border-hairline border-ink/5 p-5 shadow-soft-sm',
-                    CATEGORY_TONES[tone].surface,
+                    'flex-1 rounded-lg border-hairline border-border-subtle bg-paper p-5',
                   )}
                 >
                   <div className="flex flex-col gap-3">
                     <span
                       className={cn(
-                        'grid size-11 place-items-center rounded-full bg-paper/90 shadow-soft-sm',
+                        'grid size-11 place-items-center rounded-full',
+                        CATEGORY_TONES[tone].surface,
                         CATEGORY_TONES[tone].icon,
                       )}
                     >
@@ -147,12 +149,20 @@ function ProductPreview() {
     <figure
       role="img"
       aria-label={t('landing.previewLabel')}
-      className="relative overflow-hidden rounded-lg bg-gradient-to-b from-category-study/70 via-primary-soft to-category-health px-4 pb-24 pt-6 shadow-soft-md sm:px-8 sm:pt-8"
+      className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-category-study via-primary-soft to-category-health px-4 pb-14 pt-6 shadow-soft-md sm:px-8 sm:pb-24 sm:pt-12"
     >
-      <div aria-hidden="true" className="relative z-10 mx-auto flex max-w-sm flex-col gap-3">
-        <div className="flex items-center justify-between gap-4 rounded-lg bg-primary p-4 text-white shadow-soft-md">
+      <div
+        aria-hidden="true"
+        className="relative z-10 mx-auto flex max-w-sm flex-col gap-3 [overflow-wrap:anywhere]"
+      >
+        <div className="flex items-center justify-between gap-4 relative isolate overflow-hidden rounded-lg bg-primary p-4 text-white shadow-soft-md">
+          <Hills
+            variant="forest"
+            ground={colors.primaryPressed}
+            className="absolute inset-0 -z-10 opacity-30"
+          />
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold text-white/80">
+            <span className="text-xs font-semibold text-white/90">
               {t('landing.preview.progress')}
             </span>
             <span className="font-heading text-xl font-bold">
@@ -235,8 +245,8 @@ function ProductPreview() {
           </div>
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-40">
-        <Hills ground={colors.cream} />
+      <div className="absolute inset-x-0 bottom-0 [mask-image:linear-gradient(transparent,black_42%)]">
+        <Hills ground={colors.primary} className="h-auto" />
       </div>
     </figure>
   )

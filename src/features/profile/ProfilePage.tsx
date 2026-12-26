@@ -1,3 +1,4 @@
+import { LandscapePicker } from './LandscapePicker'
 import { useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -79,7 +80,7 @@ export function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-5 pb-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
-      <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+      <div className="flex flex-col gap-5 min-w-0">
         <BackLink fallback="/today" label={t('nav.today')} />
         <ProfileHero
           title={t('pages.profile.title')}
@@ -102,6 +103,7 @@ export function ProfilePage() {
       </div>
 
       <div className="flex min-w-0 flex-col gap-5">
+        <LandscapePicker />
         {user && <AccountCard key={generation} user={user} />}
         {isGuest && <GuestPreferencesCard />}
 

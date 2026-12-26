@@ -95,6 +95,15 @@
     "profile": "Profile",
     "profileGuest": "Guest mode: save your plan to an account."
   },
+  "landscape": {
+    "title": "Landscape",
+    "hint": "Auto follows the time of day on this device.",
+    "auto": "Auto",
+    "dawn": "Dawn",
+    "day": "Day",
+    "dusk": "Dusk",
+    "night": "Night"
+  },
   "landing": {
     "tryItNow": "Try it now",
     "signIn": "Sign in",
@@ -127,8 +136,8 @@
       }
     },
     "eyebrow": "Plan · Focus · Reflect",
-    "heroTitle": "Make every day count, calmly.",
-    "heroBody": "Your to-dos and weekly routine on one screen. Focus on what is next, then see how the week really went.",
+    "heroTitle": "Your day, in rhythm.",
+    "heroBody": "One place for your weekly routine, to-dos and focus timer. Works offline, too.",
     "previewLabel": "A look inside Loomora",
     "preview": {
       "progress": "Today's progress",
@@ -137,8 +146,8 @@
       "nowValue": "Deep work · 10:00",
       "next": "Next",
       "nextValue": "Lunch · 12:30",
-      "todo1": "Check the PR review",
-      "todo2": "Write the API tests",
+      "todo1": "Read chapter four",
+      "todo2": "Draft the project outline",
       "todo3": "Upper-body workout",
       "focus": "Deep work",
       "focusTime": "24:36"
@@ -293,7 +302,7 @@
     "insights": {
       "title": "Insights",
       "comingSoon": "Analytics, weekly recap and notes are on the way.",
-      "headline": "Insights."
+      "headline": "Your rhythm."
     },
     "notes": {
       "title": "Notes",
@@ -543,6 +552,7 @@
     "singleDay": "Single day",
     "addItem": "Add to my schedule",
     "addBlock": "Add block",
+    "freeGap": "{{duration}} free",
     "dayRhythm": "{{day}}’s rhythm",
     "dayStrip": "Days of the week",
     "columns": "Week schedule, scroll sideways for more days",
@@ -953,6 +963,8 @@
       "longestStreak": "Longest: {{count}}"
     },
     "recap": {
+      "summary_one": "{{count}} task done · {{duration}} focused",
+      "summary_other": "{{count}} tasks done · {{duration}} focused",
       "title": "Weekly recap",
       "partialNote": "Showing progress so far this week ({{elapsed}} of 7 days).",
       "activeDays": "{{active}} of {{total}} active days",
@@ -1260,7 +1272,7 @@
         "keywords": "week weekly schedule routine class classes block blocks calendar copy day overview",
         "answer": [
           "Week is your routine that repeats every week, like classes, work or workouts.",
-          "Tap Add block, then fill in the title, start and end time, the days it repeats and a category.",
+          "Tap the plus button in the week summary, then fill in the title, start and end time, the days it repeats and a category.",
           "Use Copy on a day to copy its blocks to other days. When you edit a repeating block from Today, choose Only today or All repeats."
         ]
       },
