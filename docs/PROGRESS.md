@@ -2031,3 +2031,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Add device-local landscape choices with automatic time of day. Switch navigation based on available width in rem to accommodate enlarged text.
 - Checked the production build, feature tests and Chromium layouts from 320 to 1440 px. Added regression coverage for landscape persistence, overlapping schedule entries and enlarged tablet text. The main JS chunk still exceeds the Vite warning threshold.
 - Reserved room for the first card above Quick Add while Today loads. In three local Chromium cold runs at 375 px, 75 ms latency and 300 kB/s, median LCP was 1.16 s on landing and 1.59 s on empty Today. The sum of unexpected layout shifts on Today dropped from 0.192 to 0.00052. These are lab measurements.
+
+### Phase 2 — smart productivity (review)
+
+- Added a device-local daily plan for guest and account tasks with priority ordering, movable focus blocks, conflict checks, keyboard controls and a Google Calendar connection. Weekly routines stay unchanged.
+- Added quick commands, a weekly garden with reflection prompts, fullscreen scenery, formatted notes, task links, tag-backed folders and appearance options. Defer command and assistant code, and skip idle downloads on constrained connections.
+- Verified local build, unit tests, keyboard navigation, small-screen layouts and contrast. Check the PR for final CI status. Google Calendar live consent and publishing require deployment configuration. Integration logic was tested with fixtures.

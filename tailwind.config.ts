@@ -9,24 +9,32 @@ import {
   radius,
 } from './src/styles/tokens'
 
+function themed(name: string, fallback: string) {
+  const rgb = fallback
+    .slice(1)
+    .match(/../g)
+    ?.map((hex) => parseInt(hex, 16))
+    .join(' ')
+  return 'rgb(var(--' + name + ', ' + rgb + ') / <alpha-value>)'
+}
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        cream: colors.cream,
-        canvas: colors.cream,
-        paper: colors.paper,
-        subtle: colors.subtle,
-        ink: colors.ink,
-        muted: colors.muted,
-        primary: colors.primary,
+        cream: themed('cream', colors.cream),
+        canvas: themed('cream', colors.cream),
+        paper: themed('paper', colors.paper),
+        subtle: themed('subtle', colors.subtle),
+        ink: themed('ink', colors.ink),
+        muted: themed('muted', colors.muted),
+        primary: themed('primary', colors.primary),
         'primary-light': colors.primaryLight,
-        'primary-pressed': colors.primaryPressed,
-        'primary-soft': colors.primarySoft,
+        'primary-pressed': themed('primaryPressed', colors.primaryPressed),
+        'primary-soft': themed('primarySoft', colors.primarySoft),
         accent: colors.accent,
-        'border-subtle': colors.borderSubtle,
-        'border-control': colors.borderControl,
+        'border-subtle': themed('borderSubtle', colors.borderSubtle),
+        'border-control': themed('borderControl', colors.borderControl),
         success: colors.success,
         warning: colors.warning,
         'warning-surface': colors.warningSurface,

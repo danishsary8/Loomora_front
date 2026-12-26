@@ -60,9 +60,69 @@
   .week-hour-lines {
     background-image: linear-gradient(
       to bottom,
-      theme('colors.border-subtle') 1px,
+      rgb(var(--borderSubtle, 225 232 225)) 1px,
       transparent 1px
     );
     background-size: 100% var(--week-row);
   }
+}
+
+html[data-theme='autumn'] {
+  --cream: 252 245 235;
+  --paper: 255 251 246;
+  --primary: 122 59 31;
+  --primaryPressed: 94 44 25;
+  --primarySoft: 250 228 201;
+}
+
+html[data-palette='dark'] {
+  color-scheme: dark;
+  --cream: 16 28 25;
+  --paper: 26 44 38;
+  --subtle: 38 57 50;
+  --ink: 240 246 242;
+  --muted: 187 206 196;
+  --borderControl: 133 158 147;
+  --borderSubtle: 66 89 80;
+  --primarySoft: 39 71 58;
+  --primary: 37 102 75;
+  --primaryPressed: 32 89 65;
+}
+html[data-palette='dark'] :is(.text-primary, .text-success, .text-primary-light) {
+  color: #ace9c5;
+}
+html[data-palette='dark'] .text-danger {
+  color: #ffb5b5;
+}
+html[data-palette='dark'] :is(.bg-accent, [class*='bg-category-'], .bg-warning-surface) {
+  --ink: 19 42 35;
+  --muted: 62 82 72;
+  color: #132a23;
+}
+html[data-palette='dark'] :is(.bg-paper, .bg-canvas, .bg-subtle, .bg-primary-soft) {
+  --ink: 240 246 242;
+  --muted: 187 206 196;
+}
+html[data-palette='dark'] .border-primary {
+  border-color: #88c7a5;
+}
+
+html[data-palette='dark'] body,
+html[data-theme='autumn'] body {
+  background-color: rgb(var(--cream));
+}
+html[data-palette='dark'] [data-testid='streak-badge'] {
+  background-color: #f0bb91;
+  color: #132a23;
+}
+html[data-palette='dark'] [data-testid='streak-badge'] span {
+  color: inherit;
+}
+html[data-palette='dark'] .peer:checked ~ .peer-checked\:text-primary {
+  color: #ace9c5;
+}
+html[data-palette='dark'] [class*='bg-category-'] .bg-paper {
+  background-color: #fcfbf8;
+  --ink: 19 42 35;
+  --muted: 62 82 72;
 }

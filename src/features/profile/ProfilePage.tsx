@@ -1,3 +1,4 @@
+import { ThemePicker } from './ThemePicker'
 import { LandscapePicker } from './LandscapePicker'
 import { useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -103,6 +104,7 @@ export function ProfilePage() {
       </div>
 
       <div className="flex min-w-0 flex-col gap-5">
+        <ThemePicker />
         <LandscapePicker />
         {user && <AccountCard key={generation} user={user} />}
         {isGuest && <GuestPreferencesCard />}

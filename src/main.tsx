@@ -9,6 +9,11 @@ import { listenForPushSignOut } from '@/features/reminders/pushBrowser'
 import '@/i18n'
 import '@/styles/index.css'
 
+import { applyTheme, readTheme } from '@/styles/theme'
+applyTheme(readTheme())
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (document.documentElement.dataset.theme === 'system') applyTheme('system')
+})
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element #root not found')
 

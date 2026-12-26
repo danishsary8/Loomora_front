@@ -1,4 +1,5 @@
-﻿import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
+﻿import { Hills } from '@/components/ui/Hills'
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui'
 
@@ -48,8 +49,11 @@ export function ExpandedFocus({ children, surfaceRef, onExit }: Props) {
     >
       <div
         ref={surfaceRef}
-        className="size-full overflow-y-auto overscroll-contain bg-canvas [overflow-wrap:anywhere]"
+        className="relative isolate size-full overflow-y-auto overscroll-contain bg-canvas [overflow-wrap:anywhere]"
       >
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[48%] opacity-40 [mask-image:linear-gradient(transparent,black)]">
+          <Hills />
+        </div>
         <div className="mx-auto flex min-h-full w-full max-w-2xl min-w-0 flex-col gap-4 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))]">
           <header className="flex flex-wrap items-center justify-between gap-3">
             <h2 id={titleId} className="text-lg font-semibold">

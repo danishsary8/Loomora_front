@@ -96,7 +96,13 @@ export function assertStagingCsp(policy: string | null, apiOrigin: string) {
     !policy ||
     policy.includes(',') ||
     connect?.length !== 1 ||
-    sources?.length !== 2 ||
+    !sources ||
+    !(
+      sources.length === 2 ||
+      (sources.length === 4 &&
+        sources.includes('https://accounts.google.com/gsi/') &&
+        sources.includes('https://www.googleapis.com/calendar/v3/'))
+    ) ||
     !sources.includes("'self'") ||
     !sources.includes(apiOrigin)
   ) {
