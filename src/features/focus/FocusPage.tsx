@@ -101,8 +101,13 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
   )
   useRefreshFocusHistory(pending)
   const [mode, setMode] = useState<TimerConfig['mode']>('countdown')
-  const [preset, setPreset] = useState(presets[0])
-  const [minutes, setMinutes] = useState(presets[0])
+  const [minutes, setMinutes] = useState(() => {
+    const planned = new URLSearchParams(window.location.search).get('minutes')
+    return initialLink && planned && ['15', '25', '50', '90'].includes(planned)
+      ? planned
+      : presets[0]
+  })
+  const [preset, setPreset] = useState(minutes && !presets.includes(minutes) ? 'custom' : minutes)
   const [invalid, setInvalid] = useState(false)
   const [expandedId, setExpandedId] = useState<string>()
   const expandButton = useRef<HTMLButtonElement>(null)

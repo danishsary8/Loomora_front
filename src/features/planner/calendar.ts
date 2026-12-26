@@ -52,11 +52,14 @@ type EventData = {
   status?: string
   extendedProperties?: { private?: { loomora?: string } }
 }
-function position(point: Point, day: string, zone: string) {
+function position(point: Point, day: string, zone: string, end = false) {
   const time = new Date(point.dateTime ?? 0)
   const date = point.date ?? toLocalDate(time, zone)
   if (date !== day) return date < day ? 0 : 1440
-  return point.date ? 0 : minute(formatInstantTime(time, '24h', 'en-GB', zone))
+  return point.date
+    ? 0
+    : minute(formatInstantTime(time, '24h', 'en-GB', zone)) +
+        (end && time.getTime() % 60000 !== 0 ? 1 : 0)
 }
 export function calendarBlocks(
   events: EventData[],
@@ -71,7 +74,7 @@ export function calendarBlocks(
         e.transparency !== 'transparent' &&
         !keys.has(e.extendedProperties?.private?.loomora ?? ''),
     )
-    .map((e) => ({ start: position(e.start, day, zone), end: position(e.end, day, zone) }))
+    .map((e) => ({ start: position(e.start, day, zone), end: position(e.end, day, zone, true) }))
     .filter((b) => b.start < b.end)
 }
 export function primary(token: string, signal: AbortSignal) {

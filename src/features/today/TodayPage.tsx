@@ -1,3 +1,4 @@
+import { PlanPrompt } from '../planner/PlanPrompt'
 import { m, useReducedMotion } from 'framer-motion'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -149,17 +150,21 @@ export function TodayPage() {
 
           {hasTodos && <TodayProgressCard done={doneCount} total={list.length} />}
           {hasTodos && doneCount < list.length && (
-            <button
-              className="min-h-touch rounded-md bg-primary-soft px-4 font-semibold text-primary"
+            <PlanPrompt
+              tasks={list}
+              schedule={schedule}
+              day={today}
+              now={formatInstantTime(now, '24h', 'en-GB', zone)}
               disabled={!scheduleQuery.data || today !== currentDate}
-              onClick={() => setParams({ plan: '1' })}
-            >
-              {t('plan.title')} <ArrowRightIcon className="inline size-4" aria-hidden />
-            </button>
+              open={(length) =>
+                setParams(length ? { plan: '1', length: String(length) } : { plan: '1' })
+              }
+            />
           )}
           {params.get('plan') === '1' && loaded && scheduleQuery.data && today === currentDate && (
             <Suspense fallback={<LoadingState />}>
               <Planner
+                short={params.get('length') === '15'}
                 key={generation}
                 tasks={list}
                 day={today}

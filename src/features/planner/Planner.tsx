@@ -1,3 +1,4 @@
+import { useClockDisplay } from '@/lib/time/useTimePreferences'
 import { ArrowUpRightIcon } from '@/components/ui/icons'
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,9 +19,11 @@ import {
   type Slot,
   type Interval,
 } from './plan'
+import { durations, readPreferences } from './preferences'
 import { CalendarSync } from './CalendarSync'
 
 interface Props {
+  short: boolean
   tasks: Todo[]
   day: string
   now: string
@@ -28,13 +31,15 @@ interface Props {
   schedule: Occurrence[]
   onClose: () => void
 }
-export default function Planner({ tasks, day, now, zone, schedule, onClose }: Props) {
+export default function Planner({ short, tasks, day, now, zone, schedule, onClose }: Props) {
   const { t } = useTranslation()
+  const { wall } = useClockDisplay()
   const owner = useSession((s) => s.user?.id ?? 'guest')
   const key = 'loomora.plan.' + owner + '.' + day
   const pending = priorityOrder(tasks.filter((task) => !task.done_at && !task.deleted_at))
   const titles = new Map(pending.map((task) => [task.id, task.title]))
-  const [duration, setDuration] = useState(25)
+  const [prefs] = useState(() => readPreferences('loomora.preferences.' + owner))
+  const [duration, setDuration] = useState(short ? 15 : prefs.duration)
   const [from, setFrom] = useState(now)
   const [calendar, setCalendar] = useState<Interval[]>([])
   const busy = [
@@ -47,10 +52,12 @@ export default function Planner({ tasks, day, now, zone, schedule, onClose }: Pr
       busy,
       Math.max(minute(now), minute(from)),
       duration,
+      prefs.pause,
+      prefs.until * 60,
     )
   }
   const [draft, setDraft] = useState(() => {
-    const saved = readPlan(key).filter((s) => titles.has(s.id))
+    const saved = readPlan(key).filter((s) => titles.has(s.id) && s.end > minute(now))
     return saved.length ? saved : build()
   })
   const slots = draft.filter((s) => titles.has(s.id)).sort((a, b) => a.start - b.start)
@@ -75,7 +82,12 @@ export default function Planner({ tasks, day, now, zone, schedule, onClose }: Pr
   return (
     <Sheet open onClose={onClose} title={t('plan.title')}>
       <div className="flex flex-col gap-4 [overflow-wrap:anywhere]">
-        <p className="text-sm text-muted">{t('plan.hint')}</p>
+        <p className="text-sm text-muted">
+          {t('plan.hint', {
+            pause: prefs.pause,
+            until: prefs.until === 24 ? t('personal.midnight') : wall(clock(prefs.until * 60)),
+          })}
+        </p>
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-semibold">
             {t('plan.from')}
@@ -93,7 +105,7 @@ export default function Planner({ tasks, day, now, zone, schedule, onClose }: Pr
               value={duration}
               onChange={(e) => setDuration(Number(e.target.value))}
             >
-              {[15, 25, 50, 90].map((n) => (
+              {durations.map((n) => (
                 <option key={n} value={n}>
                   {t('plan.minutes', { count: n })}
                 </option>
@@ -124,7 +136,7 @@ export default function Planner({ tasks, day, now, zone, schedule, onClose }: Pr
             <Link
               draggable={false}
               className="flex min-h-touch items-center justify-between gap-2 font-semibold text-primary"
-              to={focusLinkPath('todo', s.id)}
+              to={focusLinkPath('todo', s.id) + '&minutes=' + (s.end - s.start)}
             >
               {titles.get(s.id)}
               <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden />
@@ -145,7 +157,7 @@ export default function Planner({ tasks, day, now, zone, schedule, onClose }: Pr
                   )
                 }}
               />
-              <span className="mr-auto text-sm">– {s.end < 1440 ? clock(s.end) : '—'}</span>
+              <span className="mr-auto text-sm">– {s.end < 1440 ? wall(clock(s.end)) : '—'}</span>
               {[-1, 1].map((dir) => (
                 <button
                   key={dir}

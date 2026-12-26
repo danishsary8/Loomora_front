@@ -53,7 +53,7 @@ export function localDateIn(instant: string, timeZone: string): LocalDate {
 }
 
 /** Milliseconds a time zone's wall clock is ahead of UTC at an instant. */
-function zoneOffsetMs(epochMs: number, timeZone: string): number {
+export function zoneOffsetMs(epochMs: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hourCycle: 'h23',

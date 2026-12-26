@@ -201,6 +201,24 @@ export function NoteSheet({
           disabled={saving}
         />
 
+        {!body && (
+          <div className="flex flex-wrap gap-2">
+            {(['study', 'meeting', 'review'] as const).map((name) => (
+              <button
+                type="button"
+                disabled={saving}
+                className="min-h-touch rounded-full border border-border-control px-3 text-sm font-semibold text-primary hover:bg-primary-soft"
+                key={name}
+                onClick={() => {
+                  setBody(t(`writing.templates.${name}.body`))
+                  bodyRef.current?.focus()
+                }}
+              >
+                {t(`writing.templates.${name}.label`)}
+              </button>
+            ))}
+          </div>
+        )}
         <Textarea
           ref={bodyRef}
           label={t('notes.form.bodyLabel')}
