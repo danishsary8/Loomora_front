@@ -257,7 +257,10 @@ describe('Ask Loomora panel', () => {
     const user = renderLauncher()
     await user.click(screen.getByRole('button', { name: /Open Ask Loomora/ }))
 
-    expect(screen.getByRole('tab', { name: /App guide/ })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('tab', { name: /App guide/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByText(/works offline and without an account/)).toBeInTheDocument()
 
     await user.type(screen.getByLabelText('Ask about the app'), 'How do I set a reminder?{Enter}')
@@ -275,7 +278,7 @@ describe('Ask Loomora panel', () => {
     const user = renderLauncher()
     await user.click(screen.getByRole('button', { name: /Open Ask Loomora/ }))
 
-    await user.click(screen.getByRole('button', { name: 'Priority and the colored edge' }))
+    await user.click(await screen.findByRole('button', { name: 'Priority and the colored edge' }))
     const conversation = screen.getByRole('list', { name: 'Conversation' })
     expect(within(conversation).getByText(/ember orange for High/)).toBeInTheDocument()
   })
@@ -284,7 +287,7 @@ describe('Ask Loomora panel', () => {
     const user = renderLauncher()
     await user.click(screen.getByRole('button', { name: /Open Ask Loomora/ }))
 
-    screen.getByRole('tab', { name: /App guide/ }).focus()
+    ;(await screen.findByRole('tab', { name: /App guide/ })).focus()
     await user.keyboard('{ArrowRight}')
 
     const planner = screen.getByRole('tab', { name: /AI planner/ })

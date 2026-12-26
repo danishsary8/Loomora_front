@@ -37,7 +37,7 @@ export function Garden({ summary }: { summary: StatsSummary }) {
                   minutes: Math.floor(d.focus_ms / 60000),
                 })}
                 onClick={() => setSelected(selected === i ? undefined : i)}
-                className="flex min-h-touch min-w-[44px] flex-1 flex-col items-center rounded-sm py-1 aria-pressed:bg-primary-soft"
+                className="flex min-h-touch min-w-[44px] flex-1 flex-col items-center rounded-sm py-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink aria-pressed:bg-primary-soft"
               >
                 <svg
                   aria-hidden

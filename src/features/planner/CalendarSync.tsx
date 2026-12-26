@@ -1,3 +1,4 @@
+import { useOnlineStatus } from '@/lib/useOnlineStatus'
 import { calendarFile } from './ical'
 import { ArrowUpRightIcon } from '@/components/ui/icons'
 import { useEffect, useState, useRef } from 'react'
@@ -21,6 +22,7 @@ export function CalendarSync({
   onBusy: (events: Interval[]) => void
 }) {
   const { t } = useTranslation()
+  const online = useOnlineStatus()
   const [ready, setReady] = useState(false)
   const [working, setWorking] = useState(false)
   const [message, setMessage] = useState('')
@@ -43,6 +45,7 @@ export function CalendarSync({
     }
   }
   async function sync(write: boolean) {
+    if (!online || controller.current) return
     const abort = new AbortController()
     controller.current = abort
     setWorking(true)
@@ -59,7 +62,9 @@ export function CalendarSync({
       const blocks = calendarBlocks(events, day, zone, new Set(slots.map(marker)))
       onBusy(blocks)
       if (!write || !valid(slots, blocks)) {
-        setMessage(t('plan.imported', { count: blocks.length }))
+        setMessage(
+          write ? t('plan.calendarConflict') : t('plan.imported', { count: blocks.length }),
+        )
         return
       }
       for (const slot of slots) {
@@ -70,6 +75,7 @@ export function CalendarSync({
     } catch {
       setMessage(t('plan.syncError'))
     } finally {
+      controller.current = undefined
       setWorking(false)
     }
   }
@@ -84,20 +90,27 @@ export function CalendarSync({
       <details className="rounded-md border border-border-subtle p-3">
         <summary className="cursor-pointer py-3 font-semibold">{t('plan.google')}</summary>
         <div className="flex flex-col gap-2 text-sm">
-          <p>{t(client ? 'plan.syncHint' : 'plan.manual')}</p>
+          <p>{t(!online ? 'plan.calendarOffline' : client ? 'plan.syncHint' : 'plan.manual')}</p>
           {client ? (
             <>
-              <Button variant="secondary" disabled={working} onClick={() => void sync(false)}>
+              <Button
+                variant="secondary"
+                disabled={working || !online}
+                onClick={() => void sync(false)}
+              >
                 {t(ready ? 'plan.refresh' : 'plan.connect')}
               </Button>
               {ready && (
-                <Button disabled={working || !slots.length} onClick={() => void sync(true)}>
+                <Button
+                  disabled={working || !online || !slots.length}
+                  onClick={() => void sync(true)}
+                >
                   {t('plan.publish')}
                 </Button>
               )}
             </>
           ) : (
-            slots.map((s) => {
+            (online ? slots : []).map((s) => {
               const date = (m: number) =>
                 day.replaceAll('-', '') + 'T' + clock(m).replace(':', '') + '00'
               const query = new URLSearchParams({

@@ -99,10 +99,13 @@ export function primary(token: string, signal: AbortSignal) {
         fields: 'nextPageToken,items(id,start,end,status,transparency,extendedProperties/private)',
       })
       const entries: EventData[] = []
+      const seen = new Set<string>()
       for (;;) {
         const page = await request('?' + query)
         entries.push(...(page.items ?? []))
         if (!page.nextPageToken) return entries
+        if (seen.has(page.nextPageToken)) throw new Error('Calendar pagination did not advance')
+        seen.add(page.nextPageToken)
         query.set('pageToken', page.nextPageToken)
       }
     },

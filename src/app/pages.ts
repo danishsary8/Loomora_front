@@ -52,10 +52,5 @@ export const StyleguidePage = lazyWithPreload(() =>
 
 /** The four tab screens, fetched on idle so the first tap never shows a skeleton. */
 export function preloadTabPages() {
-  const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-  ).connection
-  if (!navigator.onLine || connection?.saveData || connection?.effectiveType?.includes('2g'))
-    return Promise.resolve([])
   return Promise.all([TodayPage, WeekPage, FocusPage, InsightsPage].map((page) => page.preload()))
 }
