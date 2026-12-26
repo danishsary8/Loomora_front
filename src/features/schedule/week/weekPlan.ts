@@ -119,7 +119,8 @@ export interface PlacedItem {
   item: ScheduleItem
   /** Zero-based column inside its group of overlapping items. */
   lane: number
-  /** How many columns that group needs. */
+  /** Free minutes since the previous group of overlapping blocks. */
+  gapBefore: number
   lanes: number
 }
 
@@ -142,7 +143,12 @@ export function placeInLanes(items: readonly ScheduleItem[]): PlacedItem[] {
     let lane = laneEnds.findIndex((laneEnd) => laneEnd <= start)
     if (lane < 0) lane = laneEnds.push(end) - 1
     else laneEnds[lane] = end
-    const entry = { item, lane, lanes: 1 }
+    const entry = {
+      item,
+      lane,
+      lanes: 1,
+      gapBefore: groupEnd < 0 ? 0 : Math.max(0, start - groupEnd),
+    }
     group.push(entry)
     placed.push(entry)
     groupEnd = group.length === 1 ? end : Math.max(groupEnd, end)

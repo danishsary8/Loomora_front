@@ -152,17 +152,20 @@ export function TodayPage() {
               onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
             />
           )}
+          {todos.isPending && (
+            <div className="min-h-[22.5rem] lg:min-h-0">
+              <LoadingState />
+            </div>
+          )}
           <QuickAdd
             today={today}
             text={quickText}
             onTextChange={setQuickText}
             onDraft={openDraft}
           />
-          {todos.isPending ? (
-            <LoadingState />
-          ) : todos.isLoadingError ? (
+          {todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
-          ) : isEmpty ? null : (
+          ) : !hasTodos ? null : (
             <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 id="todo-list-heading" className="mr-auto text-base font-bold text-ink">

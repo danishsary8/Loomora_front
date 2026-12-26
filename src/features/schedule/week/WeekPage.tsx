@@ -2,9 +2,10 @@ import { useCallback, useMemo, useState, type CSSProperties } from 'react'
 import { useSession } from '@/lib/api'
 import { toLocalDate } from '@/lib/date'
 import { useTranslation } from 'react-i18next'
+import { PlusIcon } from '@/components/ui/icons'
 import { AppPageHeader } from '@/components/page'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
-import { Button, FloatingAddButton, SegmentedControl } from '@/components/ui'
+import { Button, SegmentedControl } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { useNow } from '@/lib/useNow'
 import { formatWallTime, orderedWeekdays } from '@/lib/time/time'
@@ -146,16 +147,23 @@ function WeekSchedule() {
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-primary px-5 py-4 text-white">
             <div className="flex min-w-0 flex-col">
-              <p className="text-base font-semibold tabular-nums text-ink">{weekRangeLabel}</p>
-              <p className="text-sm text-muted">
+              <p className="text-base font-semibold tabular-nums text-white">{weekRangeLabel}</p>
+              <p className="text-sm text-white/90">
                 {t('week.blockCount', { count: totals.blocks })},{' '}
                 {t('week.planned', { hours: formatDuration(totals.minutes) })}
               </p>
             </div>
+            <Button
+              variant="accent"
+              aria-label={t('week.addItem')}
+              className="size-11 shrink-0 !rounded-full !p-0"
+              onClick={openAdd}
+            >
+              <PlusIcon className="size-6 shrink-0" />
+            </Button>
           </div>
-
           <div className="flex flex-col gap-3 xl:hidden">
             <div
               role="group"
@@ -191,8 +199,7 @@ function WeekSchedule() {
             />
           </div>
 
-          {/* pb-20: room to scroll the last item clear of the floating + */}
-          <div className="pb-20">
+          <div>
             {/* 1024 px and up: a time grid; 7 columns that scroll inside this box if they do not fit. */}
             <div
               ref={setColumns}
@@ -230,12 +237,10 @@ function WeekSchedule() {
                   className={overview || day === selected ? undefined : 'hidden xl:flex'}
                   onOpenItem={openItem}
                   onCopy={setCopyFrom}
-                  onAddItem={openAdd}
                 />
               ))}
             </div>
           </div>
-          <FloatingAddButton onClick={openAdd} label={t('week.addItem')} />
         </>
       )}
 

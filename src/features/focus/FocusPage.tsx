@@ -16,7 +16,6 @@ import { AppPageHeader } from '@/components/page'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
 import { ArrowUpRightIcon, CheckIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
-import { cn } from '@/lib/cn'
 import { ExpandedFocus } from './ExpandedFocus'
 import { FocusAlarmSettings } from './FocusAlarmSettings'
 import { FocusAttachment } from './FocusAttachment'
@@ -63,7 +62,7 @@ export function FocusPage() {
       <AppPageHeader
         title={t('pages.focus.title')}
         headline={t('pages.focus.headline')}
-        subtitle={t('pages.focus.tagline')}
+
         aside={
           <a
             href="#focus-history"
@@ -250,7 +249,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
   const failed = pending === null
 
   const timerCard = (
-    <Card className="flex min-w-0 flex-col gap-4 px-[min(1.5rem,3vw)] [container-type:inline-size]">
+    <Card className="flex min-w-0 flex-col gap-4 bg-gradient-to-b from-primary-soft via-paper to-paper px-[min(1.5rem,3vw)] [container-type:inline-size]">
       <FocusReadout
         expanded={expanded}
         runtime={runtime}
@@ -296,6 +295,65 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
         )}
         {alarmActive && <p className="sr-only">{t('focus.alarm.active')}</p>}
         {(saving || finishing || busy === 'retry') && <p>{t('focus.saving')}</p>}
+      </div>
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <div className="flex min-w-0 flex-wrap gap-2.5 [&>button]:min-w-[min(100%,120px)] [&>button]:max-w-full [&>button]:flex-1 [&>button]:px-3">
+          <Button
+            ref={primaryButton}
+            type="submit"
+            size="lg"
+            fullWidth={!snapshot}
+            aria-disabled={Boolean(busy)}
+          >
+            {primaryLabel}
+          </Button>
+          {snapshot &&
+            (activeMode === 'stopwatch' ? (
+              <Button
+                variant="secondary"
+                size="lg"
+                aria-disabled={Boolean(busy)}
+                onClick={() => end('finish')}
+              >
+                {t('focus.finish')}
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                size="lg"
+                aria-disabled={Boolean(busy)}
+                onClick={() => end('endEarly')}
+              >
+                {t('focus.endEarly')}
+              </Button>
+            ))}
+        </div>
+        {snapshot && activeMode === 'stopwatch' && (
+          <div className="flex flex-wrap gap-2 [&>button]:min-w-11 [&>button]:max-w-full [&>button]:flex-auto [&>button]:px-3">
+            <Button
+              variant="secondary"
+              aria-disabled={!running || Boolean(busy) || lapLimitReached}
+              aria-describedby={describeLapLimit ? lapLimitId : undefined}
+              onBlur={() => {
+                if (lapLimitReached && newLap !== undefined) setLimitHeardId(snapshot.id)
+              }}
+              onClick={() => {
+                if (!running || lapLimitReached) return
+                setLapRequest({ id: snapshot.id, count: lapCount + 1 })
+                run(() => runtime.command(snapshot, 'lap'))
+              }}
+            >
+              {t('focus.lap')}
+            </Button>
+            <Button
+              variant="secondary"
+              aria-disabled={Boolean(busy)}
+              onClick={() => end('endEarly')}
+            >
+              {t('focus.endEarly')}
+            </Button>
+          </div>
+        )}
       </div>
       {!snapshot && mode === 'countdown' && (
         <>
@@ -370,71 +428,6 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
           {t('focus.alarm.stop')}
         </Button>
       )}
-      <div
-        className={cn(
-          'flex min-w-0 flex-col gap-2.5',
-          // On phones the controls stay in reach above the bottom nav while the card is on screen.
-          !expanded && 'sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 md:bottom-4',
-        )}
-      >
-        <div className="flex min-w-0 flex-wrap gap-2.5 [&>button]:min-w-[min(100%,120px)] [&>button]:max-w-full [&>button]:flex-1 [&>button]:px-3">
-          <Button
-            ref={primaryButton}
-            type="submit"
-            size="lg"
-            fullWidth={!snapshot}
-            aria-disabled={Boolean(busy)}
-          >
-            {primaryLabel}
-          </Button>
-          {snapshot &&
-            (activeMode === 'stopwatch' ? (
-              <Button
-                variant="secondary"
-                size="lg"
-                aria-disabled={Boolean(busy)}
-                onClick={() => end('finish')}
-              >
-                {t('focus.finish')}
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="lg"
-                aria-disabled={Boolean(busy)}
-                onClick={() => end('endEarly')}
-              >
-                {t('focus.endEarly')}
-              </Button>
-            ))}
-        </div>
-        {snapshot && activeMode === 'stopwatch' && (
-          <div className="flex flex-wrap gap-2 [&>button]:min-w-11 [&>button]:max-w-full [&>button]:flex-auto [&>button]:px-3">
-            <Button
-              variant="secondary"
-              aria-disabled={!running || Boolean(busy) || lapLimitReached}
-              aria-describedby={describeLapLimit ? lapLimitId : undefined}
-              onBlur={() => {
-                if (lapLimitReached && newLap !== undefined) setLimitHeardId(snapshot.id)
-              }}
-              onClick={() => {
-                if (!running || lapLimitReached) return
-                setLapRequest({ id: snapshot.id, count: lapCount + 1 })
-                run(() => runtime.command(snapshot, 'lap'))
-              }}
-            >
-              {t('focus.lap')}
-            </Button>
-            <Button
-              variant="secondary"
-              aria-disabled={Boolean(busy)}
-              onClick={() => end('endEarly')}
-            >
-              {t('focus.endEarly')}
-            </Button>
-          </div>
-        )}
-      </div>
       {activeMode === 'stopwatch' && lapLimitReached && (
         <p id={lapLimitId} className="text-center text-sm text-muted">
           {t('focus.lapLimit', { max: maxLaps })}

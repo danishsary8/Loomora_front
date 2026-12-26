@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CATEGORY_ICONS } from '@/components/ui/categoryIcons'
-import { CopyIcon, PlusIcon } from '@/components/ui/icons'
+import { CopyIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { Category } from '@/styles/tokens'
 import type { ScheduleItem, Weekday } from '../types'
@@ -54,12 +54,11 @@ export interface DayColumnProps {
   /** Minutes since midnight now, on today's column only. */
   nowMinutes?: number
   isToday?: boolean
-  /** Phone single-day mode: a bigger heading with Add block. */
+  /** Phone single-day mode: a day-specific heading. */
   singleDay?: boolean
   className?: string
   onOpenItem: (item: ScheduleItem) => void
   onCopy: (day: Weekday) => void
-  onAddItem: () => void
 }
 
 /**
@@ -80,10 +79,10 @@ export function DayColumn({
   className,
   onOpenItem,
   onCopy,
-  onAddItem,
 }: DayColumnProps) {
   const { t } = useTranslation()
   const name = t(`weekdays.long.${day}`)
+  const placed = placeInLanes(items)
   const toRem = (minutes: number) => `${((minutes - firstHour * 60) / 60) * HOUR_ROW_REM}rem`
 
   return (
@@ -142,16 +141,6 @@ export function DayColumn({
               <span className="xl:sr-only">{t('copyDay.button')}</span>
             </button>
           )}
-          {singleDay && (
-            <button
-              type="button"
-              onClick={onAddItem}
-              className="inline-flex min-h-touch items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-white shadow-soft-sm transition-colors duration-fast ease-elemental hover:bg-primary-pressed xl:hidden"
-            >
-              <PlusIcon className="size-4" />
-              {t('week.addBlock')}
-            </button>
-          )}
         </div>
       </header>
 
@@ -163,10 +152,10 @@ export function DayColumn({
         )}
       >
         {items.length === 0 ? (
-          <EmptyDay singleDay={singleDay} onAddItem={onAddItem} />
+          <EmptyDay singleDay={singleDay} />
         ) : (
           <ol className="flex flex-col xl:absolute xl:inset-0">
-            {placeInLanes(items).map(({ item, lane, lanes }) => {
+            {placed.map(({ item, lane, lanes, gapBefore }) => {
               const { start, end } = spanOf(item)
               const position = {
                 '--top': toRem(start),
@@ -179,12 +168,17 @@ export function DayColumn({
                   key={item.id}
                   style={position}
                   className={cn(
-                    'group/item relative flex gap-3 pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px] xl:[container-type:inline-size]',
+                    'group/item relative flex flex-wrap gap-3 xl:flex-nowrap pb-3 last:pb-0 xl:absolute xl:left-[var(--left)] xl:top-[var(--top)] xl:h-[var(--height)] xl:w-[var(--width)] xl:p-[3px] xl:[container-type:inline-size]',
                     // A block squeezed by overlaps widens on hover or focus so its title can be read.
                     lanes > 1 &&
                       'xl:hover:z-10 xl:hover:min-w-[8rem] xl:focus-within:z-10 xl:focus-within:min-w-[8rem]',
                   )}
                 >
+                  {singleDay && gapBefore > 0 && (
+                    <span className="pl-16 flex basis-full items-center gap-2 text-xs font-medium text-muted before:h-px before:w-4 before:bg-border-control after:h-px after:flex-1 after:bg-border-subtle xl:hidden">
+                      {t('week.freeGap', { duration: formatDuration(gapBefore) })}
+                    </span>
+                  )}
                   <TimelineMarker
                     item={item}
                     duration={formatDuration(end - start)}
@@ -215,7 +209,7 @@ function minutesToTime(minutes: number) {
   return `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
-function EmptyDay({ singleDay, onAddItem }: { singleDay: boolean; onAddItem: () => void }) {
+function EmptyDay({ singleDay }: { singleDay: boolean }) {
   const { t } = useTranslation()
   if (!singleDay) {
     return <p className="text-sm text-muted xl:sr-only">{t('week.nothingPlanned')}</p>
@@ -224,14 +218,6 @@ function EmptyDay({ singleDay, onAddItem }: { singleDay: boolean; onAddItem: () 
     <div className="flex flex-col items-center gap-3 rounded-lg border-hairline border-dashed border-border-control/50 px-4 py-8 text-center xl:sr-only">
       <p className="text-base font-semibold text-ink">{t('week.nothingPlanned')}</p>
       <p className="max-w-xs text-sm text-muted">{t('week.emptyDayHint')}</p>
-      <button
-        type="button"
-        onClick={onAddItem}
-        className="inline-flex min-h-touch items-center gap-1.5 rounded-full border-control border-border-control bg-paper px-4 text-sm font-semibold text-ink hover:bg-subtle"
-      >
-        <PlusIcon className="size-4" />
-        {t('week.addBlock')}
-      </button>
     </div>
   )
 }

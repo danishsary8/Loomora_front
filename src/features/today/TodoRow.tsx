@@ -64,7 +64,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
         'relative min-w-0 transition-colors duration-fast ease-elemental',
         child
           ? 'rounded-md border-hairline border-border-subtle bg-paper px-3 py-2'
-          : 'py-3 pl-5 pr-4',
+          : 'py-3 pl-4 pr-3',
         done && 'bg-paper/70',
       )}
     >
@@ -74,7 +74,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
           data-testid="priority-rail"
           data-priority={todo.priority}
           className={cn(
-            'absolute inset-y-0 left-0 w-1.5',
+            'absolute inset-y-0 left-0 w-1',
             PRIORITY_RAIL[todo.priority],
             done && 'opacity-40',
           )}
@@ -92,7 +92,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
           }}
           overlay={<ClickSpark burst={sparks} color={colors.accent} className="left-3 top-1/2" />}
           aria-label={t('today.markDone', { title: todo.title })}
-          className="min-w-[min(100%,10rem)] flex-1 py-0.5 [&>span:last-child]:min-w-0"
+          className="min-w-[min(100%,13rem)] flex-1 py-0.5 [&>span:last-child]:min-w-0"
           label={
             <span className="flex min-w-0 flex-col gap-1">
               <span
@@ -172,7 +172,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
                 className="hidden min-h-6 px-2.5 text-xs [@container(min-width:30rem)]:inline-flex"
               />
             )}
-            <div className="-mr-1.5 flex shrink-0 items-center text-muted">
+            <div className="flex shrink-0 items-center rounded-full bg-subtle/60 text-muted [@container(min-width:30rem)]:bg-transparent">
               {!child && canAddSubtask && (
                 <button
                   type="button"

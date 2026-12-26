@@ -29,7 +29,7 @@ export function AppLayout() {
   const enter = pageEnterMotion(Boolean(reduceMotion) || !hasNavigated)
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh [container-type:inline-size]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
@@ -37,7 +37,7 @@ export function AppLayout() {
           id="main"
           tabIndex={-1}
           className={
-            'mx-auto w-full max-w-2xl flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-3 focus-visible:outline-none min-[375px]:pl-[max(1.25rem,env(safe-area-inset-left))] min-[375px]:pr-[max(1.25rem,env(safe-area-inset-right))] md:px-6 md:pb-12 md:max-w-6xl md:pt-4 lg:px-10'
+            'mx-auto w-full max-w-2xl flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-3 focus-visible:outline-none min-[375px]:pl-[max(1.25rem,env(safe-area-inset-left))] min-[375px]:pr-[max(1.25rem,env(safe-area-inset-right))] [@container(min-width:48rem)]:px-6 [@container(min-width:48rem)]:pb-12 [@container(min-width:48rem)]:max-w-6xl [@container(min-width:48rem)]:pt-4 lg:px-10'
           }
         >
           <Suspense fallback={<LoadingState />}>

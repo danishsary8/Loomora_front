@@ -2,9 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui'
-import { Hills } from '@/components/ui/Hills'
 import { CheckIcon } from '@/components/ui/icons'
-import { colors } from '@/styles/tokens'
 
 const BENEFITS = ['backup', 'devices', 'streak'] as const
 
@@ -17,10 +15,7 @@ export function GuestAccountCard({ onCreate }: { onCreate: () => void }) {
       aria-labelledby={id}
       className="relative overflow-hidden rounded-lg bg-primary text-white shadow-soft-md"
     >
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 opacity-70">
-        <Hills variant="forest" ground={colors.primary} />
-      </div>
-      <div className="relative flex flex-col gap-4 p-5 pt-16">
+      <div className="relative flex flex-col gap-3 p-5">
         <div className="flex flex-col gap-1">
           <h2 id={id} className="font-heading text-xl font-bold tracking-tight">
             {t('profile.guestCard.title')}

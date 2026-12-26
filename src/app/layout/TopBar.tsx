@@ -15,8 +15,8 @@ export function TopBar() {
   const isGuest = useSession((s) => s.token === null)
   const guestHintId = useId()
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 pb-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] md:px-6 md:pt-5">
-      <Wordmark className="min-w-0 text-[min(1.5rem,10vw)] [overflow-wrap:anywhere] md:hidden" />
+    <header className="flex flex-wrap items-center justify-between gap-3 pb-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))] [@container(min-width:48rem)]:px-6 [@container(min-width:48rem)]:pt-5">
+      <Wordmark className="min-w-0 text-[min(1.5rem,10vw)] [overflow-wrap:anywhere] [@container(min-width:48rem)]:hidden" />
       <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
         <AskLoomora variant="button" />
         <NavLink

@@ -171,7 +171,19 @@ function NotesPageSession() {
       <AppPageHeader
         title={t('pages.notes.title')}
         headline={t('pages.notes.headline')}
-        subtitle={t('notes.subtitle')}
+        aside={
+          showHeaderAdd && (
+            <Button
+              onClick={() => {
+                setEditingNote(null)
+                setEditorOpen(true)
+              }}
+            >
+              <span aria-hidden="true">+</span>
+              {t('notes.add')}
+            </Button>
+          )
+        }
       />
 
       {isOfflineAccountWithoutData ? (
@@ -234,7 +246,11 @@ function NotesPageSession() {
                 />
               </div>
             </div>
-            <div role="group" aria-label={t('notes.filterLabel')} className="flex flex-wrap gap-2">
+            <div
+              role="group"
+              aria-label={t('notes.filterLabel')}
+              className="flex flex-wrap gap-1 rounded-lg bg-subtle p-1"
+            >
               {filterOptions.map((option) => {
                 const selected = filter === option.value
                 return (
@@ -244,10 +260,10 @@ function NotesPageSession() {
                     aria-pressed={selected}
                     onClick={() => setFilter(option.value)}
                     className={cn(
-                      'inline-flex min-h-touch items-center rounded-full border-hairline px-4 text-sm font-semibold transition-colors duration-fast ease-elemental',
+                      'inline-flex flex-1 min-h-touch justify-center items-center rounded-md border-hairline px-1 text-xs font-semibold transition-colors duration-fast ease-elemental',
                       selected
                         ? 'border-primary bg-primary text-white shadow-soft-sm'
-                        : 'border-border-subtle bg-paper text-ink hover:bg-subtle',
+                        : 'border-transparent text-muted hover:bg-paper',
                       pressSmAny,
                     )}
                   >
@@ -306,7 +322,12 @@ function NotesPageSession() {
 
                 return (
                   <li key={note.id}>
-                    <Card tone={note.color ?? 'paper'}>
+                    <Card
+                      className={cn(
+                        'h-full',
+                        note.pinned && 'ring-1 ring-primary/40 bg-primary-soft',
+                      )}
+                    >
                       {/* A container, so with large text the title moves under the actions and the icon hides. */}
                       <div className="flex flex-col gap-2 [container-type:inline-size]">
                         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -386,24 +407,6 @@ function NotesPageSession() {
               })}
             </ul>
           )}
-
-          {showHeaderAdd && (
-            <div className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 pt-2 md:bottom-4">
-              <Button
-                variant="primary"
-                size="lg"
-                fullWidth
-                className="shadow-soft-md"
-                onClick={() => {
-                  setEditingNote(null)
-                  setEditorOpen(true)
-                }}
-              >
-                <span aria-hidden="true">+</span>
-                <span>{t('notes.add')}</span>
-              </Button>
-            </div>
-          )}
         </>
       )}
 
@@ -469,7 +472,8 @@ function NoteIcon({ color }: { color: NoteColor | null }) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-9 shrink-0 place-items-center rounded-md bg-paper/85 shadow-soft-sm [@container(max-width:13rem)]:hidden',
+        'grid size-9 shrink-0 place-items-center rounded-md [@container(max-width:13rem)]:hidden',
+        CATEGORY_TONES[color ?? 'other'].surface,
         CATEGORY_TONES[color ?? 'other'].icon,
       )}
     >
