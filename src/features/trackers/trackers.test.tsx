@@ -1,4 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { AppProviders } from '@/app/AppProviders'
+import { useNow } from '@/lib/useNow'
+import { DayTrackersCard } from './DayTrackersCard'
+import { render, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { onlineManager } from '@tanstack/react-query'
 import { act } from 'react'
 import userEvent from '@testing-library/user-event'
@@ -16,15 +19,23 @@ beforeEach(() => {
   repo = new GuestTrackerRepository(db)
 })
 
-/** Opens Today and waits for the saved log, as the controls stay off until then. */
+function TrackerHarness() {
+  return <DayTrackersCard date={toLocalDate(useNow())} />
+}
+
+/** Mount the retained tracker component and wait for the saved log. */
 async function openToday() {
-  renderRoute('/today', undefined, undefined, db)
+  render(
+    <AppProviders guestDatabase={db}>
+      <TrackerHarness />
+    </AppProviders>,
+  )
   const card = await screen.findByRole('region', { name: 'Trackers' })
   await waitFor(() => expect(card).toHaveAttribute('aria-busy', 'false'))
   return card
 }
 
-describe('Today trackers', () => {
+describe('Daily trackers', () => {
   it('counts water up and down and saves it for today', async () => {
     const card = within(await openToday())
     expect(card.getByText('0 of 8 glasses')).toBeInTheDocument()
@@ -86,7 +97,7 @@ describe('Today trackers', () => {
   })
 })
 
-describe('Today trackers across midnight', () => {
+describe('Daily trackers across midnight', () => {
   afterEach(() => vi.useRealTimers())
 
   it('saves to the new day when Today was left open overnight', async () => {

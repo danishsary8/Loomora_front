@@ -14,7 +14,6 @@ import { UndoDeleteToast as ScheduleUndoToast } from '@/features/schedule/UndoDe
 import { useUndoableDelete as useScheduleDelete } from '@/features/schedule/useUndoableDelete'
 import { UndoDeleteToast } from '@/features/todos/UndoDeleteToast'
 import { useUndoableDelete } from '@/features/todos/useUndoableDelete'
-import { DayTrackersCard } from '@/features/trackers/DayTrackersCard'
 import { HabitsCard } from '@/features/trackers/HabitsCard'
 import { useTodoSaveError } from '@/features/todos/optimisticTodo'
 import { useSetTodoDone, useTodayTodos } from '@/features/todos/useTodos'
@@ -256,7 +255,6 @@ export function TodayPage() {
             })}
           />
 
-          <DayTrackersCard date={currentDate} />
           <HabitsCard date={currentDate} />
         </div>
       </div>
