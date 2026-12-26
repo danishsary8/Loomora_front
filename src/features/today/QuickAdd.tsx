@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Card, Input } from '@/components/ui'
+import { Button, Input } from '@/components/ui'
 import type { LocalDate } from '@/features/todos/types'
 import { parseQuickAdd, type QuickAddDraft } from './quickAdd'
 import { usePlanDetails } from './usePlanDetails'
@@ -32,7 +32,7 @@ export function QuickAdd({ today, text, onTextChange, onDraft }: QuickAddProps) 
   }
 
   return (
-    <Card className="flex flex-col gap-2">
+    <div className="group flex flex-col gap-1.5">
       <form onSubmit={submit} className="flex items-end gap-2" noValidate>
         <Input
           label={t('quickAdd.label')}
@@ -52,7 +52,13 @@ export function QuickAdd({ today, text, onTextChange, onDraft }: QuickAddProps) 
       <p
         id={previewId}
         aria-live="polite"
-        className={error ? 'text-sm font-semibold text-danger' : 'text-sm text-muted'}
+        className={
+          error
+            ? 'text-sm font-semibold text-danger'
+            : draft
+              ? 'break-words text-sm text-muted'
+              : 'sr-only text-sm text-muted group-focus-within:not-sr-only'
+        }
       >
         {error ??
           (draft
@@ -64,6 +70,6 @@ export function QuickAdd({ today, text, onTextChange, onDraft }: QuickAddProps) 
               ].join(' · ')
             : t('quickAdd.hint'))}
       </p>
-    </Card>
+    </div>
   )
 }
