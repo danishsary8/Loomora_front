@@ -19,6 +19,8 @@ test('shows a saved guest session on its starting local date, including offline'
   await page.getByRole('button', { name: 'Stopwatch' }).click()
   await start.focus()
   await page.keyboard.press('Tab')
+  await expect(page.getByRole('combobox')).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(date).toBeFocused()
   await start.click()
   const pause = page.getByRole('button', { name: 'Pause' })
@@ -118,6 +120,8 @@ test('fits Focus history at six widths with normal and doubled text', async ({ p
       ).toBeLessThanOrEqual(0)
 
       await start.focus()
+      await page.keyboard.press('Tab')
+      await expect(page.getByRole('combobox')).toBeFocused()
       const mobileNav = page.getByRole('navigation').filter({ visible: true })
       for (const option of [all, countdown, stopwatch]) {
         const box = await option.boundingBox()
