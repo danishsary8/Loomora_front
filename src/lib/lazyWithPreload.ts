@@ -18,7 +18,14 @@ export function lazyWithPreload<C extends AnyComponent>(
       pending = undefined
       throw error
     }))
-  const preload = () => (navigator.onLine ? fetchChunk().catch(() => undefined) : Promise.resolve())
+  const preload = () => {
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection
+    if (!navigator.onLine || connection?.saveData || connection?.effectiveType?.includes('2g'))
+      return Promise.resolve()
+    return fetchChunk().catch(() => undefined)
+  }
   return Object.assign(lazy(fetchChunk), { preload })
 }
 

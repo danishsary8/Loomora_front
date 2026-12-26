@@ -2043,3 +2043,10 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Added four seasonal choices in total, automatic day and night switching, planning defaults, schedule-aware recommendations, Focus duration handoff, iCalendar downloads, and note templates with checklists.
 - Kept account and guest data contracts unchanged. Planning preferences stay on the device. No new service credentials. Live Google consent remains dependent on deployment configuration.
 - Verified the planner logic, DST cases, export format, note editing and mobile UI locally. See docs/phase-three.md and PR checks.
+
+### Phase 4 production hardening
+
+- Apply the data saver and slow-network policy to speculative page and sheet downloads. Explicit navigation still uses the regular module loader.
+- Keep calendar export available offline. Disable online calendar actions while disconnected, distinguish publishing conflicts from successful reads and reject repeated pagination tokens.
+- Keep the weekly garden keyboard focus outline inside its scrollable area.
+- Reviewed backend index definitions for notes, tasks, Focus history and reminders. Production query plans and workload measurements are needed to evaluate database tuning. Offline guest storage and calendar export remain the supported offline workflows. Account write synchronization and production load testing remain open.

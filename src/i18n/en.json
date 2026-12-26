@@ -46,6 +46,8 @@
     "imported": "Busy periods found · {{count}}",
     "publish": "Publish sessions to Google",
     "synced": "Calendar updated.",
+    "calendarOffline": "Google Calendar needs an internet connection. You can still download this plan.",
+    "calendarConflict": "Your calendar changed. Replan around the latest busy times before publishing.",
     "syncError": "Calendar sync stopped. Check your connection and Google permissions. Some events may already be saved."
   },
   "garden": {

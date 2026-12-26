@@ -69,3 +69,17 @@ describe('day plan', () => {
     }
   })
 })
+
+it('stops if Calendar repeats a pagination token', async () => {
+  const fetchPage = vi
+    .fn()
+    .mockImplementation(async () => Response.json({ items: [], nextPageToken: 'repeated' }))
+  vi.stubGlobal('fetch', fetchPage)
+  try {
+    const calendar = primary('test-token', new AbortController().signal)
+    await expect(calendar.list('2026-10-01')).rejects.toThrow('pagination did not advance')
+    expect(fetchPage).toHaveBeenCalledTimes(2)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
