@@ -145,7 +145,7 @@ export function TodayPage() {
             className="inline-flex min-h-touch items-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-pressed"
           >
             <PlusIcon className="size-4 shrink-0" />
-            {t('today.addTaskShort')}
+            {t('today.addTodo')}
           </button>
         ) : null}
       </header>
