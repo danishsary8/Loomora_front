@@ -36,7 +36,7 @@ export default defineConfig({
       },
       injectManifest: {
         // The whole app shell (JS, CSS, fonts, icons) is cached so it opens offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff,woff2}'],
       },
     }),
   ],

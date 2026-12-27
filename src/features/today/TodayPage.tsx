@@ -1,3 +1,4 @@
+import { TodayAgenda } from './TodayAgenda'
 import { PlanPrompt } from '../planner/PlanPrompt'
 import { m, useReducedMotion } from 'framer-motion'
 import { Suspense, useCallback, useEffect, useState } from 'react'
@@ -126,16 +127,27 @@ export function TodayPage() {
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       <PushReminderAction key={generation} today={today} />
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
         <div className="min-w-0">
-          <h1 className="font-heading text-[2rem] font-bold leading-tight tracking-tight text-ink [overflow-wrap:anywhere] lg:text-[2.5rem]">
+          <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-[3.6rem]">
             {t('pages.today.title')}
           </h1>
           <p className="text-sm font-medium text-muted">
             {formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
           </p>
         </div>
-        {streak && <StreakBadge {...streak} />}
+        {hasTodos ? (
+          <button
+            type="button"
+            onClick={addTodo}
+            onPointerDown={preloadSheets}
+            aria-label={t('today.addTodo')}
+            className="inline-flex min-h-touch items-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-pressed"
+          >
+            <PlusIcon className="size-4 shrink-0" />
+            {t('today.addTaskShort')}
+          </button>
+        ) : null}
       </header>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
@@ -147,19 +159,6 @@ export function TodayPage() {
             />
           )}
 
-          {hasTodos && <TodayProgressCard done={doneCount} total={list.length} />}
-          {hasTodos && doneCount < list.length && (
-            <PlanPrompt
-              tasks={list}
-              schedule={schedule}
-              day={today}
-              now={formatInstantTime(now, '24h', 'en-GB', zone)}
-              disabled={!scheduleQuery.data || today !== currentDate}
-              open={(length) =>
-                setParams(length ? { plan: '1', length: String(length) } : { plan: '1' })
-              }
-            />
-          )}
           {params.get('plan') === '1' && loaded && scheduleQuery.data && today === currentDate && (
             <Suspense fallback={<LoadingState />}>
               <Planner
@@ -186,20 +185,18 @@ export function TodayPage() {
               <LoadingState />
             </div>
           )}
-          <QuickAdd
-            today={today}
-            text={quickText}
-            onTextChange={setQuickText}
-            onDraft={openDraft}
-          />
           {todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
           ) : !hasTodos ? null : (
             <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 id="todo-list-heading" className="mr-auto text-base font-bold text-ink">
+                <h2
+                  id="todo-list-heading"
+                  className="mr-auto text-xl font-bold tracking-tight text-ink"
+                >
                   {t('today.list')}
                 </h2>
+                <TodayProgressCard done={doneCount} total={list.length} />
                 <Link
                   to="/insights"
                   className="inline-flex min-h-touch items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary transition-colors duration-fast ease-elemental hover:bg-primary-soft"
@@ -207,22 +204,13 @@ export function TodayPage() {
                   <span>{t('today.seeAll')}</span>
                   <ArrowRightIcon className="h-icon-sm w-icon-sm" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={addTodo}
-                  onPointerDown={preloadSheets}
-                  aria-label={t('today.addTodo')}
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-ink transition-transform active:scale-95 motion-reduce:transition-none"
-                >
-                  <PlusIcon className="size-6" />
-                </button>
               </div>
               <m.ul
                 data-testid="todo-list-card"
                 variants={listStaggerContainer(Boolean(reduceMotion))}
                 initial={false}
                 animate="visible"
-                className="divide-y divide-border-subtle overflow-hidden rounded-lg border-hairline border-border-subtle bg-paper shadow-soft-sm"
+                className="divide-y divide-border-subtle border-y border-border-subtle"
               >
                 {list.map((todo) => (
                   <TodoRow
@@ -246,8 +234,31 @@ export function TodayPage() {
               )}
             </section>
           )}
+          <QuickAdd
+            today={today}
+            text={quickText}
+            onTextChange={setQuickText}
+            onDraft={openDraft}
+          />
+          {hasTodos && doneCount < list.length && (
+            <PlanPrompt
+              tasks={list}
+              schedule={schedule}
+              day={today}
+              now={formatInstantTime(now, '24h', 'en-GB', zone)}
+              disabled={!scheduleQuery.data || today !== currentDate}
+              open={(length) =>
+                setParams(length ? { plan: '1', length: String(length) } : { plan: '1' })
+              }
+            />
+          )}
         </div>
-        <div className="flex flex-col gap-5 lg:sticky lg:top-6 min-w-0">
+        <div className="flex min-w-0 flex-col gap-5 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+          <TodayAgenda
+            schedule={schedule}
+            highlighted={nowItem ?? nextItem}
+            onOpen={() => openSchedule({ type: 'day' })}
+          />
           <DailyIntention
             date={currentDate}
             {...(currentDate !== today && {
@@ -255,6 +266,7 @@ export function TodayPage() {
             })}
           />
 
+          {streak && <StreakBadge {...streak} />}
           <HabitsCard date={currentDate} />
         </div>
       </div>

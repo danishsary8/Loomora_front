@@ -340,22 +340,23 @@ function IntentionEditor({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg bg-primary px-4 pb-3 pt-4 text-white shadow-soft-md"
+      className="flex flex-col gap-3 border-t border-border-subtle pt-4 text-ink"
     >
       {!previousDateLabel && (
         <>
-          <header className="flex items-baseline justify-between gap-3">
+          <header className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex min-w-0 flex-col">
-              <h2 id={headingId} className="text-base font-bold leading-tight">
+              <h2
+                id={headingId}
+                className="text-xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere]"
+              >
                 {t('intention.title')}
               </h2>
               {dateHint && (
-                <p className="text-xs text-white/75">
-                  {t('intention.dateHint', { date: dateHint })}
-                </p>
+                <p className="text-xs text-muted">{t('intention.dateHint', { date: dateHint })}</p>
               )}
             </div>
-            <p className="shrink-0 text-xs font-semibold tabular-nums text-white/75">
+            <p className="shrink-0 text-xs font-semibold tabular-nums text-muted">
               {t('intention.count', { count: pinned.length, max: MAX_INTENTIONS_PER_DAY })}
             </p>
           </header>
@@ -365,9 +366,9 @@ function IntentionEditor({
               {pinned.map((item, index) => (
                 <li
                   key={`${index}-${item}`}
-                  className="group flex min-h-touch items-start gap-2.5 border-t-hairline border-white/10 py-1.5 first:border-t-0"
+                  className="group flex min-h-touch items-start gap-2.5 border-t-hairline border-border-subtle py-1.5 first:border-t-0"
                 >
-                  <SproutIcon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-accent" />
+                  <SproutIcon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-primary" />
                   {editing?.index === index ? (
                     <input
                       autoFocus
@@ -385,7 +386,7 @@ function IntentionEditor({
                           commitEdit()
                         }
                       }}
-                      className={darkFieldClass}
+                      className={intentionFieldClass}
                     />
                   ) : (
                     <p className="min-w-0 flex-1 py-2 text-[1.0625rem] font-semibold leading-snug [overflow-wrap:anywhere]">
@@ -433,26 +434,26 @@ function IntentionEditor({
                 value={composing}
                 onChange={(event) => compose(event.currentTarget.value)}
                 onBlur={() => void flush()}
-                className={darkFieldClass}
+                className={intentionFieldClass}
               />
               <button
                 type="submit"
                 aria-label={t('intention.add')}
                 disabled={composing.trim() === ''}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-ink transition-[filter,transform] duration-fast ease-elemental enabled:hover:brightness-95 enabled:active:scale-95 disabled:bg-white/15 disabled:text-white/60 motion-reduce:enabled:active:scale-100"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition-[filter,transform] duration-fast ease-elemental enabled:hover:brightness-95 enabled:active:scale-95 disabled:bg-subtle disabled:text-muted motion-reduce:enabled:active:scale-100"
               >
                 <PlusIcon className="size-5" />
               </button>
             </form>
           ) : (
-            <p className="text-sm text-white/75">
+            <p className="text-sm text-muted">
               {t('intention.full', { max: MAX_INTENTIONS_PER_DAY })}
             </p>
           )}
 
           <p
             role="status"
-            className="flex min-h-5 items-center gap-1 text-sm text-white/75 empty:-mt-3 empty:min-h-0"
+            className="flex min-h-5 items-center gap-1 text-sm text-muted empty:-mt-3 empty:min-h-0"
           >
             {status === 'saving' && t('intention.saving')}
             {status === 'saved' && (
@@ -489,8 +490,8 @@ function limitLength(line: string): string {
   return characters.length > MAX_LENGTH ? characters.slice(0, MAX_LENGTH).join('') : line
 }
 
-const darkFieldClass =
-  'min-h-touch w-full min-w-0 flex-1 rounded-md border-control border-white/25 bg-white/10 px-3 text-base text-white placeholder:text-white/70 transition-colors duration-fast ease-elemental focus-visible:border-white focus-visible:bg-white/15 focus-visible:outline-white'
+const intentionFieldClass =
+  'min-h-touch w-full min-w-0 flex-1 rounded-md border-control border-border-control bg-paper px-3 text-base text-ink placeholder:text-muted transition-colors duration-fast ease-elemental focus-visible:border-primary focus-visible:outline-primary'
 
 function IntentionAction({
   label,
@@ -506,7 +507,7 @@ function IntentionAction({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid size-11 place-items-center rounded-full text-white/80 transition-colors duration-fast hover:bg-white/10 hover:text-white focus-visible:outline-white"
+      className="grid size-11 place-items-center rounded-full text-muted transition-colors duration-fast hover:bg-primary-soft hover:text-primary focus-visible:outline-primary"
     >
       {children}
     </button>

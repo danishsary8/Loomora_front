@@ -466,7 +466,7 @@ describe('Elemental Today accessibility & interactions (UX-007)', () => {
     await openToday()
 
     const listCard = await screen.findByTestId('todo-list-card')
-    expect(listCard).toHaveClass('border-border-subtle', 'bg-paper', 'shadow-soft-sm', 'divide-y')
+    expect(listCard).toHaveClass('border-border-subtle', 'border-y', 'divide-y')
     const row = screen.getByTestId('todo-row')
 
     const checkbox = screen.getByRole('checkbox', { name: 'Mark “Keyboard task” done' })

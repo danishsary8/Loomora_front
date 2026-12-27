@@ -80,13 +80,13 @@ describe('Now/Next strip', () => {
     expect(within(card).getByText('Lab')).toBeInTheDocument()
   })
 
-  it('shows Free between items', async () => {
+  it('features the next item between commitments', async () => {
     await seed()
     setClock(12)
     await openToday()
     const card = await strip()
-    expect(screen.queryByRole('link', { name: 'Focus on this' })).not.toBeInTheDocument()
-    expect(within(card).getByText('Free')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Start focus' })).toBeInTheDocument()
+    expect(within(card).getByText('Up next')).toBeInTheDocument()
     expect(within(card).getByText('Lab')).toBeInTheDocument()
   })
 
@@ -137,7 +137,7 @@ describe('full day sheet (S5)', () => {
     await userEvent.type(title, 'Exam')
     await userEvent.click(within(edit).getByRole('button', { name: 'Save' }))
 
-    expect(await screen.findByText('Exam')).toBeInTheDocument()
+    expect(await within(await strip()).findByText('Exam')).toBeInTheDocument()
     expect(await schedule.listExceptions()).toMatchObject([{ date: TODAY, title: 'Exam' }])
     expect((await schedule.listItems()).map(({ title }) => title)).toContain('Lecture')
   })
