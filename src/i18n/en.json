@@ -481,6 +481,8 @@
   "today": {
     "addTodo": "Add a to-do",
     "agenda": "Schedule",
+    "scheduleEmpty": "No blocks scheduled today.",
+    "scheduleError": "Could not load today’s schedule.",
     "viewSchedule": "View day",
     "addSubtask": "Add subtask",
     "addSubtaskTo": "Add subtask to “{{title}}”",

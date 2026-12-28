@@ -91,7 +91,7 @@
   }
 }
 
-@media (min-width: 70rem) {
+@container (min-width: 70rem) {
   .today-dashboard-grid {
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
     gap: clamp(1.25rem, 2.2vw, 2.25rem);
@@ -332,4 +332,19 @@
   .today-coastal-image {
     background-position: center 32%;
   }
+}
+
+/* The dashboard uses the app's dark surfaces when Midnight is active. */
+html[data-palette='dark'] :is(.today-shell, .today-shell > aside) {
+  background-color: rgb(var(--cream));
+}
+
+html[data-palette='dark'] :is(.today-quick-add, .today-intention, .today-habits) {
+  background-color: rgb(var(--paper));
+}
+
+html[data-palette='dark']
+  .today-shell
+  :is(nav [aria-current='page'], header button[aria-haspopup='dialog']) {
+  background-color: rgb(var(--primarySoft));
 }

@@ -56,18 +56,16 @@ export function TodayPage() {
   const { t, i18n } = useTranslation()
   const reduceMotion = useReducedMotion()
   const now = useNow()
-  const [openedAt] = useState(() => now)
   const zone = useSession((state) => (state.token ? state.user?.timezone : undefined))
   const generation = useSession((state) => state.generation)
-  const today = toLocalDate(openedAt, zone)
-  // Intentions and trackers belong to the day on the clock, even on a page left open overnight.
-  const currentDate = toLocalDate(now, zone)
+  const today = toLocalDate(now, zone)
   const [sheet, setSheet] = useState<{
     open: boolean
     target: TodoSheetTarget
     instance: number
     generation: number
-  }>({ open: false, target: { type: 'create' }, instance: 0, generation })
+    date: string
+  }>({ open: false, target: { type: 'create' }, instance: 0, generation, date: today })
   const [quickText, setQuickText] = useState('')
   const [panel, setPanel] = useState<(SchedulePanel & { generation: number }) | null>(null)
   const schedulePanel = panel?.generation === generation ? panel : null
@@ -99,7 +97,13 @@ export function TodayPage() {
   const list = todos.data ?? []
   const doneCount = list.filter((todo) => todo.done_at !== null).length
   function openSheet(target: TodoSheetTarget) {
-    setSheet(({ instance }) => ({ open: true, target, instance: instance + 1, generation }))
+    setSheet(({ instance }) => ({
+      open: true,
+      target,
+      instance: instance + 1,
+      generation,
+      date: today,
+    }))
   }
   const addTodo = () => openSheet({ type: 'create' })
   const openSchedule = (next: SchedulePanel) => setPanel({ ...next, generation })
@@ -160,11 +164,11 @@ export function TodayPage() {
             />
           )}
 
-          {params.get('plan') === '1' && loaded && scheduleQuery.data && today === currentDate && (
+          {params.get('plan') === '1' && loaded && scheduleQuery.data && (
             <Suspense fallback={<LoadingState />}>
               <Planner
                 short={params.get('length') === '15'}
-                key={generation}
+                key={`${generation}-${today}`}
                 tasks={list}
                 day={today}
                 schedule={schedule}
@@ -176,7 +180,7 @@ export function TodayPage() {
           )}
           {isEmpty && (
             <TodayEmpty
-              showLandscape={schedule.length === 0}
+              showLandscape={Boolean(scheduleQuery.data) && schedule.length === 0}
               onAddTodo={addTodo}
               onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
             />
@@ -214,7 +218,7 @@ export function TodayPage() {
                 variants={listStaggerContainer(Boolean(reduceMotion))}
                 initial={false}
                 animate="visible"
-                className="divide-y divide-border-subtle overflow-hidden rounded-md border-x border-y border-border-subtle bg-white/60"
+                className="divide-y divide-border-subtle overflow-hidden rounded-md border-x border-y border-border-subtle bg-paper"
               >
                 {list.map((todo) => (
                   <TodoRow
@@ -250,7 +254,7 @@ export function TodayPage() {
               schedule={schedule}
               day={today}
               now={formatInstantTime(now, '24h', 'en-GB', zone)}
-              disabled={!scheduleQuery.data || today !== currentDate}
+              disabled={!scheduleQuery.data}
               open={(length) =>
                 setParams(length ? { plan: '1', length: String(length) } : { plan: '1' })
               }
@@ -261,17 +265,18 @@ export function TodayPage() {
           <TodayAgenda
             schedule={schedule}
             highlighted={nowItem ?? nextItem}
+            state={scheduleQuery.data ? 'ready' : scheduleQuery.isPending ? 'loading' : 'error'}
+            onRetry={() => void scheduleQuery.refetch()}
+            onAdd={
+              hasTodos
+                ? () => openSchedule({ type: 'editor', target: { type: 'create' } })
+                : undefined
+            }
             onOpen={() => openSchedule({ type: 'day' })}
           />
-          <DailyIntention
-            date={currentDate}
-            {...(currentDate !== today && {
-              dateHint: formatDate(currentDate, { dateStyle: 'full' }),
-            })}
-          />
-
+          <DailyIntention date={today} />
           {streak && <StreakBadge {...streak} />}
-          <HabitsCard date={currentDate} />
+          <HabitsCard date={today} />
         </div>
       </div>
 
@@ -316,7 +321,7 @@ export function TodayPage() {
               )
             }
             onSaved={fromQuickAdd(sheet.target) ? clearQuickText : undefined}
-            today={today}
+            today={sheet.date}
             target={sheet.target}
             onCreated={({ title, due_date }) =>
               setSavedForLater(due_date && due_date > today ? { title, date: due_date } : null)

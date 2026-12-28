@@ -90,7 +90,14 @@ describe('Today screen', () => {
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
       expect(await screen.findByText('Read chapter 3')).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Add to my schedule' })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: 'Start with one thing.' }),
+      ).not.toBeInTheDocument()
+      expect(
+        within(screen.getByRole('region', { name: 'Schedule' })).getByRole('button', {
+          name: 'Add to my schedule',
+        }),
+      ).toBeEnabled()
       expect(screen.getByRole('progressbar', { name: '0 of 1 done' })).toBeInTheDocument()
     })
 
