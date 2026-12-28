@@ -340,7 +340,7 @@ function IntentionEditor({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-[min(1rem,4vw)] text-ink"
+      className="flex min-w-0 flex-col gap-3 border-t border-border-subtle pt-4 text-ink"
     >
       {!previousDateLabel && (
         <>
