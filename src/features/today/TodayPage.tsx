@@ -149,19 +149,16 @@ export function TodayPage() {
           </button>
         ) : null}
       </header>
-      {schedule.length > 0 && (
-        <NowNextStrip now={nowItem} next={nextItem} onOpen={() => openSchedule({ type: 'day' })} />
-      )}
-
-      {isEmpty && schedule.length === 0 && (
-        <TodayEmpty
-          showLandscape
-          onAddTodo={addTodo}
-          onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
-        />
-      )}
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
+          {schedule.length > 0 && (
+            <NowNextStrip
+              now={nowItem}
+              next={nextItem}
+              onOpen={() => openSchedule({ type: 'day' })}
+            />
+          )}
+
           {params.get('plan') === '1' && loaded && scheduleQuery.data && today === currentDate && (
             <Suspense fallback={<LoadingState />}>
               <Planner
@@ -176,9 +173,9 @@ export function TodayPage() {
               />
             </Suspense>
           )}
-          {isEmpty && schedule.length > 0 && (
+          {isEmpty && (
             <TodayEmpty
-              showLandscape={false}
+              showLandscape={schedule.length === 0}
               onAddTodo={addTodo}
               onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
             />
@@ -191,14 +188,11 @@ export function TodayPage() {
           {todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
           ) : !hasTodos ? null : (
-            <section
-              aria-labelledby="todo-list-heading"
-              className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-[min(1rem,4vw)]"
-            >
+            <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="todo-list-heading"
-                  className="mr-auto font-serif text-2xl font-bold tracking-tight text-ink"
+                  className="mr-auto text-xl font-bold tracking-tight text-ink"
                 >
                   {t('today.list')}
                 </h2>
@@ -259,24 +253,22 @@ export function TodayPage() {
             />
           )}
         </div>
-        <div className="min-w-0">
+        <div className="flex min-w-0 flex-col gap-5 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           <TodayAgenda
             schedule={schedule}
             highlighted={nowItem ?? nextItem}
             onOpen={() => openSchedule({ type: 'day' })}
           />
-        </div>
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <DailyIntention
-          date={currentDate}
-          {...(currentDate !== today && {
-            dateHint: formatDate(currentDate, { dateStyle: 'full' }),
-          })}
-        />
+          <DailyIntention
+            date={currentDate}
+            {...(currentDate !== today && {
+              dateHint: formatDate(currentDate, { dateStyle: 'full' }),
+            })}
+          />
 
-        {streak && <StreakBadge {...streak} />}
-        <HabitsCard date={currentDate} />
+          {streak && <StreakBadge {...streak} />}
+          <HabitsCard date={currentDate} />
+        </div>
       </div>
 
       {/* After the plan: the reminder to sign up never pushes the day's own to-dos off screen. */}
