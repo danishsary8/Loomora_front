@@ -23,7 +23,7 @@ export function NowNextStrip({ now, next, onOpen }: NowNextStripProps) {
   const featured = now ?? next
 
   return (
-    <section className="relative isolate overflow-hidden rounded-lg bg-[#102e27] bg-[linear-gradient(90deg,#102e27_15%,#102e27f0_42%,#102e2700_100%),url(/assets/today-coast.webp)] bg-cover bg-right text-white">
+    <section className="relative isolate overflow-hidden rounded-lg today-now-next text-white">
       <button
         type="button"
         onClick={onOpen}
@@ -64,7 +64,7 @@ export function NowNextStrip({ now, next, onOpen }: NowNextStripProps) {
       {featured && (
         <Link
           to={focusLinkPath('schedule', featured.schedule_item_id)}
-          className="relative mx-5 mb-4 inline-flex min-h-touch items-center gap-2 rounded-md bg-[#e1efb4] px-4 text-sm font-semibold text-[#102e27]"
+          className="relative mx-5 mb-4 inline-flex min-h-touch items-center gap-2 rounded-md bg-[#e7f480] px-4 text-sm font-semibold text-[#102e27]"
         >
           <FocusIcon className="size-5" />
           {now ? t('focus.focusOnThis') : t('nowNext.startFocus')}

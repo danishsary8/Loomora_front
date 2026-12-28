@@ -22,10 +22,10 @@ export function HabitsCard({ date }: { date: LocalDate }) {
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border-hairline border-border-subtle bg-paper p-4 shadow-soft-sm"
+      className="today-habits flex min-w-0 flex-col gap-3 rounded-lg p-4 sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id={headingId} className="text-base font-bold leading-tight">
+        <h2 id={headingId} className="font-serif text-2xl font-bold leading-tight">
           {t('habits.title')}
         </h2>
         <div className="flex items-center gap-1">

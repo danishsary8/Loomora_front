@@ -32,7 +32,7 @@ export function QuickAdd({ today, text, onTextChange, onDraft }: QuickAddProps) 
   }
 
   return (
-    <div className="group flex flex-col gap-1.5">
+    <div className="today-quick-add group flex min-w-0 flex-col gap-1.5 rounded-lg p-4 sm:p-5">
       <form onSubmit={submit} className="flex items-end gap-2" noValidate>
         <Input
           label={t('quickAdd.label')}

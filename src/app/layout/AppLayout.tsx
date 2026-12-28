@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { LoadingState } from '@/components/states'
 import { runWhenIdle } from '@/lib/lazyWithPreload'
+import { cn } from '@/lib/cn'
 import { preloadTabPages } from '../pages'
 import { pageEnterMotion } from '@/styles/motion'
 import { BottomNav } from './BottomNav'
@@ -29,16 +30,23 @@ export function AppLayout() {
   const enter = pageEnterMotion(Boolean(reduceMotion) || !hasNavigated)
 
   return (
-    <div className="flex min-h-dvh [container-type:inline-size]">
+    <div
+      className={cn(
+        'flex min-h-dvh [container-type:inline-size]',
+        pathname === '/today' && 'today-shell',
+      )}
+    >
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         <main
           id="main"
           tabIndex={-1}
-          className={
-            'mx-auto w-full max-w-2xl flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-3 focus-visible:outline-none min-[375px]:pl-[max(1.25rem,env(safe-area-inset-left))] min-[375px]:pr-[max(1.25rem,env(safe-area-inset-right))] [@container(min-width:48rem)]:px-6 [@container(min-width:48rem)]:pb-12 [@container(min-width:48rem)]:max-w-6xl [@container(min-width:48rem)]:pt-4 lg:px-10'
-          }
+          className={cn(
+            'mx-auto w-full max-w-2xl flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-3 focus-visible:outline-none min-[375px]:pl-[max(1.25rem,env(safe-area-inset-left))] min-[375px]:pr-[max(1.25rem,env(safe-area-inset-right))] [@container(min-width:48rem)]:px-6 [@container(min-width:48rem)]:pb-12 [@container(min-width:48rem)]:max-w-6xl [@container(min-width:48rem)]:pt-4 lg:px-10',
+            pathname === '/today' &&
+              '[@container(min-width:48rem)]:max-w-[96rem] min-[1120px]:pt-8',
+          )}
         >
           <Suspense fallback={<LoadingState />}>
             <m.div key={pathname} {...enter}>

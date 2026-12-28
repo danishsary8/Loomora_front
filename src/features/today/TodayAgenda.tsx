@@ -18,9 +18,12 @@ export function TodayAgenda({
   const upcomingIndex = highlighted ? schedule.indexOf(highlighted) : -1
   const start = Math.min(Math.max(0, upcomingIndex - 1), Math.max(0, schedule.length - 5))
   return (
-    <section aria-labelledby="today-agenda">
+    <section
+      aria-labelledby="today-agenda"
+      className="flex min-w-0 flex-col gap-2 rounded-lg border border-border-subtle bg-paper p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <h2 id="today-agenda" className="text-xl font-bold tracking-tight">
+        <h2 id="today-agenda" className="font-serif text-2xl font-bold tracking-tight">
           {t('today.agenda')}
         </h2>
         <button
@@ -44,7 +47,7 @@ export function TodayAgenda({
                 'min-w-0 rounded-md border-l-2 px-3 py-2 [overflow-wrap:anywhere]',
                 item === highlighted
                   ? 'border-primary bg-primary-soft font-semibold'
-                  : 'border-border-control bg-subtle',
+                  : 'border-primary/30 bg-primary-soft/50',
               )}
             >
               {item.title}

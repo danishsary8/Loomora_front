@@ -12,7 +12,7 @@ export function TodayProgressCard({ done, total }: { done: number; total: number
   const drawTransition = progressDrawTransition(reduced)
 
   return (
-    <section
+    <div
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={total}
@@ -33,6 +33,6 @@ export function TodayProgressCard({ done, total }: { done: number; total: number
           transition={drawTransition}
         />
       </div>
-    </section>
+    </div>
   )
 }
