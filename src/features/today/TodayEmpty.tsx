@@ -26,7 +26,7 @@ export function TodayEmpty({
           {t('today.emptyTitle')}
         </h2>
         <p className="text-sm">{t('today.emptyMessage')}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className={cn('gap-2', showLandscape ? 'grid self-stretch' : 'flex flex-wrap')}>
           <Button size="lg" className="!bg-[#e1efb4] !text-[#102e27]" onClick={onAddTodo}>
             {t('today.addTodo')}
           </Button>
