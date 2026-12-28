@@ -29,14 +29,14 @@ describe('Elemental App Shell (UX-005)', () => {
     const bottomToday = within(bottomNav).getByRole('link', { name: 'Today' })
     const bottomWeek = within(bottomNav).getByRole('link', { name: 'Week' })
     expect(bottomToday).toHaveAttribute('aria-current', 'page')
-    expect(bottomToday).toHaveClass('bg-primary', 'text-white')
+    expect(bottomToday).toHaveClass('bg-primary-soft', 'text-primary')
     expect(bottomWeek).not.toHaveAttribute('aria-current')
     expect(bottomWeek).toHaveClass('text-muted')
 
     const sidebar = screen.getByTestId('sidebar')
     const sideToday = within(sidebar).getByRole('link', { name: 'Today' })
     expect(sideToday).toHaveAttribute('aria-current', 'page')
-    expect(sideToday).toHaveClass('bg-primary', 'text-white')
+    expect(sideToday).toHaveClass('bg-primary-soft', 'text-primary')
   })
 
   it('highlights the TopBar Profile avatar with Elemental active classes on /profile', () => {

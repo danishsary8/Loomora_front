@@ -92,7 +92,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
           }}
           overlay={<ClickSpark burst={sparks} color={colors.accent} className="left-3 top-1/2" />}
           aria-label={t('today.markDone', { title: todo.title })}
-          className="min-w-[min(100%,13rem)] flex-1 py-0.5 [&>span:last-child]:min-w-0"
+          className="min-w-[min(100%,17rem)] flex-1 py-0.5 [&>span:last-child]:min-w-0"
           label={
             <span className="flex min-w-0 flex-col gap-1">
               <span
@@ -165,14 +165,14 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
             {t('today.saving')}
           </span>
         ) : (
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex max-w-full flex-wrap items-center gap-1">
             {!child && (
               <Chip
                 category={todo.category}
                 className="hidden min-h-6 px-2.5 text-xs [@container(min-width:30rem)]:inline-flex"
               />
             )}
-            <div className="flex shrink-0 items-center rounded-full bg-subtle/60 text-muted [@container(min-width:30rem)]:bg-transparent">
+            <div className="flex max-w-full flex-wrap items-center rounded-full bg-subtle/60 text-muted [@container(min-width:30rem)]:bg-transparent">
               {!child && canAddSubtask && (
                 <button
                   type="button"

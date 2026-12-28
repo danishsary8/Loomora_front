@@ -19,13 +19,13 @@ export function TodayProgressCard({ done, total }: { done: number; total: number
       aria-valuenow={done}
       aria-valuetext={label}
       aria-label={label}
-      className="flex flex-col gap-2"
+      className="flex min-w-0 items-center justify-end gap-2"
     >
       <div className="flex flex-wrap items-center justify-between gap-1 text-sm font-semibold">
-        <span className="text-muted">{t('today.progressTitle')}</span>
+        <span className="sr-only">{t('today.progressTitle')}</span>
         <span className="tabular-nums text-primary">{label}</span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-border-subtle">
+      <div className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-border-subtle">
         <m.div
           className="h-full rounded-full bg-primary"
           initial={false}

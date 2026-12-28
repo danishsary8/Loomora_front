@@ -10,10 +10,10 @@ export function Sidebar() {
   return (
     <aside
       data-testid="sidebar"
-      className="hidden min-h-dvh w-60 shrink-0 self-stretch border-r border-border-subtle bg-paper [@container(min-width:48rem)]:block"
+      className="hidden min-h-dvh w-52 shrink-0 self-stretch border-r border-border-subtle bg-canvas [@container(min-width:48rem)]:block"
     >
       <div className="sticky top-0 flex flex-col gap-6 px-4 py-6">
-        <Wordmark className="px-3 text-2xl" />
+        <Wordmark className="px-3 font-serif text-2xl" />
         <nav aria-label={t('nav.label')}>
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map(({ to, labelKey, Icon }) => (
@@ -24,7 +24,7 @@ export function Sidebar() {
                     cn(
                       'flex min-h-touch items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors duration-fast ease-elemental',
                       isActive
-                        ? 'bg-primary text-white shadow-soft-sm'
+                        ? 'bg-primary-soft text-primary'
                         : 'text-muted hover:bg-subtle hover:text-ink',
                     )
                   }

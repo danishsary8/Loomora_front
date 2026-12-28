@@ -2050,3 +2050,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Keep calendar export available offline. Disable online calendar actions while disconnected, distinguish publishing conflicts from successful reads and reject repeated pagination tokens.
 - Keep the weekly garden keyboard focus outline inside its scrollable area.
 - Reviewed backend index definitions for notes, tasks, Focus history and reminders. Production query plans and workload measurements are needed to evaluate database tuning. Offline guest storage and calendar export remain the supported offline workflows. Account write synchronization and production load testing remain open.
+
+### Today ivory redesign
+
+- Implemented the approved light navigation, serif Today heading, coastal focus card, compact task progress, and daily agenda.
+- Retained existing task actions, intentions, habits, planning, and schedule editing. Today uses actual task and schedule data.
+- Bundled the generated coastal image as a small WebP, with offline precaching.

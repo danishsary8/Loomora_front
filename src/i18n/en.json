@@ -480,6 +480,8 @@
   },
   "today": {
     "addTodo": "Add a to-do",
+    "agenda": "Schedule",
+    "viewSchedule": "View day",
     "addSubtask": "Add subtask",
     "addSubtaskTo": "Add subtask to “{{title}}”",
     "editTodo": "Edit “{{title}}”",
@@ -679,6 +681,8 @@
     "done": "Copied {{from}} to {{to}}."
   },
   "nowNext": {
+    "upNext": "Up next",
+    "startFocus": "Start focus",
     "now": "Now",
     "next": "Next",
     "free": "Free",
