@@ -92,7 +92,7 @@ export function TodoRow({ todo, ...actions }: TodoRowProps) {
           }}
           overlay={<ClickSpark burst={sparks} color={colors.accent} className="left-3 top-1/2" />}
           aria-label={t('today.markDone', { title: todo.title })}
-          className="min-w-[min(100%,17rem)] flex-1 py-0.5 [&>span:last-child]:min-w-0"
+          className="min-w-[min(100%,17rem)] flex-1 [@container(max-width:20rem)]:basis-full py-0.5 [&>span:last-child]:min-w-0"
           label={
             <span className="flex min-w-0 flex-col gap-1">
               <span
