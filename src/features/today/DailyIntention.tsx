@@ -145,7 +145,7 @@ function ScopedIntention({
   if (intention.data === undefined) {
     if (previousDateLabel && !intention.isError) return null
     return (
-      <div className="flex flex-col gap-1.5">
+      <div className="today-intention flex flex-col gap-1.5 rounded-lg p-4 sm:p-5">
         {!previousDateLabel && (
           <Input label={t('intention.label')} placeholder={t('intention.placeholder')} disabled />
         )}
@@ -340,7 +340,7 @@ function IntentionEditor({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex min-w-0 flex-col gap-3 border-t border-border-subtle pt-4 text-ink"
+      className="today-intention flex min-w-0 flex-col gap-3 rounded-lg p-4 text-ink sm:p-5"
     >
       {!previousDateLabel && (
         <>
@@ -440,7 +440,7 @@ function IntentionEditor({
                 type="submit"
                 aria-label={t('intention.add')}
                 disabled={composing.trim() === ''}
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition-[filter,transform] duration-fast ease-elemental enabled:hover:brightness-95 enabled:active:scale-95 disabled:bg-subtle disabled:text-muted motion-reduce:enabled:active:scale-100"
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-[#e6d1ef] text-ink transition-[filter,transform] duration-fast ease-elemental enabled:hover:brightness-95 enabled:active:scale-95 disabled:bg-[#e6d1ef] disabled:text-muted motion-reduce:enabled:active:scale-100"
               >
                 <PlusIcon className="size-5" />
               </button>

@@ -35,7 +35,7 @@ export function StreakBadge({ count, todayCounted }: Streak) {
       animate={celebrating && !reduceMotion ? { scale: [1, 1.14, 1] } : { scale: 1 }}
       transition={{ duration: 0.32 }}
       className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-full border-hairline py-1 pl-1 pr-3 text-xs font-semibold leading-tight text-ink shadow-soft-sm transition-colors duration-fast ease-elemental',
+        'today-streak inline-flex min-h-touch max-w-full items-center gap-2.5 rounded-lg border-hairline px-4 py-2 text-sm font-semibold leading-tight text-ink transition-colors duration-fast ease-elemental',
         todayCounted ? 'border-accent/65 bg-accent/45' : 'border-accent/40 bg-warning-surface',
       )}
     >

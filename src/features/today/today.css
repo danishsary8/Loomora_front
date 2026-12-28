@@ -1,0 +1,305 @@
+.today-dashboard {
+  --today-ocean: #024748;
+  --today-citron: #e2ef81;
+  --today-sea-glass: #c9e9e2;
+}
+
+.today-dashboard-grid,
+.today-dashboard-primary {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.today-coastal-hero {
+  background: var(--today-ocean);
+}
+
+.today-coastal-copy {
+  justify-content: flex-start;
+  background:
+    radial-gradient(ellipse 115% 68% at 84% 146%, #69aeb0 73%, transparent 74%),
+    radial-gradient(ellipse 119% 65% at 88% 131%, #337e83 73%, transparent 74%),
+    radial-gradient(ellipse 124% 64% at 91% 119%, #146168 73%, transparent 74%), var(--today-ocean);
+}
+
+.today-coastal-heading {
+  font-size: clamp(2rem, 6.2cqi, 3.5rem);
+  line-height: 0.99;
+}
+
+.today-coastal-actions {
+  grid-auto-rows: 1fr;
+  width: min(100%, 18.75rem);
+}
+
+.today-coastal-actions > button {
+  padding-inline: clamp(0.5rem, 2cqi, 1rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.today-coastal-primary:not(:disabled) {
+  background-color: var(--today-citron);
+  color: #102e27;
+}
+
+.today-coastal-secondary:not(:disabled) {
+  background-color: var(--today-sea-glass);
+  color: #102e27;
+}
+
+.today-coastal-actions > button:hover {
+  filter: brightness(0.95);
+}
+
+.today-coastal-image {
+  min-height: clamp(7.25rem, 36cqi, 12rem);
+  background: url('/assets/today-sunrise.webp') center 48% / cover;
+}
+
+.today-quick-add {
+  background: #daeee9;
+}
+
+.today-intention {
+  background: #f2e5f7;
+}
+
+.today-habits {
+  background: #fef1d0;
+}
+
+.today-streak[data-today-counted='false'] {
+  background-color: #ffd9c3;
+}
+
+.today-now-next {
+  background:
+    linear-gradient(90deg, #07484b 16%, #07484bf5 44%, #07484b40),
+    url('/assets/today-sunrise.webp') right 45% / cover;
+}
+
+@container (min-width: 34rem) {
+  .today-coastal-hero {
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr);
+  }
+
+  .today-coastal-copy {
+    min-height: clamp(18rem, 49cqi, 26.25rem);
+    gap: clamp(1rem, 3.3cqi, 1.9rem);
+    padding: clamp(1rem, 3.8cqi, 2.125rem);
+  }
+}
+
+@media (min-width: 70rem) {
+  .today-dashboard-grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  .today-dashboard-aside {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid #e1e8e1;
+  }
+}
+
+.today-shell,
+.today-shell > aside {
+  background-color: #fdf7f2;
+}
+
+.today-shell nav [aria-current='page'],
+.today-shell > div > header button[aria-haspopup='dialog'] {
+  background-color: #c5e8e3;
+}
+
+@media (min-width: 70rem) {
+  .today-shell > aside {
+    width: clamp(13rem, 14.2vw, 15rem);
+  }
+
+  .today-shell > div > header button,
+  .today-shell > div > header a {
+    min-height: 3rem;
+    min-width: 3rem;
+  }
+
+  .today-dashboard-aside input,
+  .today-quick-add input,
+  .today-quick-add button,
+  .today-intention form button {
+    min-height: 3.25rem;
+  }
+
+  .today-streak {
+    min-height: 3.5rem;
+  }
+}
+
+@container (min-width: 34rem) {
+  .today-coastal-copy {
+    background:
+      url('/assets/today-coastal-bloom.webp') left -0.4rem bottom -0.3rem /
+        clamp(8rem, 27cqi, 15rem) auto no-repeat,
+      radial-gradient(ellipse 115% 68% at 84% 146%, #69aeb0 73%, transparent 74%),
+      radial-gradient(ellipse 119% 65% at 88% 131%, #337e83 73%, transparent 74%),
+      radial-gradient(ellipse 124% 64% at 91% 119%, #146168 73%, transparent 74%),
+      var(--today-ocean);
+  }
+}
+
+@media (min-width: 90rem) {
+  .today-shell main {
+    padding-block-start: 2.55rem;
+    padding-inline: 1.875rem 1.625rem;
+  }
+
+  .today-shell > div > header {
+    padding-block-start: 2.375rem;
+    margin-block-end: -1.125rem;
+    padding-inline: 1.875rem;
+  }
+
+  .today-shell > div > header button[aria-haspopup='dialog'] {
+    padding-inline: 1.375rem;
+    font-size: 1.25rem;
+  }
+
+  .today-shell > div > header button[aria-haspopup='dialog'] span {
+    font-size: inherit;
+  }
+
+  .today-shell > div > header button,
+  .today-shell > div > header a {
+    min-height: 3.5rem;
+    min-width: 3.5rem;
+  }
+
+  .today-shell > aside > div {
+    gap: 2.75rem;
+    padding-block-start: 2.85rem;
+  }
+
+  .today-shell > aside > div > p {
+    font-size: 2.25rem;
+  }
+
+  .today-shell > aside nav ul {
+    gap: 0.5rem;
+  }
+
+  .today-shell > aside nav a {
+    min-height: 3.5rem;
+    gap: 1.375rem;
+    padding-inline: 1.375rem;
+    font-size: 1.25rem;
+  }
+
+  .today-shell > aside nav svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .today-dashboard-grid {
+    grid-template-columns: minmax(0, 1.71fr) minmax(0, 1fr);
+    gap: 1.125rem;
+  }
+
+  .today-dashboard {
+    gap: 2rem;
+  }
+
+  .today-dashboard > header p {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .today-dashboard-aside,
+  .today-dashboard-primary {
+    gap: 1.125rem;
+  }
+
+  .today-coastal-heading {
+    max-width: 11ch;
+    font-size: clamp(3.5rem, 6.75cqi, 3.75rem);
+  }
+
+  .today-coastal-actions {
+    gap: 0.75rem;
+  }
+
+  .today-coastal-actions > button {
+    min-height: 4rem;
+    border-radius: 1.125rem;
+    font-size: 1.5rem;
+  }
+
+  .today-intention h2,
+  .today-habits h2 {
+    font-size: 1.75rem;
+  }
+
+  .today-intention p,
+  .today-habits p,
+  .today-habits label,
+  .today-streak {
+    font-size: 1.125rem;
+  }
+
+  .today-intention,
+  .today-habits {
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+
+  .today-habits p {
+    max-width: 38ch;
+    font-size: 1.25rem;
+    line-height: 1.45;
+  }
+
+  .today-habits label,
+  .today-streak {
+    font-size: 1.25rem;
+  }
+
+  .today-streak {
+    min-height: 3.875rem;
+  }
+
+  .today-streak > span:first-child {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .today-streak svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .today-intention form button {
+    width: 3.375rem;
+    min-height: 3.375rem;
+  }
+
+  .today-quick-add {
+    padding-inline: 1.625rem;
+    margin-block-start: 0.375rem;
+  }
+
+  .today-quick-add button {
+    min-width: 6.75rem;
+  }
+
+  .today-intention input,
+  .today-habits input,
+  .today-quick-add input,
+  .today-quick-add button {
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+  }
+
+  .today-quick-add label {
+    font-size: 1.25rem;
+  }
+}

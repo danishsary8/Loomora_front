@@ -34,6 +34,7 @@ import type { QuickAddDraft } from './quickAdd'
 import { TodayProgressCard } from './TodayProgressCard'
 import { TodoRow } from './TodoRow'
 import { useNow } from '@/lib/useNow'
+import './today.css'
 
 const Planner = lazyWithPreload(() => import('../planner/Planner'))
 const AddTodoSheet = lazyWithPreload(() =>
@@ -125,11 +126,11 @@ export function TodayPage() {
   const hasTodos = loaded && list.length > 0
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-6">
+    <div className="today-dashboard flex flex-col gap-4 lg:gap-6">
       <PushReminderAction key={generation} today={today} />
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4 lg:pb-6">
         <div className="min-w-0">
-          <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-[3.6rem]">
+          <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-[clamp(3.6rem,4.6vw,5.25rem)]">
             {t('pages.today.title')}
           </h1>
           <p className="text-sm font-medium text-muted">
@@ -149,8 +150,8 @@ export function TodayPage() {
           </button>
         ) : null}
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="today-dashboard-grid grid items-start gap-5">
+        <div className="today-dashboard-primary flex min-w-0 flex-col gap-4">
           {schedule.length > 0 && (
             <NowNextStrip
               now={nowItem}
@@ -188,11 +189,14 @@ export function TodayPage() {
           {todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
           ) : !hasTodos ? null : (
-            <section aria-labelledby="todo-list-heading" className="flex flex-col gap-3">
+            <section
+              aria-labelledby="todo-list-heading"
+              className="today-task-card flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-4 sm:p-5"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="todo-list-heading"
-                  className="mr-auto text-xl font-bold tracking-tight text-ink"
+                  className="mr-auto font-serif text-2xl font-bold tracking-tight text-ink"
                 >
                   {t('today.list')}
                 </h2>
@@ -210,7 +214,7 @@ export function TodayPage() {
                 variants={listStaggerContainer(Boolean(reduceMotion))}
                 initial={false}
                 animate="visible"
-                className="divide-y divide-border-subtle border-y border-border-subtle"
+                className="divide-y divide-border-subtle overflow-hidden rounded-md border-x border-y border-border-subtle bg-white/60"
               >
                 {list.map((todo) => (
                   <TodoRow
@@ -253,7 +257,7 @@ export function TodayPage() {
             />
           )}
         </div>
-        <div className="flex min-w-0 flex-col gap-5 border-t border-border-subtle pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+        <div className="today-dashboard-aside flex min-w-0 flex-col gap-4">
           <TodayAgenda
             schedule={schedule}
             highlighted={nowItem ?? nextItem}

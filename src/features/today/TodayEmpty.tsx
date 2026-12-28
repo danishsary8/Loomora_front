@@ -17,30 +17,49 @@ export function TodayEmpty({
       className={cn(
         'grid overflow-hidden rounded-lg',
         showLandscape
-          ? 'bg-[#102e27] text-white sm:grid-cols-[1fr_1.15fr]'
+          ? 'today-coastal-hero text-white'
           : 'border border-border-subtle bg-paper text-ink',
       )}
     >
-      <div className="flex min-w-0 flex-col items-start gap-3 p-4 sm:p-6">
-        <h2 className="font-serif text-2xl font-bold [overflow-wrap:anywhere]">
-          {t('today.emptyTitle')}
+      <div
+        className={cn(
+          'flex min-w-0 flex-col items-start gap-3 p-4 sm:p-6',
+          showLandscape && 'today-coastal-copy',
+        )}
+      >
+        <h2
+          className={cn(
+            'font-serif text-2xl font-bold [overflow-wrap:anywhere]',
+            showLandscape && 'today-coastal-heading',
+          )}
+        >
+          {t(showLandscape ? 'today.emptyMessage' : 'today.emptyTitle')}
         </h2>
-        <p className="text-sm">{t('today.emptyMessage')}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button size="lg" className="!bg-[#e1efb4] !text-[#102e27]" onClick={onAddTodo}>
+        {!showLandscape && <p className="text-sm">{t('today.emptyMessage')}</p>}
+        <div
+          className={cn(
+            'gap-2',
+            showLandscape ? 'today-coastal-actions grid self-stretch' : 'flex flex-wrap',
+          )}
+        >
+          <Button
+            size="lg"
+            className={showLandscape ? 'today-coastal-primary' : '!bg-[#e1efb4] !text-[#102e27]'}
+            onClick={onAddTodo}
+          >
             {t('today.addTodo')}
           </Button>
-          <Button size="lg" variant="secondary" onClick={onAddSchedule}>
+          <Button
+            size="lg"
+            variant="secondary"
+            className={showLandscape ? 'today-coastal-secondary' : undefined}
+            onClick={onAddSchedule}
+          >
             {t('today.addToSchedule')}
           </Button>
         </div>
       </div>
-      {showLandscape && (
-        <div
-          aria-hidden="true"
-          className="min-h-20 bg-[url(/assets/today-coast.webp)] bg-cover bg-center sm:min-h-48"
-        />
-      )}
+      {showLandscape && <div aria-hidden="true" className="today-coastal-image" />}
     </section>
   )
 }
