@@ -340,7 +340,7 @@ function IntentionEditor({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-4 text-ink"
+      className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-[min(1rem,4vw)] text-ink"
     >
       {!previousDateLabel && (
         <>
@@ -366,7 +366,7 @@ function IntentionEditor({
               {pinned.map((item, index) => (
                 <li
                   key={`${index}-${item}`}
-                  className="group flex min-h-touch items-start gap-2.5 border-t-hairline border-border-subtle py-1.5 first:border-t-0"
+                  className="group flex min-h-touch flex-wrap items-start gap-2.5 border-t-hairline border-border-subtle py-1.5 first:border-t-0"
                 >
                   <SproutIcon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-primary" />
                   {editing?.index === index ? (
@@ -394,7 +394,7 @@ function IntentionEditor({
                     </p>
                   )}
                   {editing?.index !== index && (
-                    <span className="-mr-2 flex shrink-0 items-center">
+                    <span className="-mr-2 flex max-w-full flex-wrap items-center">
                       <IntentionAction
                         label={t('intention.edit', { text: item })}
                         onClick={() => setEditing({ index, text: item })}

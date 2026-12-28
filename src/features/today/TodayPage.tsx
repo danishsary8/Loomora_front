@@ -193,7 +193,7 @@ export function TodayPage() {
           ) : !hasTodos ? null : (
             <section
               aria-labelledby="todo-list-heading"
-              className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-4"
+              className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-[min(1rem,4vw)]"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <h2
@@ -267,7 +267,7 @@ export function TodayPage() {
           />
         </div>
       </div>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <DailyIntention
           date={currentDate}
           {...(currentDate !== today && {
