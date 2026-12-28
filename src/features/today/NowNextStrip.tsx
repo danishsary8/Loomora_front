@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowRightIcon, FocusIcon } from '@/components/ui/icons'
+import { FocusIcon } from '@/components/ui/icons'
 import { focusLinkPath } from '@/features/focus/focusLink'
 import type { Occurrence } from '@/features/schedule'
 import { useClockDisplay } from '@/lib/time/useTimePreferences'
@@ -37,26 +37,15 @@ export function NowNextStrip({ now, next, onOpen }: NowNextStripProps) {
           <span className="mt-1 block w-fit max-w-full font-serif text-2xl font-bold tracking-tight [overflow-wrap:anywhere]">
             {featured?.title ?? t('nowNext.free')}
           </span>
-          {featured && (
+          {featured ? (
             <span className="mt-1 block w-fit text-sm tabular-nums">{range(featured)}</span>
+          ) : (
+            <span className="mt-1 block text-sm">{t('nowNext.nothingMore')}</span>
           )}
         </span>
-        {(now || !next) && (
+        {now && next && (
           <span className="sr-only [contain:strict]">
-            <span className="text-xs font-semibold uppercase tracking-wider text-category-health">
-              {t('nowNext.next')}
-            </span>
-            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              {next ? (
-                <>
-                  <span className="font-semibold">{next.title}</span>{' '}
-                  <span className="text-xs tabular-nums">{range(next)}</span>
-                </>
-              ) : (
-                t('nowNext.nothingMore')
-              )}
-            </span>
-            <ArrowRightIcon className="size-4 shrink-0" />
+            {t('nowNext.next')} <span>{next.title}</span> {range(next)}
           </span>
         )}
         <span className="sr-only">{t('nowNext.openDay')}</span>

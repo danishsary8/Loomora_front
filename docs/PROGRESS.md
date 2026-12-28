@@ -2056,3 +2056,10 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Implemented the approved light navigation, serif Today heading, coastal focus card, compact task progress, and daily agenda.
 - Retained existing task actions, intentions, habits, planning, and schedule editing. Today uses actual task and schedule data.
 - Bundled the generated coastal image as a small WebP, with offline precaching.
+
+### Today data states
+
+- Today refreshes its date at local midnight. Open task editors retain the date they were opened on.
+- Schedule shows an explicit loading, empty, or failed state. Users can add a schedule block with existing tasks and an empty agenda. The coastal card displays the end-of-day message when there are no upcoming blocks.
+- Fixed Today-specific surfaces in Midnight and made the desktop layout respond to enlarged text.
+- Verified the build, 78 targeted unit tests, 34 mobile browser checks, and visual layouts at 320, 375, 768 and 1440 pixels.
