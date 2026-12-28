@@ -114,6 +114,27 @@
 }
 
 @media (min-width: 70rem) {
+  .today-shell > div:has(> main) {
+    display: grid;
+  }
+
+  .today-shell > div > header,
+  .today-shell main {
+    grid-area: 1 / 1;
+  }
+
+  .today-shell > div > header {
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .today-dashboard > header {
+    padding-inline-end: 24rem;
+  }
+
   .today-shell > aside {
     width: clamp(13rem, 14.2vw, 15rem);
   }
@@ -150,13 +171,12 @@
 
 @media (min-width: 90rem) {
   .today-shell main {
-    padding-block-start: 2.55rem;
+    padding-block-start: 1.625rem;
     padding-inline: 1.875rem 1.625rem;
   }
 
   .today-shell > div > header {
     padding-block-start: 2.375rem;
-    margin-block-end: -1.125rem;
     padding-inline: 1.875rem;
   }
 
@@ -301,5 +321,15 @@
 
   .today-quick-add label {
     font-size: 1.25rem;
+  }
+}
+
+@container (max-width: 33.999rem) {
+  .today-coastal-actions {
+    width: 100%;
+  }
+
+  .today-coastal-image {
+    background-position: center 32%;
   }
 }
