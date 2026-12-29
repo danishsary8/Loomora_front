@@ -20,7 +20,6 @@ export default function Commands({ close }: { close: () => void }) {
     { label: t('plan.title'), to: '/today?plan=1' },
     { label: t('commands.create'), to: '/notes?create=1' },
     ...NAV_ITEMS.map((item) => ({ label: t(item.labelKey), to: item.to })),
-    { label: t('nav.notes'), to: '/notes' },
     { label: t('nav.profile'), to: '/profile' },
     ...(tasks.data ?? [])
       .filter((task) => !task.done_at)

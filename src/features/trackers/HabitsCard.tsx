@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Checkbox, iconActionClass } from '@/components/ui'
-import { CheckIcon, PencilIcon, TrashIcon } from '@/components/ui/icons'
+import { CheckIcon, PencilIcon, SparkleIcon, TrashIcon } from '@/components/ui/icons'
 import { fieldClasses } from '@/components/ui/fieldClasses'
 import type { LocalDate } from '@/features/todos/types'
 import { newId } from '@/lib/id'
@@ -25,7 +25,11 @@ export function HabitsCard({ date }: { date: LocalDate }) {
       className="today-habits flex min-w-0 flex-col gap-3 rounded-lg p-4 sm:p-5"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id={headingId} className="font-serif text-2xl font-bold leading-tight">
+        <h2
+          id={headingId}
+          className="flex min-w-0 items-center gap-2 text-lg font-bold leading-tight [overflow-wrap:anywhere]"
+        >
+          <SparkleIcon aria-hidden className="size-5 shrink-0" />
           {t('habits.title')}
         </h2>
         <div className="flex items-center gap-1">

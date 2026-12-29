@@ -2063,3 +2063,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Schedule shows an explicit loading, empty, or failed state. Users can add a schedule block with existing tasks and an empty agenda. The coastal card displays the end-of-day message when there are no upcoming blocks.
 - Fixed Today-specific surfaces in Midnight and made the desktop layout respond to enlarged text.
 - Verified the build, 78 targeted unit tests, 34 mobile browser checks, and visual layouts at 320, 375, 768 and 1440 pixels.
+
+### Today coastal concept
+
+- Refined the empty and planned dashboard layouts with a compact coastal card, quiet panels, and color accents for Schedule, intentions, and Habits.
+- Added Notes to desktop and mobile navigation. Preserved task, schedule, and focus actions with real data.
+- Checked empty and populated layouts at 320, 390, 768, and 1440 pixels, plus enlarged text and keyboard navigation.
