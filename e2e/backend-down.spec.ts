@@ -117,3 +117,34 @@ test('signed-in Today starts one list request before the page module finishes', 
   await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
   expect(lists).toBe(1)
 })
+
+test('a signed-in first visit recovers when the database wakes up', async ({ page }) => {
+  await signedInPage(page)
+  let ready = false
+  await page.route(API, (route) => {
+    if (route.request().method() === 'OPTIONS') return answer(route)
+    return ready ? answer(route) : route.fulfill({ status: 503, headers: CORS })
+  })
+  await page.goto('/today')
+  const banner = page.getByText(/We cannot reach Loomora/)
+  await expect(banner).toBeVisible()
+  const probe = page.waitForRequest((request) => request.url().endsWith('/health?deep=1'))
+  ready = true
+  expect((await probe).headers().authorization).toBeUndefined()
+  await expect(banner).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Add a to-do' })).toBeVisible()
+})
+
+test('a fresh visitor can try the app while the backend is down', async ({ page }) => {
+  await page.route(API, (route) => route.abort())
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Try it now' }).click()
+  await page.getByRole('button', { name: 'Add a to-do' }).click()
+  const editor = page.getByRole('dialog')
+  await editor.getByLabel('Title').fill('Try Loomora')
+  await editor.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(editor).toBeHidden()
+  await page.reload()
+  await expect(page.getByText('Try Loomora', { exact: true })).toBeVisible()
+  await expect(page.getByText(/We cannot reach Loomora/)).toHaveCount(0)
+})

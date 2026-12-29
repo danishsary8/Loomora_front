@@ -16,7 +16,12 @@ export const useServiceStatus = create<ServiceState>((set) => ({
 
 export function createHealthApi(client: ApiClient) {
   return {
-    /** Resolves when `GET /health` answers 200, rejects with an ApiError otherwise. */
-    check: () => client.request<{ status: 'ok' }>('GET', '/health', { auth: false }),
+    /** Check API and database readiness before retrying account reads. */
+    check: (signal?: AbortSignal) =>
+      client.request<{ status: 'ok' }>('GET', '/health', {
+        auth: false,
+        query: { deep: '1' },
+        signal,
+      }),
   }
 }
