@@ -136,7 +136,9 @@ test('Today explains a slow first load and renders the day once the API answers'
   const loading = page.getByRole('status').filter({ hasText: 'Loading your day…' })
   try {
     await expect(loading).toBeVisible()
-    await expect(loading).toContainText('Please wait while we fetch your latest plans.')
+    await expect(loading).toContainText(
+      'Please wait. The first load can take about a minute if the server is waking up.',
+    )
     await expect(page.getByText('No blocks scheduled today.')).toHaveCount(0)
   } finally {
     release()
