@@ -118,6 +118,34 @@ test('signed-in Today starts one list request before the page module finishes', 
   expect(lists).toBe(1)
 })
 
+test('Today explains a slow first load and renders the day once the API answers', async ({
+  page,
+}) => {
+  await signedInPage(page)
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(API, async (route) => {
+    if (route.request().method() !== 'OPTIONS' && route.request().url().includes('/schedule/day')) {
+      await gate
+    }
+    await answer(route)
+  })
+  await page.goto('/today')
+  const loading = page.getByRole('status').filter({ hasText: 'Loading your day…' })
+  try {
+    await expect(loading).toBeVisible()
+    await expect(loading).toContainText('Please wait while we fetch your latest plans.')
+    await expect(page.getByText('No blocks scheduled today.')).toHaveCount(0)
+  } finally {
+    release()
+  }
+  await expect(loading).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Add a to-do' })).toBeVisible()
+  await expect(page.getByText('No blocks scheduled today.')).toBeVisible()
+})
+
 test('a signed-in first visit recovers when the database wakes up', async ({ page }) => {
   await signedInPage(page)
   let ready = false

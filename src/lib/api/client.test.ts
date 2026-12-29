@@ -42,6 +42,25 @@ describe('API client', () => {
     await expect(setup().client.request('POST', '/auth/logout')).resolves.toBeUndefined()
   })
 
+  it('reports a timed-out read as a service failure', async () => {
+    const onServiceFailure = vi.fn()
+    const client = createApiClient({
+      baseUrl: API,
+      getToken: () => 'abc',
+      onUnauthorized: vi.fn(),
+      onServiceFailure,
+      fetchImpl: async (_url, options) =>
+        new Promise<Response>((_resolve, reject) => {
+          const signal = options?.signal
+          signal?.addEventListener('abort', () => reject(signal.reason), { once: true })
+        }),
+    })
+    await expect(client.request('GET', '/todos', { timeoutMs: 5 })).rejects.toMatchObject({
+      status: 0,
+    })
+    expect(onServiceFailure).toHaveBeenCalledOnce()
+  })
+
   it('throws an ApiError with the field errors of a 422', async () => {
     server.use(
       http.post(`${API}/auth/register`, () =>

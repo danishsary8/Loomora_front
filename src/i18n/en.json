@@ -472,6 +472,7 @@
   },
   "quickAdd": {
     "label": "Quick add",
+    "placeholder": "e.g. Write a draft or study at 4pm",
     "hint": "Try “Gym 6pm Mon-Fri” or “Call mom tomorrow”.",
     "submit": "Next",
     "needsTitle": "Type what you want to add.",
@@ -481,7 +482,10 @@
   "today": {
     "addTodo": "Add a to-do",
     "agenda": "Schedule",
+    "loadingTitle": "Loading your day…",
+    "loadingDetail": "Please wait while we fetch your latest plans.",
     "scheduleEmpty": "No blocks scheduled today.",
+    "scheduleEmptyHint": "Add a focus, lunch, or study block to shape your day.",
     "scheduleError": "Could not load today’s schedule.",
     "viewSchedule": "View day",
     "addSubtask": "Add subtask",

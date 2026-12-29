@@ -36,6 +36,7 @@ export function QuickAdd({ today, text, onTextChange, onDraft }: QuickAddProps) 
       <form onSubmit={submit} className="flex items-end gap-2" noValidate>
         <Input
           label={t('quickAdd.label')}
+          placeholder={t('quickAdd.placeholder')}
           className="min-w-0 flex-1"
           value={text}
           enterKeyHint="go"

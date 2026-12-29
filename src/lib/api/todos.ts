@@ -1,5 +1,5 @@
 import type { SnoozeMinutes } from '@/features/todos/types'
-import type { ApiClient } from './client'
+import { DAY_LOAD_TIMEOUT_MS, type ApiClient } from './client'
 import type { ApiTodo, TodoBody } from './types'
 
 /** The to-do endpoints of docs/openapi.yaml. */
@@ -15,7 +15,10 @@ export function createTodosApi({ request }: ApiClient) {
     dismissReminder: (id: string) =>
       request<{ data: ApiTodo }>('POST', `/todos/${id}/reminder/dismiss`).then(one),
     list: (date: string) =>
-      request<{ data: ApiTodo[] }>('GET', '/todos', { query: { date } }).then((r) => r.data),
+      request<{ data: ApiTodo[] }>('GET', '/todos', {
+        query: { date },
+        timeoutMs: DAY_LOAD_TIMEOUT_MS,
+      }).then((r) => r.data),
     create: (body: TodoBody & { title: string; parent_id?: string | null }) =>
       request<{ data: ApiTodo }>('POST', '/todos', { body }).then(one),
     update: (id: string, body: TodoBody) =>

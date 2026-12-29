@@ -59,8 +59,10 @@ export function TodayAgenda({
         </div>
       )}
       {state === 'ready' && schedule.length === 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-x-2">
-          <p className="text-sm text-muted">{t('today.scheduleEmpty')}</p>
+        <div className="flex flex-col items-center gap-2 py-4 text-center">
+          <WeekIcon aria-hidden className="size-8 text-muted" />
+          <p className="text-sm font-semibold text-ink">{t('today.scheduleEmpty')}</p>
+          <p className="max-w-[26ch] text-sm text-muted">{t('today.scheduleEmptyHint')}</p>
           {onAdd && (
             <button
               type="button"
@@ -73,7 +75,7 @@ export function TodayAgenda({
         </div>
       )}
       {schedule.length > 0 && (
-        <ol className="grid gap-2">
+        <ol className="relative grid gap-2 before:absolute before:inset-y-4 before:start-[3px] before:w-px before:bg-border-subtle">
           {schedule.slice(start, start + 5).map((item) => (
             <li
               key={item.schedule_item_id}
