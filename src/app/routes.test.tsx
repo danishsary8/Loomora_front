@@ -79,12 +79,18 @@ describe('routes', () => {
 })
 
 describe('app shell', () => {
-  it('shows the 4 nav items in order, in both the bottom nav and the sidebar', async () => {
+  it('shows the 5 nav items in order, in both the bottom nav and the sidebar', async () => {
     renderRoute('/today')
     await screen.findByRole('heading', { level: 1, name: 'Today' })
     for (const testId of ['bottom-nav', 'sidebar']) {
       const links = within(screen.getByTestId(testId)).getAllByRole('link')
-      expect(links.map((l) => l.textContent)).toEqual(['Today', 'Week', 'Focus', 'Insights'])
+      expect(links.map((l) => l.textContent)).toEqual([
+        'Today',
+        'Week',
+        'Focus',
+        'Insights',
+        'Notes',
+      ])
     }
   })
 
