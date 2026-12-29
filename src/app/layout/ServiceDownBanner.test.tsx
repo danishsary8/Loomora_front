@@ -55,7 +55,7 @@ describe('ServiceDownBanner', () => {
     await vi.waitFor(() => expect(screen.queryByText(bannerText)).not.toBeInTheDocument())
   })
 
-  it('polls /health every 30 seconds until it recovers', async () => {
+  it('checks readiness quickly, then recovers without a manual retry', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     let calls = 0
     server.use(
@@ -69,11 +69,11 @@ describe('ServiceDownBanner', () => {
     renderBanner()
     signInAndFail()
 
-    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    await act(() => vi.advanceTimersByTimeAsync(3_000))
     await vi.waitFor(() => expect(calls).toBe(1))
     expect(screen.getByText(bannerText)).toBeVisible()
 
-    await act(() => vi.advanceTimersByTimeAsync(30_000))
+    await act(() => vi.advanceTimersByTimeAsync(12_000))
     await vi.waitFor(() => expect(screen.queryByText(bannerText)).not.toBeInTheDocument())
   })
 

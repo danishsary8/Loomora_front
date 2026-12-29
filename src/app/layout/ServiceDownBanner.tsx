@@ -5,31 +5,42 @@ import { healthApi, useServiceStatus, useSession } from '@/lib/api'
 import { useOnlineStatus } from '@/lib/useOnlineStatus'
 import { Button } from '@/components/ui'
 
-const POLL_MS = 30_000
+const FIRST_CHECK_MS = 3_000
+const POLL_MS = 15_000
+const PROBE_TIMEOUT_MS = 10_000
 
 /**
  * Account mode only: shown after a request failed with a network error or a 5xx while online.
  * While offline, OfflineBanner owns the connectivity notice and polling pauses until reconnect.
- * Retry and a 30 s poll ask `GET /health`; once it answers, the banner goes and the screens reload.
+ * A short first check and periodic readiness probes reload the screens once the API recovers.
  * Guests never call the API, so they never see it.
  */
 export function ServiceDownBanner() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const signedIn = useSession((s) => s.token !== null)
+  const generation = useSession((s) => s.generation)
+  const checking = useRef(false)
   const down = useServiceStatus((s) => s.down)
   const online = useOnlineStatus()
   const visible = signedIn && down && online
   const wasOffline = useRef(!online)
 
   const check = useCallback(async () => {
+    if (checking.current) return
+    checking.current = true
+    const startedIn = useSession.getState().generation
     try {
-      await healthApi.check()
+      await healthApi.check(AbortSignal.timeout(PROBE_TIMEOUT_MS))
+      if (useSession.getState().generation !== startedIn) return
+      // Clear the banner before refetching so a subsequent data failure can reopen it.
+      useServiceStatus.getState().markUp()
+      await queryClient.invalidateQueries()
     } catch {
-      return
+      // Keep the existing banner until a readiness probe succeeds.
+    } finally {
+      checking.current = false
     }
-    useServiceStatus.getState().markUp()
-    await queryClient.invalidateQueries()
   }, [queryClient])
 
   useEffect(() => {
@@ -47,9 +58,13 @@ export function ServiceDownBanner() {
 
   useEffect(() => {
     if (!visible) return
-    const id = window.setInterval(() => void check(), POLL_MS)
-    return () => window.clearInterval(id)
-  }, [visible, check])
+    const first = window.setTimeout(() => void check(), FIRST_CHECK_MS)
+    const periodic = window.setInterval(() => void check(), POLL_MS)
+    return () => {
+      window.clearTimeout(first)
+      window.clearInterval(periodic)
+    }
+  }, [visible, generation, check])
 
   return (
     <div role="status" aria-live="polite">
