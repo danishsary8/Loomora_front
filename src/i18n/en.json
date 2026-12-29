@@ -483,7 +483,7 @@
     "addTodo": "Add a to-do",
     "agenda": "Schedule",
     "loadingTitle": "Loading your day…",
-    "loadingDetail": "Please wait while we fetch your latest plans.",
+    "loadingDetail": "Please wait. The first load can take about a minute if the server is waking up.",
     "scheduleEmpty": "No blocks scheduled today.",
     "scheduleEmptyHint": "Add a focus, lunch, or study block to shape your day.",
     "scheduleError": "Could not load today’s schedule.",

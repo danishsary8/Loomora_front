@@ -25,7 +25,8 @@ export interface RequestOptions {
   optionalCapability?: boolean
 }
 
-export const DAY_LOAD_TIMEOUT_MS = 25_000
+// Render can hold the first request for 50 seconds or more while the API wakes up.
+export const DAY_LOAD_TIMEOUT_MS = 65_000
 
 export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
