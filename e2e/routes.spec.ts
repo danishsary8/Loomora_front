@@ -57,10 +57,10 @@ for (const { path, heading, shell } of SCREENS) {
   })
 }
 
-test('nav moves between the four app screens', async ({ page }, testInfo) => {
+test('nav moves between the primary app screens', async ({ page }, testInfo) => {
   await page.goto('/today')
   const nav = page.getByTestId(testInfo.project.name === 'phone-375' ? 'bottom-nav' : 'sidebar')
-  for (const name of ['Week', 'Focus', 'Insights', 'Today']) {
+  for (const name of ['Week', 'Focus', 'Insights', 'Notes', 'Today']) {
     await nav.getByRole('link', { name }).click()
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
     await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page')

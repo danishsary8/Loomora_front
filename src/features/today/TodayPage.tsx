@@ -132,9 +132,9 @@ export function TodayPage() {
   return (
     <div className="today-dashboard flex flex-col gap-4 lg:gap-6">
       <PushReminderAction key={generation} today={today} />
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4 lg:pb-6">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
         <div className="min-w-0">
-          <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-[clamp(3.6rem,4.6vw,5.25rem)]">
+          <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-5xl">
             {t('pages.today.title')}
           </h1>
           <p className="text-sm font-medium text-muted">
@@ -195,7 +195,7 @@ export function TodayPage() {
           ) : !hasTodos ? null : (
             <section
               aria-labelledby="todo-list-heading"
-              className="today-task-card flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-4 sm:p-5"
+              className="today-task-card flex min-w-0 flex-col gap-3 rounded-lg border border-border-subtle bg-paper p-4"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <h2
@@ -275,8 +275,8 @@ export function TodayPage() {
             onOpen={() => openSchedule({ type: 'day' })}
           />
           <DailyIntention date={today} />
-          {streak && <StreakBadge {...streak} />}
           <HabitsCard date={today} />
+          {streak && <StreakBadge {...streak} />}
         </div>
       </div>
 
