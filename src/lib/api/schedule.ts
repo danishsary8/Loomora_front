@@ -1,4 +1,4 @@
-import type { ApiClient } from './client'
+import { DAY_LOAD_TIMEOUT_MS, type ApiClient } from './client'
 import type {
   ApiException,
   ApiOccurrence,
@@ -14,9 +14,10 @@ export function createScheduleApi({ request }: ApiClient) {
     listItems: () =>
       request<{ data: ApiScheduleItem[] }>('GET', '/schedule/items').then((r) => r.data),
     day: (date: string) =>
-      request<{ data: ApiOccurrence[] }>('GET', '/schedule/day', { query: { date } }).then(
-        (r) => r.data,
-      ),
+      request<{ data: ApiOccurrence[] }>('GET', '/schedule/day', {
+        query: { date },
+        timeoutMs: DAY_LOAD_TIMEOUT_MS,
+      }).then((r) => r.data),
     create: (body: ScheduleItemBody) =>
       request<{ data: ApiScheduleItem }>('POST', '/schedule/items', { body }).then(one),
     update: (id: string, body: ScheduleItemBody) =>

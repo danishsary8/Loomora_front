@@ -128,6 +128,7 @@ export function TodayPage() {
   const loaded = !todos.isPending && !todos.isLoadingError
   const isEmpty = loaded && list.length === 0
   const hasTodos = loaded && list.length > 0
+  const waitingForDay = todos.isLoading || scheduleQuery.isLoading
 
   return (
     <div className="today-dashboard flex flex-col gap-4 lg:gap-6">
@@ -156,6 +157,14 @@ export function TodayPage() {
       </header>
       <div className="today-dashboard-grid grid items-start gap-5">
         <div className="today-dashboard-primary flex min-w-0 flex-col gap-4">
+          <div role="status" className={waitingForDay ? undefined : 'sr-only'}>
+            {waitingForDay && (
+              <div className="today-coastal-hero flex min-h-32 flex-col justify-center gap-2 rounded-lg p-5 text-white sm:p-6">
+                <p className="font-serif text-2xl font-bold">{t('today.loadingTitle')}</p>
+                <p className="max-w-[26ch] text-sm">{t('today.loadingDetail')}</p>
+              </div>
+            )}
+          </div>
           {schedule.length > 0 && (
             <NowNextStrip
               now={nowItem}
@@ -178,18 +187,14 @@ export function TodayPage() {
               />
             </Suspense>
           )}
-          {isEmpty && (
+          {isEmpty && !waitingForDay && (
             <TodayEmpty
               showLandscape={Boolean(scheduleQuery.data) && schedule.length === 0}
               onAddTodo={addTodo}
               onAddSchedule={() => openSchedule({ type: 'editor', target: { type: 'create' } })}
             />
           )}
-          {todos.isPending && (
-            <div className="min-h-[22.5rem] lg:min-h-0">
-              <LoadingState />
-            </div>
-          )}
+
           {todos.isLoadingError ? (
             <ErrorState onRetry={() => void todos.refetch()} />
           ) : !hasTodos ? null : (

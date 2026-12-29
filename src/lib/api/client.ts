@@ -15,6 +15,7 @@ export interface RequestOptions {
   body?: unknown
   query?: Record<string, string | undefined>
   signal?: AbortSignal
+  timeoutMs?: number
   /** Send the bearer token (default true). */
   auth?: boolean
   expectedStatus?: number | readonly number[]
@@ -23,6 +24,8 @@ export interface RequestOptions {
   /** An optional capability can return 503 while the rest of the API is healthy. */
   optionalCapability?: boolean
 }
+
+export const DAY_LOAD_TIMEOUT_MS = 25_000
 
 export type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -61,6 +64,7 @@ export function createApiClient({
       body,
       query,
       signal,
+      timeoutMs,
       auth = true,
       expectedStatus,
       preserveSessionOnUnauthorized,
@@ -81,13 +85,17 @@ export function createApiClient({
       (getSessionVersion === undefined || getSessionVersion() === sessionVersion) &&
       (!token || getToken() === token)
 
+    const timeout = timeoutMs === undefined ? undefined : AbortSignal.timeout(timeoutMs)
+    const requestSignal =
+      signal && timeout ? AbortSignal.any([signal, timeout]) : (signal ?? timeout)
+
     let data: unknown
     let response: Response | undefined
     try {
       response = await (fetchImpl ?? fetch)(url, {
         method,
         headers,
-        signal,
+        signal: requestSignal,
         body: body === undefined ? null : JSON.stringify(body),
       })
       data = await readBody(response)
