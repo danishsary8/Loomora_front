@@ -4,7 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { useUnsavedDraft } from '@/app/pwaUpdate'
 import { Skeleton } from '@/components/states'
 import { Button, Input } from '@/components/ui'
-import { CheckIcon, CloseIcon, PencilIcon, PlusIcon, SproutIcon } from '@/components/ui/icons'
+import {
+  CheckIcon,
+  CloseIcon,
+  FocusIcon,
+  PencilIcon,
+  PlusIcon,
+  SproutIcon,
+} from '@/components/ui/icons'
 import { guestPlanKey } from '@/features/auth/useGuestPlan'
 import type { LocalDate } from '@/features/todos/types'
 import { accountDataApi, ApiError, useSession } from '@/lib/api'
@@ -348,8 +355,9 @@ function IntentionEditor({
             <div className="flex min-w-0 flex-col">
               <h2
                 id={headingId}
-                className="text-xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere]"
+                className="flex items-center gap-2 text-lg font-bold leading-tight tracking-tight [overflow-wrap:anywhere]"
               >
+                <FocusIcon aria-hidden className="size-5 shrink-0" />
                 {t('intention.title')}
               </h2>
               {dateHint && (

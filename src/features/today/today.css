@@ -1,7 +1,9 @@
 .today-dashboard {
-  --today-ocean: #024748;
-  --today-citron: #e2ef81;
-  --today-sea-glass: #c9e9e2;
+  --today-ocean: #10352c;
+  --today-citron: #e4f49f;
+  --today-schedule: #205b59;
+  --today-intention-accent: #624567;
+  --today-habit: #765528;
 }
 
 .today-dashboard-grid,
@@ -10,30 +12,31 @@
   container-type: inline-size;
 }
 
-.today-coastal-hero {
-  background: var(--today-ocean);
-}
-
-.today-coastal-copy {
-  justify-content: flex-start;
+.today-coastal-hero,
+.today-now-next {
   background:
-    radial-gradient(ellipse 115% 68% at 84% 146%, #69aeb0 73%, transparent 74%),
-    radial-gradient(ellipse 119% 65% at 88% 131%, #337e83 73%, transparent 74%),
-    radial-gradient(ellipse 124% 64% at 91% 119%, #146168 73%, transparent 74%), var(--today-ocean);
+    linear-gradient(90deg, #10352c 12%, #10352cf5 42%, #10352c25 100%),
+    url('/assets/today-sunrise.webp') center right / cover no-repeat,
+    var(--today-ocean);
 }
 
 .today-coastal-heading {
-  font-size: clamp(2rem, 6.2cqi, 3.5rem);
-  line-height: 0.99;
+  font-size: clamp(1.75rem, 6cqi, 2.75rem);
+  line-height: 1.03;
+  max-width: 10ch;
+}
+
+.today-coastal-copy {
+  min-height: 13rem;
+  justify-content: center;
 }
 
 .today-coastal-actions {
-  grid-auto-rows: 1fr;
-  width: min(100%, 18.75rem);
+  width: min(100%, 13rem);
 }
 
 .today-coastal-actions > button {
-  padding-inline: clamp(0.5rem, 2cqi, 1rem);
+  padding-inline: 0.625rem;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -44,307 +47,123 @@
 }
 
 .today-coastal-secondary:not(:disabled) {
-  background-color: var(--today-sea-glass);
-  color: #102e27;
+  border-color: var(--today-citron);
+  color: white;
+  background: var(--today-ocean);
 }
 
 .today-coastal-actions > button:hover {
-  filter: brightness(0.95);
+  filter: brightness(0.92);
 }
 
-.today-coastal-image {
-  min-height: clamp(7.25rem, 36cqi, 12rem);
-  background: url('/assets/today-sunrise.webp') center 48% / cover;
-}
-
-.today-quick-add {
-  background: #daeee9;
-}
-
-.today-intention {
-  background: #f2e5f7;
-}
-
+.today-quick-add,
+.today-intention,
 .today-habits {
-  background: #fef1d0;
+  border: 1px solid rgb(var(--borderSubtle, 225 232 225));
+  background-color: rgb(var(--paper, 252 251 248));
 }
 
-.today-streak[data-today-counted='false'] {
-  background-color: #ffd9c3;
+.today-intention input {
+  background-color: #f3e7f5;
 }
 
-.today-now-next {
-  background:
-    linear-gradient(90deg, #07484b 16%, #07484bf5 44%, #07484b40),
-    url('/assets/today-sunrise.webp') right 45% / cover;
+.today-agenda-heading {
+  color: var(--today-schedule);
 }
 
-@container (min-width: 34rem) {
-  .today-coastal-hero {
-    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1fr);
-  }
-
-  .today-coastal-copy {
-    min-height: clamp(18rem, 49cqi, 26.25rem);
-    gap: clamp(1rem, 3.3cqi, 1.9rem);
-    padding: clamp(1rem, 3.8cqi, 2.125rem);
-  }
+.today-intention h2 {
+  color: var(--today-intention-accent);
 }
 
-@container (min-width: 70rem) {
+.today-habits h2 {
+  color: var(--today-habit);
+}
+
+.today-timeline-item {
+  --timeline-marker: #829b6e;
+  --timeline-fill: #e9efdc;
+}
+
+.today-timeline-item[data-category='study'] {
+  --timeline-marker: #aa83bc;
+  --timeline-fill: #f0e5f5;
+}
+
+.today-timeline-item[data-category='rest'],
+.today-timeline-item[data-category='life'] {
+  --timeline-marker: #aa793f;
+  --timeline-fill: #faead4;
+}
+
+.today-timeline-item[data-highlighted='true'] {
+  --timeline-marker: #539582;
+  --timeline-fill: #dceee7;
+}
+
+.today-timeline-dot {
+  background-color: var(--timeline-marker);
+}
+
+.today-timeline-label {
+  background-color: var(--timeline-fill);
+}
+
+.today-shell > aside {
+  background-color: #f6f3eb;
+}
+
+.today-shell nav [aria-current='page'] {
+  background-color: #e4edc8;
+  color: #18382b;
+}
+
+@container (min-width: 56rem) {
   .today-dashboard-grid {
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
-    gap: clamp(1.25rem, 2.2vw, 2.25rem);
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    gap: 1.5rem;
   }
 
   .today-dashboard-aside {
     padding-inline-start: 1rem;
-    border-inline-start: 1px solid #e1e8e1;
-  }
-}
-
-.today-shell,
-.today-shell > aside {
-  background-color: #fdf7f2;
-}
-
-.today-shell nav [aria-current='page'],
-.today-shell > div > header button[aria-haspopup='dialog'] {
-  background-color: #c5e8e3;
-}
-
-@media (min-width: 70rem) {
-  .today-shell > div:has(> main) {
-    display: grid;
+    border-inline-start: 1px solid rgb(var(--borderSubtle, 225 232 225));
   }
 
-  .today-shell > div > header,
-  .today-shell main {
-    grid-area: 1 / 1;
-  }
-
-  .today-shell > div > header {
-    z-index: 1;
-    align-self: start;
-    justify-self: end;
-    width: max-content;
-    max-width: 100%;
-  }
-
-  .today-dashboard > header {
-    padding-inline-end: 24rem;
-  }
-
-  .today-shell > aside {
-    width: clamp(13rem, 14.2vw, 15rem);
-  }
-
-  .today-shell > div > header button,
-  .today-shell > div > header a {
-    min-height: 3rem;
-    min-width: 3rem;
-  }
-
-  .today-dashboard-aside input,
-  .today-quick-add input,
-  .today-quick-add button,
-  .today-intention form button {
-    min-height: 3.25rem;
-  }
-
-  .today-streak {
-    min-height: 3.5rem;
-  }
-}
-
-@container (min-width: 34rem) {
   .today-coastal-copy {
-    background:
-      url('/assets/today-coastal-bloom.webp') left -0.4rem bottom -0.3rem /
-        clamp(8rem, 27cqi, 15rem) auto no-repeat,
-      radial-gradient(ellipse 115% 68% at 84% 146%, #69aeb0 73%, transparent 74%),
-      radial-gradient(ellipse 119% 65% at 88% 131%, #337e83 73%, transparent 74%),
-      radial-gradient(ellipse 124% 64% at 91% 119%, #146168 73%, transparent 74%),
-      var(--today-ocean);
+    min-height: 15rem;
   }
 }
 
-@media (min-width: 90rem) {
-  .today-shell main {
-    padding-block-start: 1.625rem;
-    padding-inline: 1.875rem 1.625rem;
-  }
-
-  .today-shell > div > header {
-    padding-block-start: 2.375rem;
-    padding-inline: 1.875rem;
-  }
-
-  .today-shell > div > header button[aria-haspopup='dialog'] {
-    padding-inline: 1.375rem;
-    font-size: 1.25rem;
-  }
-
-  .today-shell > div > header button[aria-haspopup='dialog'] span {
-    font-size: inherit;
-  }
-
-  .today-shell > div > header button,
-  .today-shell > div > header a {
-    min-height: 3.5rem;
-    min-width: 3.5rem;
-  }
-
-  .today-shell > aside > div {
-    gap: 2.75rem;
-    padding-block-start: 2.85rem;
-  }
-
-  .today-shell > aside > div > p {
-    font-size: 2.25rem;
-  }
-
-  .today-shell > aside nav ul {
-    gap: 0.5rem;
-  }
-
-  .today-shell > aside nav a {
-    min-height: 3.5rem;
-    gap: 1.375rem;
-    padding-inline: 1.375rem;
-    font-size: 1.25rem;
-  }
-
-  .today-shell > aside nav svg {
-    width: 1.375rem;
-    height: 1.375rem;
-  }
-
-  .today-dashboard-grid {
-    grid-template-columns: minmax(0, 1.71fr) minmax(0, 1fr);
-    gap: 1.125rem;
-  }
-
-  .today-dashboard {
-    gap: 2rem;
-  }
-
-  .today-dashboard > header p {
-    font-size: 1.125rem;
-    line-height: 1.5;
-  }
-
-  .today-dashboard-aside,
-  .today-dashboard-primary {
-    gap: 1.125rem;
-  }
-
-  .today-coastal-heading {
-    max-width: 11ch;
-    font-size: clamp(3.5rem, 6.75cqi, 3.75rem);
-  }
-
-  .today-coastal-actions {
-    gap: 0.75rem;
-  }
-
-  .today-coastal-actions > button {
-    min-height: 4rem;
-    border-radius: 1.125rem;
-    font-size: 1.5rem;
-  }
-
-  .today-intention h2,
-  .today-habits h2 {
-    font-size: 1.75rem;
-  }
-
-  .today-intention p,
-  .today-habits p,
-  .today-habits label,
-  .today-streak {
-    font-size: 1.125rem;
-  }
-
-  .today-intention,
-  .today-habits {
-    gap: 1rem;
-    padding: 1.5rem;
-  }
-
-  .today-habits p {
-    max-width: 38ch;
-    font-size: 1.25rem;
-    line-height: 1.45;
-  }
-
-  .today-habits label,
-  .today-streak {
-    font-size: 1.25rem;
-  }
-
-  .today-streak {
-    min-height: 3.875rem;
-  }
-
-  .today-streak > span:first-child {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .today-streak svg {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-
-  .today-intention form button {
-    width: 3.375rem;
-    min-height: 3.375rem;
-  }
-
-  .today-quick-add {
-    padding-inline: 1.625rem;
-    margin-block-start: 0.375rem;
-  }
-
-  .today-quick-add button {
-    min-width: 6.75rem;
-  }
-
-  .today-intention input,
-  .today-habits input,
-  .today-quick-add input,
-  .today-quick-add button {
-    min-height: 3.5rem;
-    font-size: 1.25rem;
-  }
-
-  .today-quick-add label {
-    font-size: 1.25rem;
-  }
+html[data-palette='dark'] .today-dashboard {
+  --today-schedule: #a6ddd8;
+  --today-intention-accent: #e1bce7;
+  --today-habit: #eed09c;
 }
 
-@container (max-width: 33.999rem) {
-  .today-coastal-actions {
-    width: 100%;
-  }
-
-  .today-coastal-image {
-    background-position: center 32%;
-  }
+html[data-palette='dark'] .today-intention input {
+  background-color: #3c3042;
 }
 
-/* The dashboard uses the app's dark surfaces when Midnight is active. */
-html[data-palette='dark'] :is(.today-shell, .today-shell > aside) {
-  background-color: rgb(var(--cream));
+html[data-palette='dark'] .today-timeline-item {
+  --timeline-fill: #2a4035;
 }
 
-html[data-palette='dark'] :is(.today-quick-add, .today-intention, .today-habits) {
+html[data-palette='dark'] .today-timeline-item[data-category='study'] {
+  --timeline-fill: #3c3042;
+}
+
+html[data-palette='dark'] .today-timeline-item:is([data-category='rest'], [data-category='life']) {
+  --timeline-fill: #493b29;
+}
+
+html[data-palette='dark'] .today-timeline-item[data-highlighted='true'] {
+  --timeline-fill: #2b5146;
+}
+
+html[data-palette='dark'] .today-shell > aside {
   background-color: rgb(var(--paper));
 }
 
-html[data-palette='dark']
-  .today-shell
-  :is(nav [aria-current='page'], header button[aria-haspopup='dialog']) {
+html[data-palette='dark'] .today-shell nav [aria-current='page'] {
   background-color: rgb(var(--primarySoft));
+  color: #ace9c5;
 }

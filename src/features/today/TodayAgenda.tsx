@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { Occurrence } from '@/features/schedule'
 import { useClockDisplay } from '@/lib/time/useTimePreferences'
 import { LoadingState } from '@/components/states'
-import { cn } from '@/lib/cn'
+import { WeekIcon } from '@/components/ui/icons'
 
 export function TodayAgenda({
   schedule,
@@ -29,7 +29,11 @@ export function TodayAgenda({
       className="flex min-w-0 flex-col gap-2 rounded-lg border border-border-subtle bg-paper p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <h2 id="today-agenda" className="font-serif text-2xl font-bold tracking-tight">
+        <h2
+          id="today-agenda"
+          className="today-agenda-heading flex items-center gap-2 text-lg font-bold tracking-tight"
+        >
+          <WeekIcon aria-hidden className="size-5 shrink-0" />
           {t('today.agenda')}
         </h2>
         {schedule.length > 0 && (
@@ -73,18 +77,17 @@ export function TodayAgenda({
           {schedule.slice(start, start + 5).map((item) => (
             <li
               key={item.schedule_item_id}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-sm"
+              className="today-timeline-item relative grid grid-cols-[0.5rem_auto_minmax(0,1fr)] items-center gap-2 text-sm"
+              data-category={item.category}
+              data-highlighted={item === highlighted}
             >
+              <span aria-hidden="true" className="today-timeline-dot size-2 rounded-full" />
               <span className="whitespace-nowrap tabular-nums text-muted">
                 {wall(item.start_time)}
               </span>
               <span
-                className={cn(
-                  'min-w-0 rounded-md border-l-2 px-3 py-2 [overflow-wrap:anywhere]',
-                  item === highlighted
-                    ? 'border-primary bg-primary-soft font-semibold'
-                    : 'border-primary/30 bg-primary-soft/50',
-                )}
+                className="today-timeline-label min-w-0 rounded-md px-2.5 py-2 [overflow-wrap:anywhere] data-[featured=true]:font-semibold"
+                data-featured={item === highlighted}
               >
                 {item.title}
               </span>

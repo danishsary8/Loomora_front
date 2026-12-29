@@ -4,13 +4,13 @@ import { Suspense, useState, useEffect, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 import { pressSmAny } from '@/components/ui'
-import { NotesIcon, ProfileIcon } from '@/components/ui/icons'
+import { ProfileIcon } from '@/components/ui/icons'
 import { AskLoomora } from '@/features/assistant/AskLoomora'
 import { useSession } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Wordmark } from './Wordmark'
 
-/** App name (phones only; the sidebar shows it on wide screens), Ask Loomora, notes shortcut, and profile avatar. */
+/** App name (phones only; the sidebar shows it on wide screens), Ask Loomora and profile avatar. */
 const Commands = lazyWithPreload(() => import('./Commands'))
 export function TopBar() {
   const { t } = useTranslation()
@@ -51,21 +51,6 @@ export function TopBar() {
           </Suspense>
         )}
         <AskLoomora variant="button" />
-        <NavLink
-          to="/notes"
-          aria-label={t('nav.notes')}
-          className={({ isActive }) =>
-            cn(
-              'grid size-11 shrink-0 place-items-center rounded-full border-control',
-              isActive
-                ? 'border-primary bg-primary-soft text-primary'
-                : 'border-border-control bg-paper text-ink hover:bg-subtle',
-              pressSmAny,
-            )
-          }
-        >
-          <NotesIcon className="size-5" />
-        </NavLink>
         <NavLink
           to="/profile"
           aria-label={t('nav.profile')}

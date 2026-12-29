@@ -59,7 +59,6 @@ export function TodayEmpty({
           </Button>
         </div>
       </div>
-      {showLandscape && <div aria-hidden="true" className="today-coastal-image" />}
     </section>
   )
 }
