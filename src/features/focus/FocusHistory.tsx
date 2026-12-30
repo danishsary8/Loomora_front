@@ -84,7 +84,7 @@ export function FocusHistory() {
     <>
       <section aria-labelledby={heading} className="min-w-0">
         <Card className="flex min-w-0 flex-col gap-4">
-          <h2 id={heading} className="text-xl font-semibold">
+          <h2 id={heading} className="font-serif text-2xl font-bold tracking-tight text-ink">
             {t('focus.history.title')}
           </h2>
           <HistoryDay

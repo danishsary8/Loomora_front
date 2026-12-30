@@ -427,3 +427,24 @@ export function CopyIcon(props: SVGProps<SVGSVGElement>) {
     </IconBase>
   )
 }
+
+export function ExpandIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+    </IconBase>
+  )
+}
+
+export function SpeakerIcon({ muted, ...props }: SVGProps<SVGSVGElement> & { muted?: boolean }) {
+  return (
+    <IconBase {...props}>
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      {muted ? (
+        <path d="m16 10 5 5m0-5-5 5" />
+      ) : (
+        <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+      )}
+    </IconBase>
+  )
+}

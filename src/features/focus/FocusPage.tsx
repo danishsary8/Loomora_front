@@ -12,9 +12,8 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { AppPageHeader } from '@/components/page'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
-import { ArrowUpRightIcon, CheckIcon } from '@/components/ui/icons'
+import { ArrowUpRightIcon, CheckIcon, ExpandIcon, SpeakerIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
 import { ExpandedFocus } from './ExpandedFocus'
 import { FocusAlarmSettings } from './FocusAlarmSettings'
@@ -59,20 +58,18 @@ export function FocusPage() {
   }, [])
   return (
     <div className="mx-auto flex w-full max-w-xl min-w-0 flex-col gap-4 [overflow-wrap:anywhere] lg:max-w-none">
-      <AppPageHeader
-        title={t('pages.focus.title')}
-        headline={t('pages.focus.headline')}
-
-        aside={
-          <a
-            href="#focus-history"
-            className="inline-flex min-h-touch max-w-full flex-wrap items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary transition-colors duration-fast ease-elemental hover:bg-primary-soft"
-          >
-            <span>{t('focus.historyLink')}</span>
-            <ArrowUpRightIcon className="h-icon-sm w-icon-sm" />
-          </a>
-        }
-      />
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
+        <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink lg:text-5xl">
+          {t('pages.focus.title')}
+        </h1>
+        <a
+          href="#focus-history"
+          className="inline-flex min-h-touch items-center gap-1 rounded-md px-3 text-sm font-semibold text-primary hover:bg-primary-soft"
+        >
+          {t('focus.historyLink')}
+          <ArrowUpRightIcon aria-hidden className="size-4 shrink-0" />
+        </a>
+      </header>
       <div className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8">
         {runtime ? (
           <FocusSession key={generation} runtime={runtime} />
@@ -254,7 +251,36 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
   const failed = pending === null
 
   const timerCard = (
-    <Card className="flex min-w-0 flex-col gap-4 bg-gradient-to-b from-primary-soft via-paper to-paper px-[min(1.5rem,3vw)] [container-type:inline-size]">
+    <Card className="flex min-w-0 flex-col gap-4 px-[min(1.5rem,4vw)] [container-type:inline-size]">
+      {(activeMode === 'countdown' || (snapshot && !expanded)) && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {activeMode === 'countdown' && (
+            <Button
+              variant="secondary"
+              className="size-11 !px-0 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary"
+              aria-label={t('focus.muteSound')}
+              aria-pressed={muted}
+              title={t('focus.muteSound')}
+              onClick={() => setFocusSoundMuted(!muted)}
+            >
+              <SpeakerIcon aria-hidden muted={muted} className="size-5 shrink-0" />
+            </Button>
+          )}
+          {snapshot && !expanded && (
+            <Button
+              ref={expandButton}
+              variant="secondary"
+              className="size-11 !px-0"
+              aria-label={t('focus.presentation.expand')}
+              title={t('focus.presentation.expand')}
+              aria-haspopup="dialog"
+              onClick={openExpanded}
+            >
+              <ExpandIcon aria-hidden className="size-5 shrink-0" />
+            </Button>
+          )}
+        </div>
+      )}
       <FocusReadout
         expanded={expanded}
         runtime={runtime}
@@ -302,21 +328,14 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
         {(saving || finishing || busy === 'retry') && <p>{t('focus.saving')}</p>}
       </div>
       <div className="flex min-w-0 flex-col gap-2.5">
-        <div className="flex min-w-0 flex-wrap gap-2.5 [&>button]:min-w-[min(100%,120px)] [&>button]:max-w-full [&>button]:flex-1 [&>button]:px-3">
-          <Button
-            ref={primaryButton}
-            type="submit"
-            size="lg"
-            fullWidth={!snapshot}
-            aria-disabled={Boolean(busy)}
-          >
+        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2.5 [&>button]:max-w-full [&>button]:px-4">
+          <Button ref={primaryButton} type="submit" fullWidth aria-disabled={Boolean(busy)}>
             {primaryLabel}
           </Button>
           {snapshot &&
             (activeMode === 'stopwatch' ? (
               <Button
                 variant="secondary"
-                size="lg"
                 aria-disabled={Boolean(busy)}
                 onClick={() => end('finish')}
               >
@@ -325,7 +344,6 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
             ) : (
               <Button
                 variant="secondary"
-                size="lg"
                 aria-disabled={Boolean(busy)}
                 onClick={() => end('endEarly')}
               >
@@ -412,17 +430,6 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
       {snapshot?.config.todo_id || snapshot?.config.schedule_item_id ? (
         <FocusAttachment active={{ ...snapshot.config, startedAt: snapshot.startedAt }} />
       ) : null}
-      {activeMode === 'countdown' && (
-        <Button
-          variant="secondary"
-          className="max-w-full self-center"
-          aria-pressed={muted}
-          onClick={() => setFocusSoundMuted(!muted)}
-        >
-          {muted && <CheckIcon className="size-5 shrink-0" />}
-          {t('focus.muteSound')}
-        </Button>
-      )}
       {alarmActive && (
         <Button
           variant="secondary"
@@ -477,17 +484,6 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
       ) : (
         <>
           {timerCard}
-          {snapshot && (
-            <Button
-              ref={expandButton}
-              variant="secondary"
-              className="max-w-full self-center"
-              aria-haspopup="dialog"
-              onClick={openExpanded}
-            >
-              {t('focus.presentation.expand')}
-            </Button>
-          )}
           {commandAlert}
           {activeMode === 'countdown' && <FocusAlarmSettings />}
         </>

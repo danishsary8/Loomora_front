@@ -1,8 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui'
-import { Hills } from '@/components/ui/Hills'
-import { SproutIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import { colors } from '@/styles/tokens'
 import type { FocusRuntime } from './focusRuntime'
@@ -74,6 +72,7 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
   const total = (time?.elapsedMs ?? 0) + (time?.remainingMs ?? 0)
   const ratio = !stopwatch && time?.remainingMs != null && total > 0 ? time.remainingMs / total : 1
   const onBreak = Boolean(phaseType && phaseType !== 'focus')
+  const cycle = snapshot && !stopwatch ? readCountdownCycle(snapshot.phase.index) : null
 
   return (
     <div className="flex min-w-0 flex-col items-center gap-3 py-2 text-center">
@@ -82,46 +81,51 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
           'relative [container-type:inline-size]',
           expanded
             ? 'w-full max-w-[24rem]'
-            : 'w-full max-w-[min(17rem,32svh)] [@media(max-height:680px)]:max-w-[11rem]',
+            : 'w-full max-w-[min(21rem,34svh)] [@media(max-height:680px)]:max-w-[11rem]',
         )}
       >
         <TimerRing ratio={ratio} onBreak={onBreak} />
         <div
           aria-hidden="true"
-          className="absolute inset-[6%] overflow-hidden rounded-full bg-gradient-to-b from-paper via-paper to-category-study/70"
+          className="absolute inset-[2%] overflow-hidden rounded-full bg-paper"
         >
-          <div className="absolute inset-x-0 bottom-0 h-[32%] [mask-image:linear-gradient(transparent,black_60%)]">
-            <Hills ground={colors.category.health} className="opacity-80" />
-          </div>
+          <div className="absolute inset-x-0 bottom-0 h-[39%] bg-[url('/assets/today-sunrise.webp')] bg-cover bg-[center_68%] opacity-60 [mask-image:linear-gradient(transparent,black_65%)]" />
         </div>
-        <div className="absolute inset-0 flex min-w-0 flex-col items-center justify-center gap-1 px-[12%]">
-          <SproutIcon
-            className={cn(
-              'h-icon-xl w-icon-xl shrink-0',
-              onBreak ? 'text-warning' : 'text-primary',
-            )}
-          />
+        <div className="absolute inset-0 flex min-w-0 flex-col items-center justify-center gap-1 px-[12%] pb-[8%]">
+          <p className="max-w-full text-xs font-semibold text-muted supports-[width:1cqi]:text-[min(0.875rem,6cqi)]">
+            {heading}
+          </p>
           <div
             role="timer"
             aria-label={t(stopwatch ? 'focus.elapsed' : 'focus.remaining')}
-            className="max-w-full text-4xl font-bold leading-none tracking-tight text-ink tabular-nums [overflow-wrap:anywhere] supports-[width:1cqi]:text-[min(4.25rem,17cqi)]"
+            className="max-w-full font-serif text-4xl font-bold leading-none tracking-tight text-ink tabular-nums [overflow-wrap:anywhere] supports-[width:1cqi]:text-[min(4.25rem,18cqi)]"
           >
             {value}
           </div>
-          <p className="rounded-full bg-paper/95 px-2 text-sm font-semibold text-ink">{heading}</p>
         </div>
       </div>
-      {snapshot && !stopwatch && (
-        <p className="text-sm text-muted">
-          {t('focus.cycle', readCountdownCycle(snapshot.phase.index))}
-        </p>
+      {cycle && (
+        <div className="flex flex-col items-center gap-2">
+          <p className="text-sm text-muted">{t('focus.cycle', cycle)}</p>
+          <div aria-hidden="true" className="flex gap-2">
+            {Array.from({ length: cycle.total }, (_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  'size-2 rounded-full',
+                  index + 1 === cycle.current ? 'bg-primary' : 'bg-border-control/50',
+                )}
+              />
+            ))}
+          </div>
+        </div>
       )}
     </div>
   )
 }
 
 const RING_VIEW = 100
-const RING_STROKE = 3.5
+const RING_STROKE = 1.5
 
 /** Concept v3 progress ring: soft gradient stroke for the current phase (full for a stopwatch). */
 function TimerRing({ ratio, onBreak }: { ratio: number; onBreak: boolean }) {
