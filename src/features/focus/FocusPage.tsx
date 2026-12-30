@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
 import { ArrowUpRightIcon, CheckIcon, ExpandIcon, SpeakerIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
+import { cn } from '@/lib/cn'
 import { ExpandedFocus } from './ExpandedFocus'
 import { FocusAlarmSettings } from './FocusAlarmSettings'
 import { FocusAttachment } from './FocusAttachment'
@@ -251,7 +252,12 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
   const failed = pending === null
 
   const timerCard = (
-    <Card className="flex min-w-0 flex-col gap-4 px-[min(1.5rem,4vw)] [container-type:inline-size]">
+    <Card
+      className={cn(
+        'flex min-w-0 flex-col px-[min(1.5rem,4vw)] [container-type:inline-size]',
+        expanded ? 'gap-2' : 'gap-4',
+      )}
+    >
       {(activeMode === 'countdown' || (snapshot && !expanded)) && (
         <div className="flex flex-wrap justify-end gap-2">
           {activeMode === 'countdown' && (
