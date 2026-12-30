@@ -37,15 +37,16 @@ export function AppLayout() {
       )}
     >
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={cn('flex min-w-0 flex-1 flex-col', pathname === '/today' && 'today-shell-body')}
+      >
         <TopBar />
         <main
           id="main"
           tabIndex={-1}
           className={cn(
             'mx-auto w-full max-w-2xl flex-1 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-3 focus-visible:outline-none min-[375px]:pl-[max(1.25rem,env(safe-area-inset-left))] min-[375px]:pr-[max(1.25rem,env(safe-area-inset-right))] [@container(min-width:48rem)]:px-6 [@container(min-width:48rem)]:pb-12 [@container(min-width:48rem)]:max-w-6xl [@container(min-width:48rem)]:pt-4 lg:px-10',
-            pathname === '/today' &&
-              '[@container(min-width:48rem)]:max-w-[96rem] min-[1120px]:pt-8',
+            pathname === '/today' && '[@container(min-width:48rem)]:max-w-[96rem]',
           )}
         >
           <Suspense fallback={<LoadingState />}>
