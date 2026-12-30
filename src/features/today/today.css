@@ -167,3 +167,24 @@ html[data-palette='dark'] .today-shell nav [aria-current='page'] {
   background-color: rgb(var(--primarySoft));
   color: #ace9c5;
 }
+@container (min-width: 70rem) {
+  .today-shell-body {
+    position: relative;
+  }
+
+  .today-shell-body > header {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: max(0rem, (100% - 96rem) / 2);
+    z-index: 1;
+    padding-inline: 1.5rem;
+  }
+
+  .today-shell-body > main {
+    padding-block-start: 1.25rem;
+  }
+
+  .today-dashboard-heading {
+    padding-inline-end: 15rem;
+  }
+}

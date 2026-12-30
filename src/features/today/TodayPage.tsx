@@ -133,14 +133,22 @@ export function TodayPage() {
   return (
     <div className="today-dashboard flex flex-col gap-4 lg:gap-6">
       <PushReminderAction key={generation} today={today} />
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
+      <header className="today-dashboard-heading flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4">
         <div className="min-w-0">
           <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-5xl">
             {t('pages.today.title')}
           </h1>
-          <p className="text-sm font-medium text-muted">
-            {formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-medium text-muted">
+            <p>{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <time className="whitespace-nowrap tabular-nums" dateTime={now.toISOString()}>
+              {new Intl.DateTimeFormat('en-US', {
+                timeZone: zone,
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true,
+              }).format(now)}
+            </time>
+          </div>
         </div>
         {hasTodos ? (
           <button
