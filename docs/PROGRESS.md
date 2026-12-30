@@ -2069,3 +2069,9 @@ The first GitHub browser run exposed two test assumptions. The midnight scenario
 - Refined the empty and planned dashboard layouts with a compact coastal card, quiet panels, and color accents for Schedule, intentions, and Habits.
 - Added Notes to desktop and mobile navigation. Preserved task, schedule, and focus actions with real data.
 - Checked empty and populated layouts at 320, 390, 768, and 1440 pixels, plus enlarged text and keyboard navigation.
+
+### Week calendar design
+
+- Aligned Week with Today’s serif heading, ivory surfaces and sage navigation. Moved Add block next to the heading and reduced the date and totals area to one compact row.
+- Kept the existing recurring schedule grid and editing controls. Added a dated mobile agenda header, a compact day selector and softer column highlights.
+- Checked empty and populated Week layouts, including 320 px phones, tablet overview, desktop calendar and enlarged text.

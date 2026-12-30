@@ -17,7 +17,7 @@ test('an item added for Monday to Friday shows on each of those days', async ({ 
 
   await page.goto('/week')
   await expect(page.getByText('Build your week')).toBeVisible()
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
 
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill('Morning class')
@@ -52,7 +52,7 @@ test('an item added for Monday to Friday shows on each of those days', async ({ 
 
 test('Copy day to... copies Monday onto Saturday', async ({ page }) => {
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill('Study')
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
@@ -75,7 +75,7 @@ test('no horizontal scroll and the schedule add button clears the bottom nav', a
   page,
 }, testInfo) => {
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog')
   await sheet.getByLabel('Title').fill('Run')
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
@@ -86,7 +86,7 @@ test('no horizontal scroll and the schedule add button clears the bottom nav', a
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
-  const addButton = await page.getByRole('button', { name: 'Add to my schedule' }).boundingBox()
+  const addButton = await page.getByRole('button', { name: 'Add block' }).boundingBox()
   if (!addButton) throw new Error('schedule add button not rendered')
   if (testInfo.project.name === 'phone-375') {
     const nav = await page.getByTestId('bottom-nav').boundingBox()
@@ -104,7 +104,7 @@ test('768 px shows a two-column overview; 1440 px shows the whole week as a time
   const everyDay = [...WEEKDAYS, 'Saturday', 'Sunday']
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill(longTitle)
   for (const name of everyDay) {
@@ -147,7 +147,7 @@ test('a long title in a one-hour block still leaves its time visible in the desk
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill('Evening run with the neighbourhood running club')
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
@@ -167,7 +167,7 @@ test('a long title in a one-hour block still leaves its time visible in the desk
 test('a day with a block has no sideways scroll at 320 px and 200% text', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill('Morning class')
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
@@ -191,7 +191,7 @@ test('a day with a block has no sideways scroll at 320 px and 200% text', async 
 test('block titles keep room to read in the 768 px week overview', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill('Math class')
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
@@ -212,7 +212,7 @@ test('block titles keep room to read in the 768 px week overview', async ({ page
 
 test('a block title grows with the reader’s text size', async ({ page }) => {
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill('Morning class')
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()

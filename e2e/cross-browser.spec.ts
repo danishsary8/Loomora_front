@@ -75,7 +75,7 @@ test.describe('QA-021 Cross-browser and offline regression', () => {
     await nav.getByRole('link', { name: 'Week' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Week' })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Add to my schedule' }).click()
+    await page.getByRole('button', { name: 'Add block' }).click()
     const schedDialog = page.getByRole('dialog', { name: 'Add to my schedule' })
     await schedDialog.getByLabel('Title').fill('Morning block')
     await schedDialog.getByRole('button', { name: 'Monday', exact: true }).click()

@@ -32,7 +32,7 @@ describe('Week screen', () => {
   it('shows an empty state with an add button', async () => {
     await openWeek()
     expect(await screen.findByText('Build your week')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Add to my schedule' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Add block' }))
     expect(await screen.findByRole('dialog', { name: 'Add to my schedule' })).toBeInTheDocument()
   })
 
@@ -61,7 +61,7 @@ describe('Week screen', () => {
   it('adds an item for several days with the + button', async () => {
     await seed('Existing', [4])
     await openWeek()
-    await userEvent.click(await screen.findByRole('button', { name: 'Add to my schedule' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Add block' }))
     const sheet = screen.getByRole('dialog')
     await userEvent.type(within(sheet).getByLabelText('Title'), 'Class')
     for (const name of ['Monday', 'Tuesday', 'Wednesday']) {
@@ -241,7 +241,7 @@ describe('Week screen', () => {
         category: 'health',
       })
       await openWeek()
-      expect(await screen.findByText('2 blocks, 2h planned')).toBeInTheDocument()
+      expect(await screen.findByText('2 blocks · 2h planned')).toBeInTheDocument()
       const strip = screen.getByRole('group', { name: 'Days of the week' })
       expect(within(strip).getByRole('button', { name: 'Monday' })).not.toHaveClass('after:hidden')
       expect(within(strip).getByRole('button', { name: 'Tuesday' })).toHaveClass('after:hidden')

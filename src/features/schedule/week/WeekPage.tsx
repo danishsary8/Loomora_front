@@ -3,7 +3,6 @@ import { useSession } from '@/lib/api'
 import { toLocalDate } from '@/lib/date'
 import { useTranslation } from 'react-i18next'
 import { PlusIcon } from '@/components/ui/icons'
-import { AppPageHeader } from '@/components/page'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
 import { Button, SegmentedControl } from '@/components/ui'
 import { cn } from '@/lib/cn'
@@ -19,6 +18,7 @@ import { useUndoableDelete } from '../useUndoableDelete'
 import { CopiedDayToast, CopyDaySheet, type CopiedDay } from './CopyDaySheet'
 import { DayColumn } from './DayColumn'
 import { useHorizontalOverflow } from './useHorizontalOverflow'
+import './week.css'
 import {
   gridHours,
   HOUR_ROW_REM,
@@ -54,6 +54,16 @@ function WeekSchedule() {
   )
   const shortDayFmt = useMemo(
     () => new Intl.DateTimeFormat(i18n.language, { weekday: 'short', timeZone: 'UTC' }),
+    [i18n.language],
+  )
+  const agendaDateFmt = useMemo(
+    () =>
+      new Intl.DateTimeFormat(i18n.language, {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      }),
     [i18n.language],
   )
   const hoursFmt = useMemo(
@@ -124,46 +134,36 @@ function WeekSchedule() {
   const openItem = (item: ScheduleItem) => setTarget({ type: 'item', item })
 
   return (
-    <div className="flex flex-col gap-5">
-      <AppPageHeader
-        title={t('pages.week.title')}
-        headline={t('pages.week.headline')}
-        subtitle={t('week.subtitle')}
-      />
+    <div className="week-planner flex min-w-0 flex-col gap-4">
+      <header className="week-heading flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4">
+        <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink lg:text-5xl">
+          {t('pages.week.title')}
+        </h1>
+        {!items.isPending && !items.isLoadingError && (
+          <Button onClick={openAdd} className="px-3 text-sm">
+            <PlusIcon aria-hidden className="size-4 shrink-0" />
+            {t('week.addBlock')}
+          </Button>
+        )}
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-b border-border-subtle pb-3">
+        <p className="text-base font-semibold tabular-nums text-ink">{weekRangeLabel}</p>
+        {items.data && (
+          <p className="text-sm tabular-nums text-muted">
+            {t('week.blockCount', { count: totals.blocks })} ·{' '}
+            {t('week.planned', { hours: formatDuration(totals.minutes) })}
+          </p>
+        )}
+      </div>
 
       {items.isPending ? (
         <LoadingState />
       ) : items.isLoadingError ? (
         <ErrorState onRetry={() => void items.refetch()} />
       ) : list.length === 0 && !del.pending ? (
-        <EmptyState
-          title={t('week.emptyTitle')}
-          message={t('week.emptyMessage')}
-          actions={
-            <Button size="lg" fullWidth onClick={openAdd}>
-              {t('today.addToSchedule')}
-            </Button>
-          }
-        />
+        <EmptyState title={t('week.emptyTitle')} message={t('week.emptyMessage')} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-primary px-5 py-4 text-white">
-            <div className="flex min-w-0 flex-col">
-              <p className="text-base font-semibold tabular-nums text-white">{weekRangeLabel}</p>
-              <p className="text-sm text-white/90">
-                {t('week.blockCount', { count: totals.blocks })},{' '}
-                {t('week.planned', { hours: formatDuration(totals.minutes) })}
-              </p>
-            </div>
-            <Button
-              variant="accent"
-              aria-label={t('week.addItem')}
-              className="size-11 shrink-0 !rounded-full !p-0"
-              onClick={openAdd}
-            >
-              <PlusIcon className="size-6 shrink-0" />
-            </Button>
-          </div>
           <div className="flex flex-col gap-3 xl:hidden">
             <div
               role="group"
@@ -171,7 +171,7 @@ function WeekSchedule() {
               className={
                 overview
                   ? 'hidden'
-                  : 'grid grid-cols-7 gap-1 rounded-[20px] border-hairline border-border-subtle bg-paper p-1.5 shadow-soft-sm'
+                  : 'week-day-strip grid grid-cols-7 rounded-md border-hairline border-border-subtle bg-paper'
               }
             >
               {weekdays.map((day) => (
@@ -216,7 +216,7 @@ function WeekSchedule() {
                 tabIndex: 0,
               })}
               className={cn(
-                'flex flex-col gap-4 xl:grid xl:grid-cols-[3.5rem_repeat(7,minmax(6.5rem,1fr))] xl:gap-0 xl:overflow-x-auto xl:overscroll-x-contain xl:rounded-lg xl:border-hairline xl:border-border-subtle xl:bg-paper xl:shadow-soft-sm',
+                'flex flex-col gap-4 xl:grid xl:grid-cols-[4rem_repeat(7,minmax(6.5rem,1fr))] xl:gap-0 xl:overflow-x-auto xl:overscroll-x-contain xl:rounded-lg xl:border-hairline xl:border-border-subtle xl:bg-paper',
                 overview && 'md:grid md:grid-cols-2 md:items-start',
               )}
             >
@@ -230,6 +230,7 @@ function WeekSchedule() {
                   formatDuration={formatDuration}
                   shortName={shortDayFmt.format(weekDates[day])}
                   dateNumber={dayNumFmt.format(weekDates[day])}
+                  dateLabel={agendaDateFmt.format(weekDates[day])}
                   firstHour={hours.first}
                   nowMinutes={day === today && nowInGrid ? nowMinutes : undefined}
                   isToday={day === today}
@@ -277,7 +278,7 @@ function HourGutter({
   const hours = Array.from({ length: last - first }, (_, index) => first + index)
   return (
     <div aria-hidden="true" className="hidden xl:block">
-      <div className="h-[4.75rem] border-b-hairline border-border-subtle" />
+      <div className="h-[4.5rem] border-b-hairline border-border-subtle" />
       <div className="relative h-[var(--week-height)]">
         {hours.map((hour, index) => (
           <span
