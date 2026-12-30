@@ -67,6 +67,29 @@
   }
 }
 
+/* Wide screens share the first row between the page heading and the toolbar. */
+@container (min-width: 70rem) {
+  .compact-app-body {
+    position: relative;
+  }
+
+  .compact-app-body > header {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: max(0rem, (100% - 72rem) / 2);
+    z-index: 1;
+    padding-inline: 2.5rem;
+  }
+
+  .compact-app-body > main {
+    padding-block-start: 1.25rem;
+  }
+
+  .compact-app-body > main > div > div > header:first-child {
+    padding-inline-end: 20rem;
+  }
+}
+
 html[data-theme='autumn'] {
   --cream: 252 245 235;
   --paper: 255 251 246;
