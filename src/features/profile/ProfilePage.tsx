@@ -82,10 +82,14 @@ export function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-5 pb-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
-      <div className="flex flex-col gap-5 min-w-0">
+      <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-4 lg:col-span-2">
+        <h1 className="font-serif text-[2.6rem] font-bold leading-none tracking-tight text-ink [overflow-wrap:anywhere] lg:text-5xl">
+          {t('pages.profile.title')}
+        </h1>
         <BackLink fallback="/today" label={t('nav.today')} />
+      </header>
+      <div className="flex min-w-0 flex-col gap-5">
         <ProfileHero
-          title={t('pages.profile.title')}
           headline={t('pages.profile.headline')}
           subtitle={t(isGuest ? 'profile.subtitleGuest' : 'profile.subtitle')}
           initial={initial}
