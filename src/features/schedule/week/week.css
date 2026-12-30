@@ -1,0 +1,63 @@
+.week-shell {
+  --week-today: #e4edc8;
+  --week-today-ink: #18382b;
+}
+
+html[data-palette='dark'] .week-shell {
+  --week-today: rgb(var(--primarySoft));
+  --week-today-ink: #ace9c5;
+}
+
+.week-shell nav [aria-current='page'],
+.week-day-strip button[aria-pressed='true'] {
+  background-color: var(--week-today);
+  color: var(--week-today-ink);
+}
+
+.week-day-strip > button {
+  min-width: 0;
+  padding-inline: 0;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+
+.week-day-strip button[aria-pressed='true'] > span {
+  color: inherit;
+}
+
+.week-day-strip button[aria-pressed='true']::after {
+  background-color: currentColor;
+}
+
+.week-day-agenda .week-agenda-dot,
+.week-day-agenda .week-agenda-icon {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .week-current-column {
+    background-color: color-mix(in srgb, var(--week-today) 40%, transparent);
+  }
+}
+
+@container (min-width: 70rem) {
+  .week-shell-body {
+    position: relative;
+  }
+
+  .week-shell-body > header {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: max(0rem, (100% - 96rem) / 2);
+    z-index: 1;
+    padding-inline: 1.5rem;
+  }
+
+  .week-shell-body > main {
+    padding-block-start: 1.25rem;
+  }
+
+  .week-heading {
+    padding-inline-end: 15rem;
+  }
+}

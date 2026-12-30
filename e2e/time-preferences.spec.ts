@@ -21,7 +21,7 @@ test('guest clock format and first weekday apply across pages and reload', async
   await expect(weekStart).toHaveValue('1')
 
   await page.getByRole('link', { name: 'Week', exact: true }).click()
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog')
   await sheet.getByLabel('Title').fill('Afternoon study')
   await sheet.getByLabel('Starts', { exact: true }).fill('14:30')

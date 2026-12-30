@@ -68,7 +68,7 @@ test('populated Today, Week, DaySheet, and 320px CopyDaySheet pass axe, overflow
 
   // Populate Week, inspect populated Week + 320px CopyDaySheet overflow and axe.
   await page.goto('/week')
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const schedDialog = page.getByRole('dialog', { name: 'Add to my schedule' })
   await schedDialog.getByLabel('Title').fill('Deep work')
   for (const day of [

@@ -49,6 +49,7 @@ export interface DayColumnProps {
   /** Short weekday and date for the desktop grid header, e.g. "Mon" and "23". */
   shortName: string
   dateNumber: string
+  dateLabel: string
   /** First hour the desktop grid shows. */
   firstHour: number
   /** Minutes since midnight now, on today's column only. */
@@ -72,6 +73,7 @@ export function DayColumn({
   formatDuration,
   shortName,
   dateNumber,
+  dateLabel,
   firstHour,
   nowMinutes,
   isToday = false,
@@ -92,18 +94,19 @@ export function DayColumn({
       className={cn(
         'flex min-w-0 flex-col gap-3 xl:gap-0 xl:border-l-hairline xl:border-border-subtle',
         'xl:relative',
+        singleDay && 'week-day-agenda',
         !singleDay &&
           'rounded-lg border-hairline border-border-subtle bg-paper p-3.5 shadow-soft-sm xl:rounded-none xl:border-y-0 xl:border-r-0 xl:p-0 xl:shadow-none',
-        isToday && 'xl:bg-primary-soft/45',
-        !isToday && 'xl:bg-transparent',
+        isToday && 'week-current-column',
+        !isToday && (day === 5 || day === 6) && 'xl:bg-subtle/35',
         className,
       )}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 xl:h-[4.75rem] xl:flex-col xl:flex-nowrap xl:items-stretch xl:justify-center xl:gap-1 xl:border-b-hairline xl:border-border-subtle xl:px-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 xl:h-[4.5rem] xl:flex-col xl:flex-nowrap xl:items-stretch xl:justify-center xl:gap-1 xl:border-b-hairline xl:border-border-subtle xl:px-2">
         <div className="flex min-w-0 flex-col gap-1 xl:gap-0.5">
           <h2 className="min-w-0 text-xl font-semibold tracking-tight text-ink xl:flex xl:items-center xl:gap-1.5 xl:text-sm">
-            <span className="xl:sr-only">
-              {singleDay ? t('week.dayRhythm', { day: name }) : name}
+            <span className={cn('xl:sr-only', singleDay && 'font-serif text-2xl')}>
+              {singleDay ? dateLabel : name}
             </span>
             <span aria-hidden="true" className="hidden font-semibold text-muted xl:inline">
               {shortName}
@@ -241,7 +244,7 @@ function TimelineMarker({
         <span className="text-sm font-semibold text-ink">{formatTime(item.start_time)}</span>
         <span className="text-xs text-muted">{duration}</span>
       </div>
-      <div className="relative flex w-3 justify-center">
+      <div className="week-agenda-dot relative flex w-3 justify-center">
         <span className="absolute -bottom-3 top-0 w-px bg-border-subtle group-last/item:bottom-0" />
         <span
           className={cn(
@@ -293,7 +296,7 @@ function ItemCard({ item, formatTime, isNow, titleLines, onOpen }: ItemCardProps
       <span
         aria-hidden="true"
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden [@container(max-width:10rem)]:hidden',
+          'week-agenda-icon grid size-10 shrink-0 place-items-center rounded-[12px] bg-paper/85 xl:hidden [@container(max-width:10rem)]:hidden',
           ACCENT_TEXT[item.category],
         )}
       >

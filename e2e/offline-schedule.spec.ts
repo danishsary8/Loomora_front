@@ -33,7 +33,7 @@ test('a guest weekly item survives an offline reload and reconnect with the same
   await context.setOffline(true)
   await expect(page.getByText(/You are offline/)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Add to my schedule' }).click()
+  await page.getByRole('button', { name: 'Add block' }).click()
   const sheet = page.getByRole('dialog', { name: 'Add to my schedule' })
   await sheet.getByLabel('Title').fill(title)
   await sheet.getByRole('button', { name: 'Monday', exact: true }).click()
