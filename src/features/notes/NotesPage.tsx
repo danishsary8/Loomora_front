@@ -176,7 +176,6 @@ function NotesPageSession() {
 
   return (
     <div className="flex flex-col gap-5 pb-4">
-      <BackLink fallback="/insights" label={t('nav.insights')} />
       <AppPageHeader
         title={t('pages.notes.title')}
         headline={t('pages.notes.headline')}
@@ -194,6 +193,8 @@ function NotesPageSession() {
           )
         }
       />
+
+      <BackLink fallback="/insights" label={t('nav.insights')} />
 
       {isOfflineAccountWithoutData ? (
         <Card className="border-warning/30 bg-warning-surface">

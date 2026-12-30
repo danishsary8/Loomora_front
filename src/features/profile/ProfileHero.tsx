@@ -2,8 +2,6 @@ import { ProfileIcon } from '@/components/ui/icons'
 import { Hills } from '@/components/ui/Hills'
 
 interface ProfileHeroProps {
-  /** Level-1 screen title (e.g. "Profile") for navigation and assistive tech. */
-  title: string
   /** Editorial display headline (e.g. "Your space."). */
   headline: string
   /** Supporting line describing guest or account mode. */
@@ -13,7 +11,7 @@ interface ProfileHeroProps {
 }
 
 /** Concept v3 soft green hero band with decorative token-colored hills and centered avatar circle. */
-export function ProfileHero({ title, headline, subtitle, initial }: ProfileHeroProps) {
+export function ProfileHero({ headline, subtitle, initial }: ProfileHeroProps) {
   return (
     <header className="relative overflow-hidden rounded-lg border-hairline border-primary/15 bg-paper text-center shadow-soft-sm">
       <div
@@ -29,7 +27,6 @@ export function ProfileHero({ title, headline, subtitle, initial }: ProfileHeroP
         >
           {initial ? initial : <ProfileIcon className="h-icon-xl w-icon-xl" />}
         </div>
-        <h1 className="text-sm font-semibold text-muted">{title}</h1>
         <p
           data-page-headline
           className="text-balance font-heading text-[2rem] font-bold leading-[1.1] tracking-tight text-ink [overflow-wrap:anywhere] md:text-[2.25rem]"

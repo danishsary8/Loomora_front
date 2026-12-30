@@ -1,3 +1,4 @@
+import { AppClock } from '@/app/layout/AppClock'
 import { TodayAgenda } from './TodayAgenda'
 import { PlanPrompt } from '../planner/PlanPrompt'
 import { m, useReducedMotion } from 'framer-motion'
@@ -140,14 +141,7 @@ export function TodayPage() {
           </h1>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-medium text-muted">
             <p>{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-            <time className="whitespace-nowrap tabular-nums" dateTime={now.toISOString()}>
-              {new Intl.DateTimeFormat('en-US', {
-                timeZone: zone,
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true,
-              }).format(now)}
-            </time>
+            <AppClock />
           </div>
         </div>
         {hasTodos ? (
