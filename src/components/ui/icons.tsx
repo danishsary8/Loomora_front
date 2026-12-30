@@ -448,3 +448,11 @@ export function SpeakerIcon({ muted, ...props }: SVGProps<SVGSVGElement> & { mut
     </IconBase>
   )
 }
+
+export function PlayIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M8 5.5 19 12 8 18.5v-13Z" />
+    </IconBase>
+  )
+}

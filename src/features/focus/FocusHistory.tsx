@@ -1,3 +1,4 @@
+import { cn } from '@/lib/cn'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionToast, Button, Card, Input, Sheet } from '@/components/ui'
@@ -82,9 +83,12 @@ export function FocusHistory() {
 
   return (
     <>
-      <section aria-labelledby={heading} className="min-w-0">
-        <Card className="flex min-w-0 flex-col gap-4">
-          <h2 id={heading} className="font-serif text-2xl font-bold tracking-tight text-ink">
+      <section aria-labelledby={heading} className="h-full min-w-0">
+        <Card className="flex h-full min-w-0 flex-col gap-4 [container-type:inline-size]">
+          <h2
+            id={heading}
+            className="border-b border-border-subtle pb-3 font-serif text-2xl font-bold tracking-tight text-ink"
+          >
             {t('focus.history.title')}
           </h2>
           <HistoryDay
@@ -151,7 +155,7 @@ function HistoryDay({
         type="date"
         label={t('focus.history.date')}
         value={date}
-        className="max-w-64 [&_input]:min-w-0"
+        className="min-w-0 [&_input]:min-w-0 [@container(min-width:17rem)]:flex-row [@container(min-width:17rem)]:items-center [@container(min-width:17rem)]:justify-between [@container(min-width:17rem)]:gap-3 [@container(min-width:17rem)]:[&_input]:w-1/2"
         onChange={(event) => setDate(event.target.value)}
       />
       {validDate ? (
@@ -368,7 +372,13 @@ function HistoryRows({
 
   return (
     <>
-      <p role="status" className="text-sm text-muted empty:sr-only">
+      <p
+        role="status"
+        className={cn(
+          'text-sm text-muted empty:sr-only',
+          sessions?.length === 0 && 'grid min-h-16 flex-1 place-items-center px-2 text-center',
+        )}
+      >
         {status}
       </p>
       {rows.length > 0 && (

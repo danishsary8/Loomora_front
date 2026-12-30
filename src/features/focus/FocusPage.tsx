@@ -13,7 +13,7 @@ import {
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
-import { ArrowUpRightIcon, CheckIcon, ExpandIcon, SpeakerIcon } from '@/components/ui/icons'
+import { ArrowUpRightIcon, ExpandIcon, PlayIcon, SpeakerIcon } from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { ExpandedFocus } from './ExpandedFocus'
@@ -71,7 +71,7 @@ export function FocusPage() {
           <ArrowUpRightIcon aria-hidden className="size-4 shrink-0" />
         </a>
       </header>
-      <div className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-8">
+      <div className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-stretch lg:gap-5">
         {runtime ? (
           <FocusSession key={generation} runtime={runtime} />
         ) : (
@@ -255,11 +255,24 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
     <Card
       className={cn(
         'flex min-w-0 flex-col px-[min(1.5rem,4vw)] [container-type:inline-size]',
-        expanded ? 'gap-2' : 'gap-4',
+        expanded ? 'gap-2' : 'gap-3 sm:gap-4',
       )}
     >
-      {(activeMode === 'countdown' || (snapshot && !expanded)) && (
-        <div className="flex flex-wrap justify-end gap-2">
+      {(!snapshot || activeMode === 'countdown' || !expanded) && (
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+          {!snapshot && (
+            <SegmentedControl
+              label={t('focus.mode')}
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'countdown', label: t('focus.countdown') },
+                { value: 'stopwatch', label: t('focus.stopwatch') },
+              ]}
+              className="min-w-[min(100%,10rem)] max-w-[22rem] flex-[1_1_10rem] flex-wrap bg-paper !p-0.5 [&>button]:min-w-11 [&>button]:!px-2 [&>button]:[overflow-wrap:break-word]"
+            />
+          )}
+          {!snapshot && <div className="flex-1" />}
           {activeMode === 'countdown' && (
             <Button
               variant="secondary"
@@ -334,8 +347,9 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
         {(saving || finishing || busy === 'retry') && <p>{t('focus.saving')}</p>}
       </div>
       <div className="flex min-w-0 flex-col gap-2.5">
-        <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2.5 [&>button]:max-w-full [&>button]:px-4">
+        <div className="mx-auto flex w-full max-w-64 flex-col items-center gap-2.5 [&>button]:max-w-full [&>button]:px-4">
           <Button ref={primaryButton} type="submit" fullWidth aria-disabled={Boolean(busy)}>
+            {!snapshot && <PlayIcon aria-hidden className="size-5 shrink-0" />}
             {primaryLabel}
           </Button>
           {snapshot &&
@@ -386,12 +400,12 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
       </div>
       {!snapshot && mode === 'countdown' && (
         <>
-          <fieldset className="min-w-0">
+          <fieldset className="min-w-0 border-t border-border-subtle pt-3">
             <legend className="sr-only">{t('focus.duration')}</legend>
             <p aria-hidden="true" className="mb-2 text-sm font-semibold text-ink">
               {t('focus.setYourPace')}
             </p>
-            <div className="grid gap-2 [@container(min-width:12rem)]:grid-cols-2 [@container(min-width:24rem)]:grid-cols-4">
+            <div className="grid gap-2 [@container(min-width:12rem)]:grid-cols-2 [@container(min-width:18rem)]:grid-cols-4">
               {[...presets, 'custom'].map((value) => (
                 <label key={value} className="relative min-w-0">
                   <input
@@ -405,8 +419,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
                       setInvalid(false)
                     }}
                   />
-                  <span className="flex h-full min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-full border-control border-border-subtle bg-paper px-2 py-1 text-center text-sm font-semibold shadow-soft-sm transition-colors duration-fast ease-elemental [overflow-wrap:break-word] peer-hover:bg-subtle peer-checked:border-primary/40 peer-checked:bg-primary-soft peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
-                    {preset === value && <CheckIcon className="size-4 shrink-0" />}
+                  <span className="flex h-full min-h-touch min-w-0 flex-wrap items-center justify-center gap-x-1 rounded-md border-control border-border-control bg-paper px-1.5 py-1 text-center text-sm font-semibold transition-colors duration-fast ease-elemental [overflow-wrap:break-word] peer-hover:bg-subtle peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary">
                     {value === 'custom' ? t('focus.custom') : t('focus.preset', { minutes: value })}
                   </span>
                 </label>
@@ -432,7 +445,11 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
           )}
         </>
       )}
-      {!snapshot && <FocusAttachment initial={initialLink} />}
+      {!snapshot && (
+        <div className="border-t border-border-subtle pt-3">
+          <FocusAttachment initial={initialLink} />
+        </div>
+      )}
       {snapshot?.config.todo_id || snapshot?.config.schedule_item_id ? (
         <FocusAttachment active={{ ...snapshot.config, startedAt: snapshot.startedAt }} />
       ) : null}
@@ -469,18 +486,6 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
       onSubmit={submit}
       noValidate
     >
-      {!snapshot && (
-        <SegmentedControl
-          label={t('focus.mode')}
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: 'countdown', label: t('focus.countdown') },
-            { value: 'stopwatch', label: t('focus.stopwatch') },
-          ]}
-          className="flex-wrap gap-2 [&>button]:px-2 [&>button]:[overflow-wrap:break-word]"
-        />
-      )}
       {expanded ? (
         <ExpandedFocus surfaceRef={fullscreenSurface} onExit={closeExpanded}>
           {timerCard}

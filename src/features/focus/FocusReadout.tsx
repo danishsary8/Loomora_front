@@ -81,7 +81,7 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
           'relative [container-type:inline-size]',
           expanded
             ? 'w-full max-w-[min(24rem,40svh)]'
-            : 'w-full max-w-[min(21rem,34svh)] [@media(max-height:680px)]:max-w-[11rem]',
+            : 'w-full max-w-[min(21rem,34svh,65vw)] [@media(max-height:680px)]:max-w-[11rem]',
         )}
       >
         <TimerRing ratio={ratio} onBreak={onBreak} />
