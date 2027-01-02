@@ -269,7 +269,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
                 { value: 'countdown', label: t('focus.countdown') },
                 { value: 'stopwatch', label: t('focus.stopwatch') },
               ]}
-              className="min-w-[min(100%,10rem)] max-w-[22rem] flex-[1_1_10rem] flex-wrap bg-paper !p-0.5 [&>button]:min-w-11 [&>button]:!px-2 [&>button]:[overflow-wrap:break-word]"
+              className="min-w-[min(100%,10rem)] max-w-[22rem] flex-[1_1_10rem] flex-wrap bg-paper !p-0.5 [&>button]:min-w-11 [&>button]:max-w-full [&>button]:flex-[1_0_auto] [&>button]:!px-2 [&>button]:[overflow-wrap:break-word]"
             />
           )}
           {!snapshot && <div className="flex-1" />}
