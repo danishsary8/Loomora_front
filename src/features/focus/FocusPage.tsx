@@ -101,8 +101,17 @@ export function FocusPage() {
               currentTarget.contains(target) &&
               target.matches(':focus-visible')
             ) {
-              // Account for the fixed navigation via the page's scroll padding.
-              target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+              // Check after the browser completes its own keyboard-focus scroll.
+              requestAnimationFrame(() => {
+                if (document.activeElement !== target) return
+                const bottomInset = parseFloat(
+                  getComputedStyle(document.documentElement).scrollPaddingBottom,
+                )
+                const bounds = target.getBoundingClientRect()
+                if (bounds.top < 0 || bounds.bottom > window.innerHeight - bottomInset) {
+                  target.scrollIntoView({ block: 'center', inline: 'nearest' })
+                }
+              })
             }
           }}
         >
