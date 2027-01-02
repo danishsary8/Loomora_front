@@ -91,7 +91,21 @@ export function FocusPage() {
             )}
           </Card>
         )}
-        <div id="focus-history" tabIndex={-1} className="min-w-0">
+        <div
+          id="focus-history"
+          tabIndex={-1}
+          className="min-w-0"
+          onFocus={({ target, currentTarget }) => {
+            if (
+              target !== currentTarget &&
+              currentTarget.contains(target) &&
+              target.matches(':focus-visible')
+            ) {
+              // Account for the fixed navigation via the page's scroll padding.
+              target.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            }
+          }}
+        >
           <FocusHistory />
         </div>
       </div>
