@@ -1,8 +1,19 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { setTextScale } from './textScale'
 
 test.use({ reducedMotion: 'reduce', serviceWorkers: 'block', timezoneId: 'Asia/Phnom_Penh' })
+
+async function tabToHistoryDate(page: Page) {
+  const shortcut = page.getByRole('link', { name: 'Focus history', exact: true })
+  await page.keyboard.press('Tab')
+  if (await shortcut.isVisible()) {
+    await expect(shortcut).toBeFocused()
+    await shortcut.press('Enter')
+    await expect(page.locator('#focus-history')).toBeFocused()
+    await page.keyboard.press('Tab')
+  }
+}
 
 test('shows a saved guest session on its starting local date, including offline', async ({
   page,
@@ -20,7 +31,7 @@ test('shows a saved guest session on its starting local date, including offline'
   await start.focus()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('combobox')).toBeFocused()
-  await page.keyboard.press('Tab')
+  await tabToHistoryDate(page)
   await expect(date).toBeFocused()
   await start.click()
   const pause = page.getByRole('button', { name: 'Pause' })
@@ -129,7 +140,8 @@ test('fits Focus history at six widths with normal and doubled text', async ({ p
         expect(Math.min(box.height, box.width), context).toBeGreaterThanOrEqual(44)
       }
       for (const control of [date, search, stopwatch, clear]) {
-        await page.keyboard.press('Tab')
+        if (control === date) await tabToHistoryDate(page)
+        else await page.keyboard.press('Tab')
         if (control === search) {
           // Chromium tabs through each part of a native date field before exiting it.
           for (let part = 0; part < 4; part++) {
