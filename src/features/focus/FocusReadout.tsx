@@ -73,53 +73,76 @@ export function FocusReadout({ runtime, snapshot, mode, minutes, expanded }: Rea
   const ratio = !stopwatch && time?.remainingMs != null && total > 0 ? time.remainingMs / total : 1
   const onBreak = Boolean(phaseType && phaseType !== 'focus')
   const cycle = snapshot && !stopwatch ? readCountdownCycle(snapshot.phase.index) : null
+  const cycleInRing = Boolean(cycle && !expanded && phaseType === 'focus')
 
   return (
-    <div className="flex min-w-0 flex-col items-center gap-3 py-2 text-center">
+    <div className="flex min-w-0 flex-col items-center gap-3 py-2 text-center max-lg:py-1">
       <div
         className={cn(
           'relative [container-type:inline-size]',
           expanded
             ? 'w-full max-w-[min(24rem,40svh)]'
             : 'w-full max-w-[min(21rem,34svh,65vw)] [@media(max-height:680px)]:max-w-[11rem]',
+          !expanded && !snapshot && 'max-lg:max-w-[min(56vw,13.75rem,30svh)]',
+          cycleInRing && 'max-lg:max-w-[min(73vw,18rem,39svh)]',
         )}
       >
-        <TimerRing ratio={ratio} onBreak={onBreak} />
-        <div
-          aria-hidden="true"
-          className="absolute inset-[2%] overflow-hidden rounded-full bg-paper"
-        >
-          <div className="absolute inset-x-0 bottom-0 h-[39%] bg-[url('/assets/today-sunrise.webp')] bg-cover bg-[center_68%] opacity-60 [mask-image:linear-gradient(transparent,black_65%)]" />
-        </div>
-        <div className="absolute inset-0 flex min-w-0 flex-col items-center justify-center gap-1 px-[12%] pb-[8%]">
-          <p className="max-w-full text-xs font-semibold text-muted supports-[width:1cqi]:text-[min(0.875rem,6cqi)]">
-            {heading}
-          </p>
+        <div className="relative">
+          <TimerRing ratio={ratio} onBreak={onBreak} />
           <div
-            role="timer"
-            aria-label={t(stopwatch ? 'focus.elapsed' : 'focus.remaining')}
-            className="max-w-full font-serif text-4xl font-bold leading-none tracking-tight text-ink tabular-nums [overflow-wrap:anywhere] supports-[width:1cqi]:text-[min(4.25rem,18cqi)]"
+            aria-hidden="true"
+            className="absolute inset-[2%] overflow-hidden rounded-full bg-paper"
           >
-            {value}
+            <div className="absolute inset-x-0 bottom-0 h-[39%] bg-[url('/assets/today-sunrise.webp')] bg-cover bg-[center_68%] opacity-60 [mask-image:linear-gradient(transparent,black_65%)]" />
+          </div>
+          <div
+            className={cn(
+              'absolute inset-0 flex min-w-0 flex-col items-center justify-center gap-1 px-[12%] pb-[8%]',
+              cycleInRing && 'max-lg:pb-[19%]',
+            )}
+          >
+            <p className="max-w-full text-xs font-semibold text-muted supports-[width:1cqi]:text-[min(0.875rem,6cqi)]">
+              {heading}
+            </p>
+            <div
+              role="timer"
+              aria-label={t(stopwatch ? 'focus.elapsed' : 'focus.remaining')}
+              className="max-w-full font-serif text-4xl font-bold leading-none tracking-tight text-ink tabular-nums [overflow-wrap:anywhere] supports-[width:1cqi]:text-[min(4.25rem,18cqi)]"
+            >
+              {value}
+            </div>
           </div>
         </div>
+        {cycle && (
+          <div
+            className={cn(
+              'mt-3 flex flex-col items-center gap-2',
+              cycleInRing &&
+                'max-lg:absolute max-lg:inset-x-[12%] max-lg:top-[59%] max-lg:mt-0 max-lg:gap-1',
+            )}
+          >
+            <p
+              className={cn(
+                'text-sm text-muted',
+                cycleInRing && 'max-lg:text-[min(0.875rem,5.5cqi)]',
+              )}
+            >
+              {t('focus.cycle', cycle)}
+            </p>
+            <div aria-hidden="true" className="flex gap-2">
+              {Array.from({ length: cycle.total }, (_, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    'size-2 rounded-full',
+                    index + 1 === cycle.current ? 'bg-primary' : 'bg-border-control/50',
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-      {cycle && (
-        <div className="flex flex-col items-center gap-2">
-          <p className="text-sm text-muted">{t('focus.cycle', cycle)}</p>
-          <div aria-hidden="true" className="flex gap-2">
-            {Array.from({ length: cycle.total }, (_, index) => (
-              <span
-                key={index}
-                className={cn(
-                  'size-2 rounded-full',
-                  index + 1 === cycle.current ? 'bg-primary' : 'bg-border-control/50',
-                )}
-              />
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }

@@ -456,3 +456,11 @@ export function PlayIcon(props: SVGProps<SVGSVGElement>) {
     </IconBase>
   )
 }
+
+export function PauseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <IconBase {...props}>
+      <path d="M9 5v14m6-14v14" />
+    </IconBase>
+  )
+}

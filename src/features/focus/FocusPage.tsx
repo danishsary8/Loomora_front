@@ -13,7 +13,15 @@ import {
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, Input, SegmentedControl } from '@/components/ui'
-import { ArrowUpRightIcon, ExpandIcon, PlayIcon, SpeakerIcon } from '@/components/ui/icons'
+import {
+  ArrowUpRightIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  ExpandIcon,
+  PauseIcon,
+  PlayIcon,
+  SpeakerIcon,
+} from '@/components/ui/icons'
 import { useSession } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { ExpandedFocus } from './ExpandedFocus'
@@ -83,7 +91,7 @@ export function FocusPage() {
             )}
           </Card>
         )}
-        <div id="focus-history" className="min-w-0">
+        <div id="focus-history" tabIndex={-1} className="min-w-0">
           <FocusHistory />
         </div>
       </div>
@@ -255,7 +263,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
     <Card
       className={cn(
         'flex min-w-0 flex-col px-[min(1.5rem,4vw)] [container-type:inline-size]',
-        expanded ? 'gap-2' : 'gap-3 sm:gap-4',
+        expanded ? 'gap-2' : 'gap-2.5 sm:gap-4',
       )}
     >
       {(!snapshot || activeMode === 'countdown' || !expanded) && (
@@ -350,6 +358,9 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
         <div className="mx-auto flex w-full max-w-64 flex-col items-center gap-2.5 [&>button]:max-w-full [&>button]:px-4">
           <Button ref={primaryButton} type="submit" fullWidth aria-disabled={Boolean(busy)}>
             {!snapshot && <PlayIcon aria-hidden className="size-5 shrink-0" />}
+            {running && activeMode === 'countdown' && !expanded && (
+              <PauseIcon aria-hidden className="size-5 shrink-0 lg:hidden" />
+            )}
             {primaryLabel}
           </Button>
           {snapshot &&
@@ -366,6 +377,7 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
                 variant="secondary"
                 aria-disabled={Boolean(busy)}
                 onClick={() => end('endEarly')}
+                className={expanded ? undefined : 'max-lg:w-full'}
               >
                 {t('focus.endEarly')}
               </Button>
@@ -449,6 +461,16 @@ function FocusSession({ runtime }: { runtime: FocusRuntime }) {
         <div className="border-t border-border-subtle pt-3">
           <FocusAttachment initial={initialLink} />
         </div>
+      )}
+      {!snapshot && (
+        <a
+          href="#focus-history"
+          className="flex min-h-touch items-center gap-2 border-t border-border-subtle px-1 pt-2 text-sm font-semibold text-ink hover:text-primary lg:hidden"
+        >
+          <ClockIcon aria-hidden className="size-5 shrink-0" />
+          <span className="min-w-0 flex-1">{t('focus.history.title')}</span>
+          <ChevronRightIcon aria-hidden className="size-4 shrink-0" />
+        </a>
       )}
       {snapshot?.config.todo_id || snapshot?.config.schedule_item_id ? (
         <FocusAttachment active={{ ...snapshot.config, startedAt: snapshot.startedAt }} />
